@@ -1,0 +1,142 @@
+{
+  "name": "MKLoRaWAN-SB",
+  "version": "0.0.3",
+  "summary": "A short description of MKLoRaWAN-SB.",
+  "description": "TODO: Add long description of the pod here.",
+  "homepage": "https://github.com/aadyx2007@163.com/MKLoRaWAN-SB",
+  "license": {
+    "type": "MIT",
+    "file": "LICENSE"
+  },
+  "authors": {
+    "aadyx2007@163.com": "aadyx2007@163.com"
+  },
+  "source": {
+    "git": "https://github.com/aadyx2007@163.com/MKLoRaWAN-SB.git",
+    "tag": "0.0.3"
+  },
+  "platforms": {
+    "ios": "18.0"
+  },
+  "resource_bundles": {
+    "MKLoRaWAN-SB": [
+      "MKLoRaWAN-SB/Assets/*.png"
+    ]
+  },
+  "subspecs": [
+    {
+      "name": "CTMediator",
+      "source_files": "MKLoRaWAN-SB/Classes/CTMediator/**/*.{h,m}",
+      "dependencies": {
+        "MKBaseModuleLibrary": [
+
+        ],
+        "CTMediator": [
+
+        ]
+      }
+    },
+    {
+      "name": "DatabaseManager",
+      "source_files": "MKLoRaWAN-SB/Classes/DatabaseManager/**/*.{h,m}",
+      "dependencies": {
+        "MKBaseModuleLibrary": [
+
+        ],
+        "FMDB": [
+
+        ]
+      }
+    },
+    {
+      "name": "SDK",
+      "source_files": "MKLoRaWAN-SB/Classes/SDK/**/*.{h,m}",
+      "dependencies": {
+        "MKBaseBleModule": [
+
+        ]
+      }
+    },
+    {
+      "name": "Target",
+      "source_files": "MKLoRaWAN-SB/Classes/Target/**/*.{h,m}",
+      "dependencies": {
+        "MKLoRaWAN-SB/Functions": [
+
+        ]
+      }
+    },
+    {
+      "name": "ConnectModule",
+      "source_files": "MKLoRaWAN-SB/Classes/ConnectModule/**/*.{h,m}",
+      "dependencies": {
+        "MKLoRaWAN-SB/SDK": [
+
+        ],
+        "MKBaseModuleLibrary": [
+
+        ]
+      }
+    },
+    {
+      "name": "Expand",
+      "source_files": "MKLoRaWAN-SB/Classes/Expand/**/*.{h,m}",
+      "dependencies": {
+        "MKBaseModuleLibrary": [
+
+        ],
+        "MKCustomUIModule": [
+
+        ]
+      }
+    },
+    {
+      "name": "LoginManager",
+      "source_files": "MKLoRaWAN-SB/Classes/LoginManager/**/*.{h,m}",
+      "dependencies": {
+        "MKIotCloudManager": [
+
+        ]
+      }
+    },
+    {
+      "name": "Functions",
+      "source_files": "MKLoRaWAN-SB/Classes/Functions/**/*.{h,m}",
+      "dependencies": {
+        "MKLoRaWAN-SB/SDK": [
+
+        ],
+        "MKLoRaWAN-SB/DatabaseManager": [
+
+        ],
+        "MKLoRaWAN-SB/CTMediator": [
+
+        ],
+        "MKLoRaWAN-SB/ConnectModule": [
+
+        ],
+        "MKLoRaWAN-SB/Expand": [
+
+        ],
+        "MKLoRaWAN-SB/LoginManager": [
+
+        ],
+        "MKBaseModuleLibrary": [
+
+        ],
+        "MKCustomUIModule": [
+
+        ],
+        "HHTransition": [
+
+        ],
+        "MLInputDodger": [
+
+        ],
+        "NordicDFU": [
+          "4.16.0"
+        ]
+      }
+    }
+  ]
+}
