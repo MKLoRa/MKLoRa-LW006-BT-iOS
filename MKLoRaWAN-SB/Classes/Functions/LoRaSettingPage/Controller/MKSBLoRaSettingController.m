@@ -751,12 +751,13 @@ MKSBLoRaSettingAccountCellDelegate>
     
     NSString *urlString = MKIDMRequstUrl(@"/mqtt/lora/createLoraFromApp");
     
-    [[MKIDMNetWorkRequest shared] POSTFormData:urlString
-                                    parameters:params
-                                  successBlock:^(id returnData) {
+    [[MKIDMNetWorkRequest shared] POST:urlString
+                            parameters:params
+                          successBlock:^(id returnData) {
         [[MKHudManager share] hide];
         [self saveDataToDevice];
-    } failureBlock:^(NSError *error) {
+    }
+                          failureBlock:^(NSError *error) {
         [[MKHudManager share] hide];
         [self.view showCentralToast:error.userInfo[@"errorInfo"]];
     }];

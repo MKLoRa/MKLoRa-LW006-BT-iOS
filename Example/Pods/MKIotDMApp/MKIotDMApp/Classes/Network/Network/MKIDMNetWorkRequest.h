@@ -90,25 +90,6 @@ NS_ASSUME_NONNULL_BEGIN
                       successBlock:(MKIDMNetworkRequestSuccessBlock)successBlock
                       failureBlock:(MKIDMNetworkRequestFailureBlock)failureBlock;
 
-/**
- *  POST 表单请求（不设Content-Type）
- *
- *  参数放在HTTPBody中，格式为 key1=value1&key2=value2
- *  不设Content-Type，避免iOS自动追加;charset=UTF-8
- *  适用于服务器用request.getParameter()读取参数的接口
- *
- *  @param url                请求URL
- *  @param parameters         表单参数
- *  @param successBlock       成功回调
- *  @param failureBlock       失败回调
- *
- *  @return NSURLSessionDataTask 任务对象
- */
-- (NSURLSessionDataTask *)POSTFormData:(NSString *)url
-                            parameters:(NSDictionary * _Nullable)parameters
-                          successBlock:(MKIDMNetworkRequestSuccessBlock)successBlock
-                          failureBlock:(MKIDMNetworkRequestFailureBlock)failureBlock;
-
 #pragma mark - 专门处理参数在URL中的POST请求（解决编码问题）
 /**
  * POST请求 - 参数放在URL查询字符串中，body为空（专门解决编码问题）

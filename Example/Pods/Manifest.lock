@@ -446,11 +446,11 @@ PODS:
     - MJRefresh (~> 3.7.5)
     - MKBaseModuleLibrary
     - MKCustomUIModule/View/MKTextField
-  - MKIotDMApp/LoginManager (0.0.17):
+  - MKIotDMApp/LoginManager (0.1.0):
     - HHTransition
     - MKIotDMApp/Network
     - MLInputDodger
-  - MKIotDMApp/Network (0.0.17):
+  - MKIotDMApp/Network (0.1.0):
     - MKBaseModuleLibrary
     - MKCustomUIModule
   - MKLoRaWAN-SB (0.0.3):
@@ -534,7 +534,7 @@ SPEC CHECKSUMS:
   MKBaseBleModule: 15aa067c4e408a473e025b1a768ebce00a7e5949
   MKBaseModuleLibrary: b57331db53cebd9c822ce5881ee84429088dc995
   MKCustomUIModule: 6304b13cf253c678c46bb6e1ec3bd2c3bb0f0a37
-  MKIotDMApp: d4fa6177c389d01cba517c61a0b41266827994ab
+  MKIotDMApp: 9b9e0ec6f10ce220384a82b0eaf1607be488c209
   MKLoRaWAN-SB: addbc2db750bfd19db49049ccedc56514eec4967
   MLInputDodger: 79a0e420a80d0d3bba122bf2639603cc76609ba8
   NordicDFU: 116a4ec458945889f8e0e71759e03b23c39c3482
