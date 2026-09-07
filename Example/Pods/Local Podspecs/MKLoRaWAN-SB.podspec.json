@@ -91,15 +91,6 @@
       }
     },
     {
-      "name": "LoginManager",
-      "source_files": "MKLoRaWAN-SB/Classes/LoginManager/**/*.{h,m}",
-      "dependencies": {
-        "MKIotCloudManager": [
-
-        ]
-      }
-    },
-    {
       "name": "Functions",
       "source_files": "MKLoRaWAN-SB/Classes/Functions/**/*.{h,m}",
       "dependencies": {
@@ -118,9 +109,6 @@
         "MKLoRaWAN-SB/Expand": [
 
         ],
-        "MKLoRaWAN-SB/LoginManager": [
-
-        ],
         "MKBaseModuleLibrary": [
 
         ],
@@ -135,6 +123,9 @@
         ],
         "NordicDFU": [
           "4.16.0"
+        ],
+        "MKIotDMApp/LoginManager": [
+
         ]
       }
     }
