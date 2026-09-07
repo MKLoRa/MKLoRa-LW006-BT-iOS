@@ -180,7 +180,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 
-## MKIotDMApp
+## MKIotCloudManager
 
 Copyright (c) 2025 lovexiaoxia <aadyx2007@163.com>
 

@@ -446,11 +446,28 @@ PODS:
     - MJRefresh (~> 3.7.5)
     - MKBaseModuleLibrary
     - MKCustomUIModule/View/MKTextField
-  - MKIotDMApp/LoginManager (0.1.0):
-    - HHTransition
-    - MKIotDMApp/Network
-    - MLInputDodger
-  - MKIotDMApp/Network (0.1.0):
+  - MKIotCloudManager (0.0.13):
+    - MKIotCloudManager/SDK (= 0.0.13)
+    - MKIotCloudManager/View (= 0.0.13)
+  - MKIotCloudManager/SDK (0.0.13):
+    - MKIotCloudManager/SDK/Config (= 0.0.13)
+    - MKIotCloudManager/SDK/MKNetwork (= 0.0.13)
+    - MKIotCloudManager/SDK/NetworkService (= 0.0.13)
+  - MKIotCloudManager/SDK/Config (0.0.13)
+  - MKIotCloudManager/SDK/MKNetwork (0.0.13):
+    - MKBaseModuleLibrary
+    - MKIotCloudManager/SDK/Config
+  - MKIotCloudManager/SDK/NetworkService (0.0.13):
+    - MKBaseModuleLibrary
+    - MKIotCloudManager/SDK/Config
+    - MKIotCloudManager/SDK/MKNetwork
+  - MKIotCloudManager/View (0.0.13):
+    - MKIotCloudManager/View/AccountLoginAlertView (= 0.0.13)
+    - MKIotCloudManager/View/ExitAccountAlertView (= 0.0.13)
+  - MKIotCloudManager/View/AccountLoginAlertView (0.0.13):
+    - MKBaseModuleLibrary
+    - MKCustomUIModule
+  - MKIotCloudManager/View/ExitAccountAlertView (0.0.13):
     - MKBaseModuleLibrary
     - MKCustomUIModule
   - MKLoRaWAN-SB (0.0.3):
@@ -459,6 +476,7 @@ PODS:
     - MKLoRaWAN-SB/DatabaseManager (= 0.0.3)
     - MKLoRaWAN-SB/Expand (= 0.0.3)
     - MKLoRaWAN-SB/Functions (= 0.0.3)
+    - MKLoRaWAN-SB/LoginManager (= 0.0.3)
     - MKLoRaWAN-SB/SDK (= 0.0.3)
     - MKLoRaWAN-SB/Target (= 0.0.3)
   - MKLoRaWAN-SB/ConnectModule (0.0.3):
@@ -477,14 +495,16 @@ PODS:
     - HHTransition
     - MKBaseModuleLibrary
     - MKCustomUIModule
-    - MKIotDMApp/LoginManager
     - MKLoRaWAN-SB/ConnectModule
     - MKLoRaWAN-SB/CTMediator
     - MKLoRaWAN-SB/DatabaseManager
     - MKLoRaWAN-SB/Expand
+    - MKLoRaWAN-SB/LoginManager
     - MKLoRaWAN-SB/SDK
     - MLInputDodger
     - NordicDFU (= 4.16.0)
+  - MKLoRaWAN-SB/LoginManager (0.0.3):
+    - MKIotCloudManager
   - MKLoRaWAN-SB/SDK (0.0.3):
     - MKBaseBleModule
   - MKLoRaWAN-SB/Target (0.0.3):
@@ -500,8 +520,6 @@ DEPENDENCIES:
   - MKLoRaWAN-SB (from `../`)
 
 SPEC REPOS:
-  https://github.com/lovexiaoxia/MOKO-Specs.git:
-    - MKIotDMApp
   trunk:
     - CircleProgressBar
     - CTMediator
@@ -513,6 +531,7 @@ SPEC REPOS:
     - MKBaseBleModule
     - MKBaseModuleLibrary
     - MKCustomUIModule
+    - MKIotCloudManager
     - MLInputDodger
     - NordicDFU
     - SSZipArchive
@@ -534,14 +553,14 @@ SPEC CHECKSUMS:
   MKBaseBleModule: 15aa067c4e408a473e025b1a768ebce00a7e5949
   MKBaseModuleLibrary: b57331db53cebd9c822ce5881ee84429088dc995
   MKCustomUIModule: 6304b13cf253c678c46bb6e1ec3bd2c3bb0f0a37
-  MKIotDMApp: 9b9e0ec6f10ce220384a82b0eaf1607be488c209
-  MKLoRaWAN-SB: addbc2db750bfd19db49049ccedc56514eec4967
+  MKIotCloudManager: 42c48390291e8293df22a8b16f6781fb634ac2ac
+  MKLoRaWAN-SB: a3a27806d57ccf4355c01eccf8970f09b90d3482
   MLInputDodger: 79a0e420a80d0d3bba122bf2639603cc76609ba8
   NordicDFU: 116a4ec458945889f8e0e71759e03b23c39c3482
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   Toast: 1f5ea13423a1e6674c4abdac5be53587ae481c4e
   ZIPFoundation: b8c29ea7ae353b309bc810586181fd073cb3312c
 
-PODFILE CHECKSUM: ce2fa284f4e3e53477c1ff2868e4af1434d6eecb
+PODFILE CHECKSUM: b62b959d633d6ade008fa673e70be181485fa041
 
 COCOAPODS: 1.16.2
