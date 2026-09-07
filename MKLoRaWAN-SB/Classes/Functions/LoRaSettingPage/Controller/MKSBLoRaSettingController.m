@@ -26,13 +26,12 @@
 #import "MKNormalTextCell.h"
 #import "MKTableSectionLineHeader.h"
 
-#import "MKIoTCloudAccountLoginAlertView.h"
-#import "MKIoTCloudExitAccountAlert.h"
-#import "MKIoTLoginService.h"
+#import <MKIotDMApp/MKIDMLoginManager.h>
+#import <MKIotDMApp/MKIDMNetWorkRequest.h>
+#import <MKIotDMApp/MKIDMUrlDefinition.h>
 
 #import "MKSBConnectModel.h"
-#import "MKSBUserLoginManager.h"
-#import "MKSBNetworkService.h"
+#import "MKSBCreateLoRaDeviceModel.h"
 
 #import "MKSBLoRaSettingModel.h"
 
@@ -140,21 +139,19 @@ MKSBLoRaSettingAccountCellDelegate>
         [self saveDataToDevice];
         return;
     }
-    if (!ValidStr([MKSBUserLoginManager shared].password)) {
-        //当前未登录
+    if (![MKIDMLoginManager sharedManager].isLoggedIn) {
+        //当前未登录，弹登录弹窗（带环境切换）
         @weakify(self);
-        MKIoTCloudAccountLoginAlertViewModel *viewModel = [[MKIoTCloudAccountLoginAlertViewModel alloc] init];
-        viewModel.account = [MKSBUserLoginManager shared].username;
-        viewModel.isHome = [MKSBUserLoginManager shared].isHome;
-        viewModel.password = [MKSBUserLoginManager shared].password;
-        MKIoTCloudAccountLoginAlertView *alertView = [[MKIoTCloudAccountLoginAlertView alloc] init];
-        [alertView showViewWithModel:viewModel completeBlock:^(NSString * _Nonnull account, NSString * _Nonnull password, BOOL isHome) {
-            [self login:isHome username:account password:password];
+        [[MKIDMLoginManager sharedManager] showLoginWithEnvFromViewController:self
+                                                                  completion:^{
+            @strongify(self);
+            // 登录成功，直接添加设备
+            [self addDeviceToCloud];
         }];
         return;
     }
-    //登录过
-    [self login:[MKSBUserLoginManager shared].isHome username:[MKSBUserLoginManager shared].username password:[MKSBUserLoginManager shared].password];
+    //已登录，直接添加设备
+    [self addDeviceToCloud];
 }
 
 #pragma mark - UITableViewDelegate
@@ -277,7 +274,7 @@ MKSBLoRaSettingAccountCellDelegate>
     }
     if (section == 7) {
         //Account
-        return ((self.dataModel.configModel.supportServerPlatform && self.dataModel.platform == 1 && ValidStr([MKSBUserLoginManager shared].password)) ? self.section6List.count : 0);
+        return ((self.dataModel.configModel.supportServerPlatform && self.dataModel.platform == 1 && [MKIDMLoginManager sharedManager].isLoggedIn) ? self.section6List.count : 0);
     }
     if (section == 8) {
         //Gateway EUI(Gateway ID)
@@ -725,40 +722,41 @@ MKSBLoRaSettingAccountCellDelegate>
 
 #pragma mark - MKSBLoRaSettingAccountCellDelegate
 - (void)sb_loRaSettingAccountCell_logoutBtnPressed {
-    MKIoTCloudExitAccountAlert *alert = [[MKIoTCloudExitAccountAlert alloc] init];
-    BOOL isHome = [MKSBUserLoginManager shared].isHome;
-    NSString *username = [MKSBUserLoginManager shared].username;
-    [alert showWithAccount:username completeBlock:^{
-        [[MKSBUserLoginManager shared] syncLoginDataWithHome:isHome username:username password:@""];
+    @weakify(self);
+    [[MKIDMLoginManager sharedManager] showExitAlertFromViewController:self
+                                                          completion:^{
+        @strongify(self);
+        // 退出完成，刷新 Account section
         [self.tableView mk_reloadSection:7 withRowAnimation:UITableViewRowAnimationNone];
     }];
 }
 
 #pragma mark - interface
-- (void)login:(BOOL)isHome username:(NSString *)username password:(NSString *)password {
-    [[MKHudManager share] showHUDWithTitle:@"Login..." inView:self.view isPenetration:NO];
-    [[MKIoTLoginService share] loginWithUsername:username password:password isHome:isHome sucBlock:^(id returnData) {
-        [[MKHudManager share] hide];
-        [[MKSBUserLoginManager shared] syncLoginDataWithHome:isHome username:username password:password];
-        [self addDeviceToCloud:SafeStr(returnData[@"data"][@"access_token"])];
-    } failBlock:^(NSError *error) {
-        [[MKHudManager share] hide];
-        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
-    }];
-}
 
-- (void)addDeviceToCloud:(NSString *)token {
+- (void)addDeviceToCloud {
     [[MKHudManager share] showHUDWithTitle:@"Loading..." inView:self.view isPenetration:NO];
+    
     MKSBCreateLoRaDeviceModel *createModel = [[MKSBCreateLoRaDeviceModel alloc] init];
     createModel.macAddress = [MKSBConnectModel shared].macAddress;
-    createModel.isHome = [MKSBUserLoginManager shared].isHome;
     createModel.gwId = self.dataModel.gatewayEUI;
     createModel.region = self.dataModel.region;
-    createModel.username = [MKSBUserLoginManager shared].username;
-    [[MKSBNetworkService share] addLoRaDeviceToCloud:createModel token:token sucBlock:^(id returnData) {
+    createModel.username = [MKIDMLoginManager sharedManager].userInfo[@"username"];
+    
+    NSDictionary *params = [createModel params];
+    if (ValidStr(params[@"error"])) {
+        [[MKHudManager share] hide];
+        [self.view showCentralToast:params[@"error"]];
+        return;
+    }
+    
+    NSString *urlString = MKIDMRequstUrl(@"/mqtt/lora/createLoraFromApp");
+    
+    [[MKIDMNetWorkRequest shared] POSTFormData:urlString
+                                    parameters:params
+                                  successBlock:^(id returnData) {
         [[MKHudManager share] hide];
         [self saveDataToDevice];
-    } failBlock:^(NSError *error) {
+    } failureBlock:^(NSError *error) {
         [[MKHudManager share] hide];
         [self.view showCentralToast:error.userInfo[@"errorInfo"]];
     }];
@@ -997,7 +995,7 @@ MKSBLoRaSettingAccountCellDelegate>
 
 - (void)loadSection6Datas {
     MKSBLoRaSettingAccountCellModel *cellModel = [[MKSBLoRaSettingAccountCellModel alloc] init];
-    cellModel.account = [MKSBUserLoginManager shared].username;
+    cellModel.account = [MKIDMLoginManager sharedManager].userInfo[@"username"];
     [self.section6List addObject:cellModel];
 }
 
