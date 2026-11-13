@@ -17,7 +17,7 @@ let package = Package(
         .package(url: "https://github.com/MOKO-iOS-Base-Library/MKCustomUIModule.git", from: "2.1.17"),
         .package(url: "https://github.com/nordicsemi/IOS-DFU-Library.git", from: "4.17.0"),
         .package(url: "git@120.27.8.241:MokoTest/MKIoTDM_iOS.git", from: "0.1.9"),
-        .package(url: "https://github.com/MOKO-iOS-Base-Library/MKFilterPagesModule.git", from: "0.0.12"),
+        .package(url: "https://github.com/MOKO-iOS-Base-Library/MKFilterPagesModule.git", from: "0.0.15"),
     ],
     targets: [
         .target(
@@ -67,7 +67,6 @@ let package = Package(
                 .headerSearchPath("Classes/Functions/AxisSettingPage/Model"),
                 .headerSearchPath("Classes/Functions/BleFixPage/Controller"),
                 .headerSearchPath("Classes/Functions/BleFixPage/Model"),
-                .headerSearchPath("Classes/Functions/BleFixPage/View"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/Controller"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/Model"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/View"),

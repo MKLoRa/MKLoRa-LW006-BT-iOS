@@ -12,17 +12,114 @@
 
 #import "MKSBInterface.h"
 
-@interface MKSBFilterByRawDataModel ()
+#import "MKFilterByBeaconController.h"
+#import "MKFilterByUIDController.h"
+#import "MKFilterByURLController.h"
+#import "MKFilterByTLMController.h"
+#import "MKFilterByBXPButtonController.h"
+#import "MKFilterByBXPTagController.h"
+#import "MKFilterByPirController.h"
+#import "MKFilterByOtherController.h"
 
-@property (nonatomic, strong)dispatch_queue_t readQueue;
-
-@property (nonatomic, strong)dispatch_semaphore_t semaphore;
-
-@end
+#import "MKSBFilterByBeaconModel.h"
+#import "MKSBFilterByUIDModel.h"
+#import "MKSBFilterByURLModel.h"
+#import "MKSBFilterByTLMModel.h"
+#import "MKSBFilterByBXPButtonModel.h"
+#import "MKSBFilterByBXPTagModel.h"
+#import "MKSBFilterByPirModel.h"
+#import "MKSBFilterByOtherModel.h"
 
 @implementation MKSBFilterByRawDataModel
 
-- (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
+#pragma mark - MKFilterByRawDataProtocol
+
+- (NSString *)pageTitle {
+    return @"Filter by Raw Data";
+}
+
+/// SB 硬件 section2 只支持 4 种
+- (NSArray<NSNumber *> *)supportedRawDataTypesForSection2 {
+    return @[@(mk_filterByRawDataType_BXPButton),
+             @(mk_filterByRawDataType_BXPTag),
+             @(mk_filterByRawDataType_PIR),
+             @(mk_filterByRawDataType_Other)];
+}
+
+/// section2 点击 push 对应子 Controller
+- (void)pushFilterControllerForRawType:(mk_filterByRawDataType)rawType
+                          navController:(UINavigationController *)navController {
+    switch (rawType) {
+        case mk_filterByRawDataType_BXPButton: {
+            MKFilterByBXPButtonController *vc = [[MKFilterByBXPButtonController alloc] init];
+            MKSBFilterByBXPButtonModel *model = [[MKSBFilterByBXPButtonModel alloc] init];
+            model.pageTitle = @"BXP-Button Filter";
+            vc.protocol = model;
+            [navController pushViewController:vc animated:YES];
+            return;
+        }
+        case mk_filterByRawDataType_BXPTag: {
+            MKFilterByBXPTagController *vc = [[MKFilterByBXPTagController alloc] init];
+            MKSBFilterByBXPTagModel *model = [[MKSBFilterByBXPTagModel alloc] init];
+            model.pageTitle = @"BXP-T&S";
+            vc.protocol = model;
+            [navController pushViewController:vc animated:YES];
+            return;
+        }
+        case mk_filterByRawDataType_PIR: {
+            MKFilterByPirController *vc = [[MKFilterByPirController alloc] init];
+            MKSBFilterByPirModel *model = [[MKSBFilterByPirModel alloc] init];
+            model.pageTitle = @"MK-PIR Filter";
+            vc.protocol = model;
+            [navController pushViewController:vc animated:YES];
+            return;
+        }
+        case mk_filterByRawDataType_Other: {
+            MKFilterByOtherController *vc = [[MKFilterByOtherController alloc] init];
+            MKSBFilterByOtherModel *model = [[MKSBFilterByOtherModel alloc] init];
+            model.pageTitle = @"Other Type Filter";
+            vc.protocol = model;
+            [navController pushViewController:vc animated:YES];
+            return;
+        }
+        default:
+            break;
+    }
+}
+
+#pragma mark - section1: BXP 三个开关（SB 的 Interface）
+
+- (void)configBXPDeviceInfoStatus:(BOOL)isOn
+                         sucBlock:(void (^)(void))sucBlock
+                      failedBlock:(void (^)(NSError *error))failedBlock {
+    [MKSBInterface sb_configFilterByBXPDeviceInfoStatus:isOn sucBlock:^{
+        self.bxpDeviceInfo = isOn;
+        if (sucBlock) sucBlock();
+    } failedBlock:failedBlock];
+}
+
+- (void)configBXPAccStatus:(BOOL)isOn
+                  sucBlock:(void (^)(void))sucBlock
+               failedBlock:(void (^)(NSError *error))failedBlock {
+    [MKSBInterface sb_configBXPAccFilterStatus:isOn sucBlock:^{
+        self.bxpAcc = isOn;
+        if (sucBlock) sucBlock();
+    } failedBlock:failedBlock];
+}
+
+- (void)configBXPTHStatus:(BOOL)isOn
+                 sucBlock:(void (^)(void))sucBlock
+              failedBlock:(void (^)(NSError *error))failedBlock {
+    [MKSBInterface sb_configBXPTHFilterStatus:isOn sucBlock:^{
+        self.bxpTH = isOn;
+        if (sucBlock) sucBlock();
+    } failedBlock:failedBlock];
+}
+
+#pragma mark - 读设备
+
+- (void)readDataWithSucBlock:(void (^)(void))sucBlock
+                 failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.readQueue, ^{
         if (![self readFilterByRawDataStatus]) {
             [self operationFailedBlockWithMsg:@"Read Data Error" block:failedBlock];
