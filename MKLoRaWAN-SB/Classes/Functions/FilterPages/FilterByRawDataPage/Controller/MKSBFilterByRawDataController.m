@@ -23,14 +23,14 @@
 
 #import "MKSBFilterByRawDataModel.h"
 
-#import "MKSBFilterByBeaconController.h"
-#import "MKSBFilterByUIDController.h"
-#import "MKSBFilterByURLController.h"
-#import "MKSBFilterByTLMController.h"
-#import "MKSBFilterByBXPButtonController.h"
-#import "MKSBFilterByBXPTagController.h"
-#import "MKSBFilterByPirController.h"
-#import "MKSBFilterByOtherController.h"
+#import "MKFilterByBeaconController.h"
+#import "MKFilterByUIDController.h"
+#import "MKFilterByURLController.h"
+#import "MKFilterByTLMController.h"
+#import "MKFilterByBXPButtonController.h"
+#import "MKFilterByBXPTagController.h"
+#import "MKFilterByPirController.h"
+#import "MKFilterByOtherController.h"
 
 @interface MKSBFilterByRawDataController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -73,57 +73,84 @@ mk_textSwitchCellDelegate>
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 0 && indexPath.row == 0) {
         //iBeacon
-        MKSBFilterByBeaconController *vc = [[MKSBFilterByBeaconController alloc] init];
-        vc.pageType = mk_sb_filterByBeaconPageType_beacon;
+        MKFilterByBeaconController *vc = [[MKFilterByBeaconController alloc] init];
+        MKSBFilterByBeaconModel *model = [[MKSBFilterByBeaconModel alloc] init];
+        model.pageType = mk_filterByBeaconPageType_beacon;
+        model.pageTitle = @"iBeacon Filter";
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
     if (indexPath.section == 0 && indexPath.row == 1) {
         //Eddystone-UID
-        MKSBFilterByUIDController *vc = [[MKSBFilterByUIDController alloc] init];
+        MKFilterByUIDController *vc = [[MKFilterByUIDController alloc] init];
+        MKSBFilterByUIDModel *model = [[MKSBFilterByUIDModel alloc] init];
+        model.pageTitle = @"Eddystone-UID Filter";
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
     if (indexPath.section == 0 && indexPath.row == 2) {
         //Eddystone-URL
-        MKSBFilterByURLController *vc = [[MKSBFilterByURLController alloc] init];
+        MKFilterByURLController *vc = [[MKFilterByURLController alloc] init];
+        MKSBFilterByURLModel *model = [[MKSBFilterByURLModel alloc] init];
+        model.pageTitle = @"Eddystone-URL Filter";
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
     if (indexPath.section == 0 && indexPath.row == 3) {
         //Eddystone-TLM
-        MKSBFilterByTLMController *vc = [[MKSBFilterByTLMController alloc] init];
+        MKFilterByTLMController *vc = [[MKFilterByTLMController alloc] init];
+        MKSBFilterByTLMModel *model = [[MKSBFilterByTLMModel alloc] init];
+        model.pageTitle = @"Eddystone-TLM Filter";
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
     if (indexPath.section == 0 && indexPath.row == 4) {
         //BXP-iBeacon
-        MKSBFilterByBeaconController *vc = [[MKSBFilterByBeaconController alloc] init];
-        vc.pageType = mk_sb_filterByBeaconPageType_bxpBeacon;
+        MKFilterByBeaconController *vc = [[MKFilterByBeaconController alloc] init];
+        MKSBFilterByBeaconModel *model = [[MKSBFilterByBeaconModel alloc] init];
+        model.pageType = mk_filterByBeaconPageType_bxpBeacon;
+        model.pageTitle = @"BXP-iBeacon Filter";
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
     if (indexPath.section == 2 && indexPath.row == 0) {
         //BXP-Button
-        MKSBFilterByBXPButtonController *vc = [[MKSBFilterByBXPButtonController alloc] init];
+        MKFilterByBXPButtonController *vc = [[MKFilterByBXPButtonController alloc] init];
+        MKSBFilterByBXPButtonModel *model = [[MKSBFilterByBXPButtonModel alloc] init];
+        model.pageTitle = @"BXP-Button Filter";
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
     if (indexPath.section == 2 && indexPath.row == 1) {
         //BXP - Tag
-        MKSBFilterByBXPTagController *vc = [[MKSBFilterByBXPTagController alloc] init];
+        MKFilterByBXPTagController *vc = [[MKFilterByBXPTagController alloc] init];
+        MKSBFilterByBXPTagModel *model = [[MKSBFilterByBXPTagModel alloc] init];
+        model.pageTitle = @"BXP-T&S";
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
     if (indexPath.section == 2 && indexPath.row == 2) {
         //MK-PIR
-        MKSBFilterByPirController *vc = [[MKSBFilterByPirController alloc] init];
+        MKFilterByPirController *vc = [[MKFilterByPirController alloc] init];
+        MKSBFilterByPirModel *model = [[MKSBFilterByPirModel alloc] init];
+        model.pageTitle = @"MK-PIR Filter";
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
     if (indexPath.section == 2 && indexPath.row == 3) {
         //Other
-        MKSBFilterByOtherController *vc = [[MKSBFilterByOtherController alloc] init];
+        MKFilterByOtherController *vc = [[MKFilterByOtherController alloc] init];
+        MKSBFilterByOtherModel *model = [[MKSBFilterByOtherModel alloc] init];
+        model.pageTitle = @"Other Type Filter";
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }

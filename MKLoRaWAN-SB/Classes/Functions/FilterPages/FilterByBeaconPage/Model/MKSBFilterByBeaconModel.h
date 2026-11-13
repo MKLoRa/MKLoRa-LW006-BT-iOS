@@ -8,13 +8,15 @@
 
 #import <Foundation/Foundation.h>
 
-#import "MKSBFilterByBeaconDefines.h"
+#import "MKFilterByBeaconProtocol.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MKSBFilterByBeaconModel : NSObject
+@interface MKSBFilterByBeaconModel : NSObject<MKFilterByBeaconProtocol>
 
-@property (nonatomic, assign)mk_sb_filterByBeaconPageType pageType;
+@property (nonatomic, copy)NSString *pageTitle;
+
+@property (nonatomic, assign)mk_filterByBeaconPageType pageType;
 
 @property (nonatomic, assign)BOOL isOn;
 

@@ -8,9 +8,13 @@
 
 #import <Foundation/Foundation.h>
 
+#import "MKFilterByAdvNameProtocol.h"
+
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MKSBFilterByAdvNameModel : NSObject
+@interface MKSBFilterByAdvNameModel : NSObject<MKFilterByAdvNameProtocol>
+
+@property (nonatomic, copy)NSString *pageTitle;
 
 @property (nonatomic, assign)BOOL match;
 
