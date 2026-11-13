@@ -9,11 +9,11 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
-#import "MKFilterBleFixProtocol.h"
+#import "MKSBFilterBleFixProtocol.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MKSBBleFixDataModel : NSObject<MKFilterBleFixProtocol>
+@interface MKSBBleFixDataModel : NSObject<MKSBFilterBleFixProtocol>
 
 /// 导航栏标题
 @property (nonatomic, copy) NSString *pageTitle;
