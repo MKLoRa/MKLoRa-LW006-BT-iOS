@@ -19,6 +19,14 @@
 #import "MKSBFilterByAdvNameModel.h"
 #import "MKSBFilterByRawDataController.h"
 
+@interface MKSBBleFixDataModel ()
+
+@property (nonatomic, strong) dispatch_queue_t readQueue;
+
+@property (nonatomic, strong) dispatch_semaphore_t semaphore;
+
+@end
+
 @implementation MKSBBleFixDataModel
 
 - (instancetype)init {
