@@ -30,6 +30,14 @@
 #import "MKSBFilterByPirModel.h"
 #import "MKSBFilterByOtherModel.h"
 
+@interface MKSBFilterByRawDataModel ()
+
+@property (nonatomic, strong) dispatch_queue_t readQueue;
+
+@property (nonatomic, strong) dispatch_semaphore_t semaphore;
+
+@end
+
 @implementation MKSBFilterByRawDataModel
 
 #pragma mark - MKFilterByRawDataProtocol
