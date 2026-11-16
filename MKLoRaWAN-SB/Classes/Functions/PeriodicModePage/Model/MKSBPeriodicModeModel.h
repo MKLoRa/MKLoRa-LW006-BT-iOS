@@ -7,28 +7,11 @@
 //
 
 #import <Foundation/Foundation.h>
+#import "MKPeriodicModePageProtocol.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MKSBPeriodicModeModel : NSObject
-
-/*
- 0:WIFI
- 1:BLE
- 2:GPS
- 3:WIFI+GPS
- 4:BLE+GPS
- 5:WIFI+BLE
- 6:WIFI+BLE+GPS
- 7:BLE&GPS
- */
-@property (nonatomic, assign)NSInteger strategy;
-
-@property (nonatomic, copy)NSString *interval;
-
-- (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock;
-
-- (void)configDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock;
+@interface MKSBPeriodicModeModel : NSObject<MKPeriodicModePageProtocol>
 
 @end
 
