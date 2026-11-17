@@ -26,7 +26,9 @@
 
 #import "MKSBDeviceModeController.h"
 #import "MKSBAuxiliaryController.h"
-#import "MKSBAxisSettingController.h"
+#import "MKLoRaAxisSettingController.h"
+
+#import "MKSBAxisSettingDataModel.h"
 #import "MKSBBleSettingsController.h"
 
 @interface MKSBGeneralController ()<UITableViewDelegate,
@@ -110,7 +112,8 @@ UITableViewDataSource>
     }
     if (indexPath.section == 2 && indexPath.row == 0) {
         //3-Axis Settings
-        MKSBAxisSettingController *vc = [[MKSBAxisSettingController alloc] init];
+        MKLoRaAxisSettingController *vc = [[MKLoRaAxisSettingController alloc] init];
+        vc.protocol = [[MKSBAxisSettingDataModel alloc] init];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
