@@ -26,7 +26,7 @@
 
 #import "MKSBSelftestModel.h"
 
-#import "MKSBDeviceInfoCell.h"
+#import "MKLoRaDeviceInfoCell.h"
 
 #import "MKSBSelftestCell.h"
 #import "MKSBPCBAStatusCell.h"
@@ -86,7 +86,7 @@ MKButtonMsgCellDelegate>
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     if (indexPath.section == 7) {
-        MKSBDeviceInfoCellModel *cellModel = self.section7List[indexPath.row];
+        MKLoRaDeviceInfoCellModel *cellModel = self.section7List[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     return 44.f;
@@ -177,7 +177,7 @@ MKButtonMsgCellDelegate>
         cell.delegate = self;
         return cell;
     }
-    MKSBDeviceInfoCell *cell = [MKSBDeviceInfoCell initCellWithTableView:tableView];
+    MKLoRaDeviceInfoCell *cell = [MKLoRaDeviceInfoCell initCellWithTableView:tableView];
     cell.dataModel = self.section7List[indexPath.row];
     return cell;
 }
@@ -425,7 +425,7 @@ MKButtonMsgCellDelegate>
     [self.section6List addObject:cellModel];
 }
 - (void)loadSection7Datas {
-    MKSBDeviceInfoCellModel *cellModel = [[MKSBDeviceInfoCellModel alloc] init];
+    MKLoRaDeviceInfoCellModel *cellModel = [[MKLoRaDeviceInfoCellModel alloc] init];
     cellModel.leftMsg = @"HW Version";
     cellModel.rightMsg = (self.dataModel.hwVersion == 1 ? @"Traditional GPS module Supported" : @"No");
     [self.section7List addObject:cellModel];
