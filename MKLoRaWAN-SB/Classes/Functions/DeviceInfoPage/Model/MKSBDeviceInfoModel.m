@@ -143,7 +143,7 @@
     __block BOOL success = NO;
     [MKSBInterface sb_readBatteryVoltageWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
-        self.voltage = [NSString stringWithFormat:@"%.3f%@",[returnData[@"result"][@"voltage"] integerValue] * 0.001,@"V"];
+        self.voltage = [NSString stringWithFormat:@"%ld",(long)[returnData[@"result"][@"voltage"] integerValue]];
         dispatch_semaphore_signal(self.semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.semaphore);
