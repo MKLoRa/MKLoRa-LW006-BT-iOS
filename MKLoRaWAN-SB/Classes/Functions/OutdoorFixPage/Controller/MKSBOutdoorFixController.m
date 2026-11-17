@@ -19,4 +19,9 @@
     return self;
 }
 
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    [self.rightButton setImage:LOADICON(@"MKLoRaWAN-SB", @"MKSBOutdoorFixController", @"sb_slotSaveIcon.png") forState:UIControlStateNormal];
+}
+
 @end
