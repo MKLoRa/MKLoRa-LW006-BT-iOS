@@ -1,23 +1,9 @@
-//
-//  MKSBDownlinkController.m
-//  MKLoRaWAN-SB_Example
-//
-//  Created by aa on 2023/7/1.
-//  Copyright © 2023 aadyx2007@163.com. All rights reserved.
-//
-
-#import "MKSBDownlinkController.h"
+#import "MKSBDownlinkModel.h"
 
 #import "MKSBInterface.h"
 #import "MKSBInterface+MKSBConfig.h"
 
-@interface MKSBDownlinkPageAdapter : NSObject <MKLoRaDownlinkPageProtocol>
-
-@property (nonatomic, assign) NSInteger positioningStrategy;
-
-@end
-
-@implementation MKSBDownlinkPageAdapter
+@implementation MKSBDownlinkModel
 
 - (NSArray<NSString *> *)strategyDataList {
     return @[@"WIFI",@"BLE",@"GPS",@"WIFI+GPS",@"BLE+GPS",@"WIFI+BLE",@"WIFI+BLE+GPS"];
@@ -38,17 +24,6 @@
             sucBlock();
         }
     } failedBlock:failedBlock];
-}
-
-@end
-
-@implementation MKSBDownlinkController
-
-- (instancetype)init {
-    if (self = [super init]) {
-        self.protocol = [[MKSBDownlinkPageAdapter alloc] init];
-    }
-    return self;
 }
 
 @end

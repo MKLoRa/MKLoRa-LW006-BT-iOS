@@ -19,7 +19,9 @@
 #import "MKNormalTextCell.h"
 #import "MKTextSwitchCell.h"
 
-#import "MKSBDownlinkController.h"
+#import "MKLoRaDownlinkController.h"
+
+#import "MKSBDownlinkModel.h"
 #import "MKSBManDownController.h"
 #import "MKSBAlarmFunctionController.h"
 
@@ -52,7 +54,8 @@ UITableViewDataSource>
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 0 && indexPath.row == 0) {
         //Downlink  For Position
-        MKSBDownlinkController *vc = [[MKSBDownlinkController alloc] init];
+        MKLoRaDownlinkController *vc = [[MKLoRaDownlinkController alloc] init];
+        vc.protocol = [[MKSBDownlinkModel alloc] init];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
