@@ -11,7 +11,7 @@
 #import "MKSBInterface.h"
 #import "MKSBInterface+MKSBConfig.h"
 
-@interface MKSBDownlinkPageAdapter : NSObject <MKDownlinkPageProtocol>
+@interface MKSBDownlinkPageAdapter : NSObject <MKLoRaDownlinkPageProtocol>
 
 @property (nonatomic, assign) NSInteger positioningStrategy;
 

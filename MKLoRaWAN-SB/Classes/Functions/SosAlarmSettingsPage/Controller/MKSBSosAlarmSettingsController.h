@@ -6,11 +6,11 @@
 //  Copyright © 2023 aadyx2007@163.com. All rights reserved.
 //
 
-#import "MKSosAlarmSettingsController.h"
+#import "MKLoRaSosAlarmSettingsController.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MKSBSosAlarmSettingsController : MKSosAlarmSettingsController
+@interface MKSBSosAlarmSettingsController : MKLoRaSosAlarmSettingsController
 
 @end
 
