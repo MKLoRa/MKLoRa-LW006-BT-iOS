@@ -8,6 +8,8 @@
 
 #import <Foundation/Foundation.h>
 
+#import "MKLoRaFullSettingPageProtocol.h"
+
 NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSBLoRaSettingConfigModel : NSObject
@@ -22,7 +24,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
-@interface MKSBLoRaSettingModel : NSObject
+@interface MKSBLoRaSettingModel : NSObject <MKLoRaFullSettingPageProtocol>
 
 @property (nonatomic, strong, readonly)MKSBLoRaSettingConfigModel *configModel;
 
