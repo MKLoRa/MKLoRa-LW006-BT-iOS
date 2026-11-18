@@ -24,7 +24,8 @@
 #import "MKSBPositionPageModel.h"
 
 #import "MKSBWifiFixController.h"
-#import "MKSBBleFixController.h"
+#import "MKFilterBleFixController.h"
+#import "MKSBBleFixDataModel.h"
 #import "MKSBLCGpsFixController.h"
 #import "MKSBLRGpsFixController.h"
 #import "MKSBOutdoorFixController.h"
@@ -87,7 +88,8 @@ mk_textSwitchCellDelegate>
     }
     if (indexPath.section == 0 && indexPath.row == 1) {
         //Bluetooth Fix
-        MKSBBleFixController *vc = [[MKSBBleFixController alloc] init];
+        MKSBBleFixDataModel *model = [[MKSBBleFixDataModel alloc] init];
+        MKFilterBleFixController *vc = [[MKFilterBleFixController alloc] initWithProtocol:model];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
