@@ -22,6 +22,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, assign)BOOL supportMaxRetransmissionTimes;
 
+@property (nonatomic, assign)BOOL supportADRACK;
+
 @end
 
 @interface MKSBLoRaSettingModel : NSObject <MKLoRaFullSettingPageProtocol>

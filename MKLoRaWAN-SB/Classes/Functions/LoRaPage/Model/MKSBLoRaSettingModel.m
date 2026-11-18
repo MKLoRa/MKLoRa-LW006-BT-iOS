@@ -28,6 +28,7 @@
         _supportMessageType = NO;
         _supportServerPlatform = YES;
         _supportMaxRetransmissionTimes = NO;
+        _supportADRACK = YES;
     }
     return self;
 }
@@ -885,6 +886,10 @@
 
 - (BOOL)supportMaxRetransmissionTimes {
     return self.configModel.supportMaxRetransmissionTimes;
+}
+
+- (BOOL)supportADRACK {
+    return self.configModel.supportADRACK;
 }
 
 - (NSString *)mokoDevEUI {
