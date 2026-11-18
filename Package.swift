@@ -63,8 +63,6 @@ let package = Package(
                 .headerSearchPath("Classes/Functions/BleFixPage/Model"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/Controller"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/View"),
-                .headerSearchPath("Classes/Functions/DebuggerPage/Controller"),
-                .headerSearchPath("Classes/Functions/DebuggerPage/View"),
                 .headerSearchPath("Classes/Functions/DeviceInfoPage/Controller"),
                 .headerSearchPath("Classes/Functions/DeviceInfoPage/Model"),
                 .headerSearchPath("Classes/Functions/DeviceModePage/Controller"),
