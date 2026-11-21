@@ -28,7 +28,8 @@
 #import "MKSBBleFixDataModel.h"
 #import "MKSBLCGpsFixController.h"
 #import "MKSBLRGpsFixController.h"
-#import "MKSBOutdoorFixController.h"
+#import "MKLoRaOutdoorFixController.h"
+#import "MKSBOutdoorFixModel.h"
 
 @interface MKSBPositionController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -107,7 +108,8 @@ mk_textSwitchCellDelegate>
         return;
     }
     if (indexPath.section == 2 && indexPath.row == 0) {
-        MKSBOutdoorFixController *vc = [[MKSBOutdoorFixController alloc] init];
+        MKLoRaOutdoorFixController *vc = [[MKLoRaOutdoorFixController alloc] init];
+        vc.protocol = [[MKSBOutdoorFixModel alloc] init];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }

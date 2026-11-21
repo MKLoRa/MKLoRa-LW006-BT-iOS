@@ -25,11 +25,16 @@
 #import "MKSBGeneralPageModel.h"
 
 #import "MKSBDeviceModeController.h"
-#import "MKSBAuxiliaryController.h"
+#import "MKLoRaAuxiliaryController.h"
 #import "MKLoRaAxisSettingController.h"
 
 #import "MKSBAxisSettingDataModel.h"
 #import "MKSBBleSettingsController.h"
+
+#import "MKLoRaDownlinkController.h"
+#import "MKSBDownlinkModel.h"
+#import "MKSBManDownController.h"
+#import "MKSBAlarmFunctionController.h"
 
 @interface MKSBGeneralController ()<UITableViewDelegate,
 UITableViewDataSource>
@@ -106,7 +111,22 @@ UITableViewDataSource>
     
     if (indexPath.section == 1 && indexPath.row == 0) {
         //Auxiliary Operation
-        MKSBAuxiliaryController *vc = [[MKSBAuxiliaryController alloc] init];
+        NSArray *rows = @[
+            [MKLoRaAuxiliaryRowModel rowWithTitle:@"Downlink For Position" tapHandler:^(UIViewController *fromViewController) {
+                MKLoRaDownlinkController *vc = [[MKLoRaDownlinkController alloc] init];
+                vc.protocol = [[MKSBDownlinkModel alloc] init];
+                [fromViewController.navigationController pushViewController:vc animated:YES];
+            }],
+            [MKLoRaAuxiliaryRowModel rowWithTitle:@"ManDown Detection" tapHandler:^(UIViewController *fromViewController) {
+                MKSBManDownController *vc = [[MKSBManDownController alloc] init];
+                [fromViewController.navigationController pushViewController:vc animated:YES];
+            }],
+            [MKLoRaAuxiliaryRowModel rowWithTitle:@"Alarm Function" tapHandler:^(UIViewController *fromViewController) {
+                MKSBAlarmFunctionController *vc = [[MKSBAlarmFunctionController alloc] init];
+                [fromViewController.navigationController pushViewController:vc animated:YES];
+            }],
+        ];
+        MKLoRaAuxiliaryController *vc = [[MKLoRaAuxiliaryController alloc] initWithRows:rows];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
