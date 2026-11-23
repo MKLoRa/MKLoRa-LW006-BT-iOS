@@ -17,7 +17,7 @@ let package = Package(
         .package(url: "https://github.com/MOKO-iOS-Base-Library/MKCustomUIModule.git", from: "2.1.17"),
         .package(url: "git@120.27.8.241:MokoTest/MKIoTDM_iOS.git", from: "0.1.9"),
         .package(url: "https://github.com/MOKO-iOS-Base-Library/MKFilterPagesModule.git", from: "0.0.19"),
-        .package(url: "https://github.com/MOKO-iOS-Base-Library/LoRaCommonModule.git", from: "0.1.41"),
+        .package(url: "https://github.com/MOKO-iOS-Base-Library/LoRaCommonModule.git", from: "0.1.51"),
     ],
     targets: [
         .target(
@@ -87,8 +87,6 @@ let package = Package(
                 .headerSearchPath("Classes/Functions/SelftestPage/View"),
                 .headerSearchPath("Classes/Functions/SosAlarmSettingsPage/Controller"),
                 .headerSearchPath("Classes/Functions/SosAlarmSettingsPage/Model"),
-                .headerSearchPath("Classes/Functions/SynDataPage/Controller"),
-                .headerSearchPath("Classes/Functions/SynDataPage/View"),
                 .headerSearchPath("Classes/Functions/TabBarPage/Controller"),
                 .headerSearchPath("Classes/Functions/TabBarPage/Model"),
                 .headerSearchPath("Classes/Functions/WifiFixPage/Controller"),
