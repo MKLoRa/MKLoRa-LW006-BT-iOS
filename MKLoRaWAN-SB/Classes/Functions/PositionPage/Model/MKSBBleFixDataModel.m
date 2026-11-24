@@ -17,7 +17,8 @@
 #import "MKFilterByAdvNameController.h"
 #import "MKSBFilterByMacModel.h"
 #import "MKSBFilterByAdvNameModel.h"
-#import "MKSBFilterByRawDataController.h"
+#import "MKSBFilterByRawDataModel.h"
+#import "MKFilterByRawDataController.h"
 
 @interface MKSBBleFixDataModel ()
 
@@ -28,6 +29,16 @@
 @end
 
 @implementation MKSBBleFixDataModel
+
+@synthesize timeout = _timeout;
+
+@synthesize priority = _priority;
+
+@synthesize rssi = _rssi;
+
+@synthesize number = _number;
+
+@synthesize relationship = _relationship;
 
 - (instancetype)init {
     self = [super init];
@@ -105,7 +116,8 @@
 }
 
 - (void)pushFilterByRawDataControllerWithNav:(UINavigationController *)nav {
-    MKSBFilterByRawDataController *vc = [[MKSBFilterByRawDataController alloc] init];
+    MKSBFilterByRawDataModel *model = [[MKSBFilterByRawDataModel alloc] init];
+    MKFilterByRawDataController *vc = [[MKFilterByRawDataController alloc] initWithProtocol:model];
     [nav pushViewController:vc animated:YES];
 }
 

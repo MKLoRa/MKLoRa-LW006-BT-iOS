@@ -38,6 +38,8 @@
 
 @implementation MKSBTabBarController
 
+@dynamic delegate;
+
 - (void)dealloc {
     NSLog(@"MKSBTabBarController销毁");
     [[NSNotificationCenter defaultCenter] removeObserver:self];
@@ -93,7 +95,7 @@
     [self dismissViewControllerAnimated:YES completion:^{
         @strongify(self);
         if ([self.delegate respondsToSelector:@selector(mk_sb_needResetScanDelegate:)]) {
-            [self.delegate mk_sb_needResetScanDelegate:NO];
+            [(id<MKSBTabBarControllerDelegate>)self.delegate mk_sb_needResetScanDelegate:NO];
         }
     }];
 }
@@ -103,7 +105,7 @@
     [self dismissViewControllerAnimated:YES completion:^{
         @strongify(self);
         if ([self.delegate respondsToSelector:@selector(mk_sb_needResetScanDelegate:)]) {
-            [self.delegate mk_sb_needResetScanDelegate:YES];
+            [(id<MKSBTabBarControllerDelegate>)self.delegate mk_sb_needResetScanDelegate:YES];
         }
     }];
 }

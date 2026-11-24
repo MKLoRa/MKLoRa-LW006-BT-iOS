@@ -40,6 +40,36 @@
 
 @implementation MKSBFilterByRawDataModel
 
+@synthesize pageTitle = _pageTitle;
+
+@synthesize iBeacon = _iBeacon;
+
+@synthesize uid = _uid;
+
+@synthesize url = _url;
+
+@synthesize tlm = _tlm;
+
+@synthesize bxpBeacon = _bxpBeacon;
+
+@synthesize bxpDeviceInfo = _bxpDeviceInfo;
+
+@synthesize bxpAcc = _bxpAcc;
+
+@synthesize bxpTH = _bxpTH;
+
+@synthesize bxpButton = _bxpButton;
+
+@synthesize bxpTag = _bxpTag;
+
+@synthesize other = _other;
+
+@synthesize pir = _pir;
+
+@synthesize tof = _tof;
+
+@synthesize nanoBeacon = _nanoBeacon;
+
 #pragma mark - MKFilterByRawDataProtocol
 
 - (NSString *)pageTitle {
@@ -62,7 +92,7 @@
             MKFilterByBXPButtonController *vc = [[MKFilterByBXPButtonController alloc] init];
             MKSBFilterByBXPButtonModel *model = [[MKSBFilterByBXPButtonModel alloc] init];
             model.pageTitle = @"BXP-Button Filter";
-            vc.protocol = model;
+            vc.protocol = (id<MKFilterByBXPButtonProtocol>)model;
             [navController pushViewController:vc animated:YES];
             return;
         }
@@ -70,7 +100,7 @@
             MKFilterByBXPTagController *vc = [[MKFilterByBXPTagController alloc] init];
             MKSBFilterByBXPTagModel *model = [[MKSBFilterByBXPTagModel alloc] init];
             model.pageTitle = @"BXP-T&S";
-            vc.protocol = model;
+            vc.protocol = (id<MKFilterByBXPTagProtocol>)model;
             [navController pushViewController:vc animated:YES];
             return;
         }
@@ -78,7 +108,7 @@
             MKFilterByPirController *vc = [[MKFilterByPirController alloc] init];
             MKSBFilterByPirModel *model = [[MKSBFilterByPirModel alloc] init];
             model.pageTitle = @"MK-PIR Filter";
-            vc.protocol = model;
+            vc.protocol = (id<MKFilterByPirProtocol>)model;
             [navController pushViewController:vc animated:YES];
             return;
         }
@@ -86,7 +116,7 @@
             MKFilterByOtherController *vc = [[MKFilterByOtherController alloc] init];
             MKSBFilterByOtherModel *model = [[MKSBFilterByOtherModel alloc] init];
             model.pageTitle = @"Other Type Filter";
-            vc.protocol = model;
+            vc.protocol = (id<MKFilterByOtherProtocol>)model;
             [navController pushViewController:vc animated:YES];
             return;
         }

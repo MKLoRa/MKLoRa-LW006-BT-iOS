@@ -17,7 +17,7 @@ let package = Package(
         .package(url: "https://github.com/MOKO-iOS-Base-Library/MKCustomUIModule.git", from: "2.1.17"),
         .package(url: "git@120.27.8.241:MokoTest/MKIoTDM_iOS.git", from: "0.1.9"),
         .package(url: "https://github.com/MOKO-iOS-Base-Library/MKFilterPagesModule.git", from: "0.0.19"),
-        .package(url: "https://github.com/MOKO-iOS-Base-Library/LoRaCommonModule.git", from: "0.1.52"),
+        .package(url: "https://github.com/MOKO-iOS-Base-Library/LoRaCommonModule.git", from: "0.1.59"),
     ],
     targets: [
         .target(
@@ -53,7 +53,6 @@ let package = Package(
                 .headerSearchPath("Classes/Functions/AlarmFunctionPage/View"),
                 .headerSearchPath("Classes/Functions/AlertAlarmSettingsPage/Controller"),
                 .headerSearchPath("Classes/Functions/AlertAlarmSettingsPage/Model"),
-                .headerSearchPath("Classes/Functions/BleFixPageModel"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/Controller"),
                 .headerSearchPath("Classes/Functions/BleSettingsPage/View"),
                 .headerSearchPath("Classes/Functions/DeviceInfoPage/Controller"),
@@ -91,9 +90,6 @@ let package = Package(
                 .headerSearchPath("Classes/Functions/TabBarPage/Model"),
                 .headerSearchPath("Classes/Functions/WifiFixPage/Controller"),
                 .headerSearchPath("Classes/Functions/WifiFixPage/Model"),
-                .headerSearchPath("Classes/Functions/FilterByRawDataPage/Controller"),
-                .headerSearchPath("Classes/Functions/FilterByRawDataPage/Model"),
-                .headerSearchPath("Classes/Functions/FilterByRawDataPage/Protocol"),
             ],
             linkerSettings: [
                 .linkedFramework("UIKit"),

@@ -37,7 +37,8 @@
 #import "MKSBAlarmFunctionController.h"
 
 @interface MKSBGeneralController ()<UITableViewDelegate,
-UITableViewDataSource>
+UITableViewDataSource,
+MKTextFieldCellDelegate>
 
 @property (nonatomic, strong)MKBaseTableView *tableView;
 

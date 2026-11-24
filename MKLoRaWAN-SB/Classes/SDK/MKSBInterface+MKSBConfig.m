@@ -1476,8 +1476,8 @@ static NSInteger const maxDataLen = 100;
         return;
     }
     
-    NSString *latitudeString = [NSString stringWithFormat:@"%08x", (long)latitude];
-    NSString *longitudeString = [NSString stringWithFormat:@"%08x", (long)longitude];
+    NSString *latitudeString = [NSString stringWithFormat:@"%08x", (unsigned int)latitude];
+    NSString *longitudeString = [NSString stringWithFormat:@"%08x", (unsigned int)longitude];
     NSString *commandString = [NSString stringWithFormat:@"%@%@%@",@"ed018d08",latitudeString,longitudeString];
     [self configDataWithTaskID:mk_sb_taskConfigLRLatitudeLongitudeOperation
                           data:commandString

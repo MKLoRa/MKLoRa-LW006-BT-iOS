@@ -9,6 +9,7 @@
 #import <Foundation/Foundation.h>
 
 #import "MKSBSDKNormalDefines.h"
+#import "MKLoRaMotionModePageProtocol.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -30,7 +31,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
-@interface MKSBMotionModeModel : NSObject
+@interface MKSBMotionModeModel : NSObject<MKLoRaMotionModePageProtocol>
 
 @property (nonatomic, assign)BOOL fixOnStart;
 
@@ -82,6 +83,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign)NSInteger posStrategyOnEnd;
 
 @property (nonatomic, assign)BOOL fixOnStationaryState;
+
+@property (nonatomic, assign)BOOL fixOnStationary;
 
 @property (nonatomic, copy)NSString *reportIntervalOnStationary;
 

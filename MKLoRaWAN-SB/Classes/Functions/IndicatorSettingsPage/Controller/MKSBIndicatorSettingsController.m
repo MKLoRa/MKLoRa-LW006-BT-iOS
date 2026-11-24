@@ -117,7 +117,7 @@ mk_textSwitchCellDelegate>
     }
     if (index == 1) {
         //Low-power
-        self.dataModel.LowPower = isOn;
+        self.dataModel.lowPower = isOn;
         MKTextSwitchCellModel *cellModel = self.section0List[1];
         cellModel.isOn = isOn;
         return;
@@ -152,14 +152,14 @@ mk_textSwitchCellDelegate>
     }
     if (index == 6) {
         //In  Fix
-        self.dataModel.InFix = isOn;
+        self.dataModel.inFix = isOn;
         MKTextSwitchCellModel *cellModel = self.section2List[0];
         cellModel.isOn = isOn;
         return;
     }
     if (index == 7) {
         //Fix Successful
-        self.dataModel.FixSuccessful = isOn;
+        self.dataModel.fixSuccessful = isOn;
         MKTextSwitchCellModel *cellModel = self.section2List[1];
         cellModel.isOn = isOn;
         return;

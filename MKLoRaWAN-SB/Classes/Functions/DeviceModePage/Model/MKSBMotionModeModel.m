@@ -26,6 +26,14 @@
 
 @implementation MKSBMotionModeModel
 
+- (BOOL)fixOnStationary {
+    return self.fixOnStationaryState;
+}
+
+- (void)setFixOnStationary:(BOOL)fixOnStationary {
+    self.fixOnStationaryState = fixOnStationary;
+}
+
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.readQueue, ^{
         if (![self readMotionModeEvents]) {
