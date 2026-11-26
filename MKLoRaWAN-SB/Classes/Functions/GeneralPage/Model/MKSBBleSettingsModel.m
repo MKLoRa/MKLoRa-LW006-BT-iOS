@@ -34,6 +34,12 @@
 
 @implementation MKSBBleSettingsModel
 
+#pragma mark - MKLoRaBleSettingsPageProtocol
+/// 本模块不支持 Beacon Mode
+- (BOOL)bleSettingsPageHideBeaconMode {
+    return YES;
+}
+
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.readQueue, ^{
         if (![self readAdvName]) {

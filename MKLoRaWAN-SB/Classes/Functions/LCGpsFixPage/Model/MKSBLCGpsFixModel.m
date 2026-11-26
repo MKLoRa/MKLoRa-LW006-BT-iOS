@@ -23,6 +23,15 @@
 
 @implementation MKSBLCGpsFixModel
 
+#pragma mark - MKLoRaLCGpsFixPageProtocol
+- (NSString *)timeoutRangeText {
+    return @"60 ~ 600";
+}
+
+- (NSString *)pdopRangeText {
+    return @"25 ~ 100";
+}
+
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.readQueue, ^{
         if (![self readPositioningTimeout]) {
