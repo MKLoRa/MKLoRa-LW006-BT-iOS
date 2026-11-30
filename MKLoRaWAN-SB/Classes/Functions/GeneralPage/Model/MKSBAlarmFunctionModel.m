@@ -13,6 +13,9 @@
 #import "MKSBInterface.h"
 #import "MKSBInterface+MKSBConfig.h"
 
+#import "MKSBAlertAlarmSettingsModel.h"
+#import "MKSBSosAlarmSettingsModel.h"
+
 @interface MKSBAlarmFunctionModel ()
 
 @property (nonatomic, strong)dispatch_queue_t readQueue;
@@ -22,6 +25,15 @@
 @end
 
 @implementation MKSBAlarmFunctionModel
+
+#pragma mark - MKLoRaAlarmFunctionPageProtocol
+- (id<MKLoRaAlertAlarmSettingsPageProtocol>)alertAlarmSettingsProtocol {
+    return [[MKSBAlertAlarmSettingsModel alloc] init];
+}
+
+- (id<MKLoRaSosAlarmSettingsPageProtocol>)sosAlarmSettingsProtocol {
+    return [[MKSBSosAlarmSettingsModel alloc] init];
+}
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.readQueue, ^{

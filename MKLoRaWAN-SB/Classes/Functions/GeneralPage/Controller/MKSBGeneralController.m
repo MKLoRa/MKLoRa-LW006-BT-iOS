@@ -24,17 +24,20 @@
 
 #import "MKSBGeneralPageModel.h"
 
-#import "MKSBDeviceModeController.h"
+#import "MKLoRaDeviceModeController.h"
+#import "MKSBDeviceModeModel.h"
 #import "MKLoRaAuxiliaryController.h"
 #import "MKLoRaAxisSettingController.h"
 
 #import "MKSBAxisSettingDataModel.h"
-#import "MKSBBleSettingsController.h"
+#import "MKLoRaBleSettingsController.h"
+#import "MKSBBleSettingsModel.h"
 
 #import "MKLoRaDownlinkController.h"
 #import "MKSBDownlinkModel.h"
 #import "MKSBManDownController.h"
-#import "MKSBAlarmFunctionController.h"
+#import "MKLoRaAlarmFunctionController.h"
+#import "MKSBAlarmFunctionModel.h"
 
 @interface MKSBGeneralController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -105,7 +108,8 @@ MKTextFieldCellDelegate>
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 0 && indexPath.row == 0) {
         //Device Mode
-        MKSBDeviceModeController *vc = [[MKSBDeviceModeController alloc] init];
+        MKLoRaDeviceModeController *vc = [[MKLoRaDeviceModeController alloc] init];
+        vc.protocol = [[MKSBDeviceModeModel alloc] init];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
@@ -123,7 +127,8 @@ MKTextFieldCellDelegate>
                 [fromViewController.navigationController pushViewController:vc animated:YES];
             }],
             [MKLoRaAuxiliaryRowModel rowWithTitle:@"Alarm Function" tapHandler:^(UIViewController *fromViewController) {
-                MKSBAlarmFunctionController *vc = [[MKSBAlarmFunctionController alloc] init];
+                MKLoRaAlarmFunctionController *vc = [[MKLoRaAlarmFunctionController alloc] init];
+                vc.protocol = [[MKSBAlarmFunctionModel alloc] init];
                 [fromViewController.navigationController pushViewController:vc animated:YES];
             }],
         ];
@@ -140,7 +145,10 @@ MKTextFieldCellDelegate>
     }
     if (indexPath.section == 3 && indexPath.row == 0) {
         //Bluetooth Settings
-        MKSBBleSettingsController *vc = [[MKSBBleSettingsController alloc] init];
+        MKLoRaBleSettingsController *vc = [[MKLoRaBleSettingsController alloc] init];
+        MKSBBleSettingsModel *model = [[MKSBBleSettingsModel alloc] init];
+        model.settingsController = vc;
+        vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }

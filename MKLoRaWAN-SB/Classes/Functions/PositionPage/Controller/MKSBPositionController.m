@@ -26,7 +26,8 @@
 #import "MKSBWifiFixController.h"
 #import "MKFilterBleFixController.h"
 #import "MKSBBleFixDataModel.h"
-#import "MKSBLCGpsFixController.h"
+#import "MKLoRaLCGpsFixController.h"
+#import "MKSBLCGpsFixModel.h"
 #import "MKSBLRGpsFixController.h"
 #import "MKLoRaOutdoorFixController.h"
 #import "MKSBOutdoorFixModel.h"
@@ -98,7 +99,8 @@ mk_textSwitchCellDelegate>
         //GPS Fix
         if ([[MKSBConnectModel shared].deviceType isEqualToString:@"00"]) {
             //L76C
-            MKSBLCGpsFixController *vc = [[MKSBLCGpsFixController alloc] init];
+            MKLoRaLCGpsFixController *vc = [[MKLoRaLCGpsFixController alloc] init];
+            vc.protocol = [[MKSBLCGpsFixModel alloc] init];
             [self.navigationController pushViewController:vc animated:YES];
             return;
         }

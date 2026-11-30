@@ -17,6 +17,16 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy)NSString *intervalPlaceholder;
 @property (nonatomic, copy)NSString *intervalUnit;
 
+/*
+ 0:WIFI
+ 1:BLE
+ 2:GPS
+ 3:WIFI+GPS
+ 4:BLE+GPS
+ 5:WIFI+BLE
+ 6:WIFI+BLE+GPS
+ 7:BLE&GPS
+ */
 @property (nonatomic, assign)NSInteger strategy;
 @property (nonatomic, copy)NSString *interval;
 

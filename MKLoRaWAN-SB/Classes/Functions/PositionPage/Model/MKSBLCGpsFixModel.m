@@ -24,6 +24,10 @@
 @implementation MKSBLCGpsFixModel
 
 #pragma mark - MKLoRaLCGpsFixPageProtocol
+- (UIImage *)lcGpsFixPageSaveIcon {
+    return LOADICON(@"MKLoRaWAN-SB", @"MKSBLCGpsFixModel", @"sb_slotSaveIcon@2x.png");
+}
+
 - (NSString *)timeoutRangeText {
     return @"60 ~ 600";
 }
