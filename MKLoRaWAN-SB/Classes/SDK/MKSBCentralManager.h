@@ -40,6 +40,9 @@ extern NSString *const mk_sb_deviceDisconnectTypeNotification;
 /// Current connection status
 @property (nonatomic, assign, readonly)mk_sb_centralConnectStatus connectStatus;
 
+/// 当前连接设备的蓝牙协议版本，默认V1(CMD占1字节)
+@property (nonatomic, assign, readonly)mk_sb_protocolVersion protocolVersion;
+
 + (MKSBCentralManager *)shared;
 
 /// Destroy the MKSBCentralManager singleton and the MKBLEBaseCentralManager singleton. After the dfu upgrade, you need to destroy these two and then reinitialize.
@@ -80,6 +83,28 @@ extern NSString *const mk_sb_deviceDisconnectTypeNotification;
                  sucBlock:(void (^)(CBPeripheral *peripheral))sucBlock
               failedBlock:(void (^)(NSError *error))failedBlock;
 
+/// Connect device function.
+/// @param peripheral peripheral
+/// @param password Device connection password,8 characters long ascii code
+/// @param protocolVersion 设备使用的蓝牙协议版本
+/// @param sucBlock Success callback
+/// @param failedBlock Failure callback
+- (void)connectPeripheral:(nonnull CBPeripheral *)peripheral
+                 password:(nonnull NSString *)password
+          protocolVersion:(mk_sb_protocolVersion)protocolVersion
+                 sucBlock:(void (^)(CBPeripheral *peripheral))sucBlock
+              failedBlock:(void (^)(NSError *error))failedBlock;
+
+/// Connect device function without password.
+/// @param peripheral peripheral
+/// @param protocolVersion 设备使用的蓝牙协议版本
+/// @param sucBlock Success callback
+/// @param failedBlock Failure callback
+- (void)connectPeripheral:(nonnull CBPeripheral *)peripheral
+          protocolVersion:(mk_sb_protocolVersion)protocolVersion
+                 sucBlock:(void (^)(CBPeripheral *peripheral))sucBlock
+              failedBlock:(void (^)(NSError *error))failedBlock;
+
 - (void)disconnect;
 
 /// Start a task for data communication with the device
@@ -105,6 +130,28 @@ extern NSString *const mk_sb_deviceDisconnectTypeNotification;
                  failureBlock:(void (^)(NSError *error))failureBlock;
 
 - (void)addOperation:(MKSBOperation *)operation;
+
+/// V2协议数据通信，CMD占2字节
+/// @param operationID operation id
+/// @param characteristic characteristic for communication
+/// @param commandData Data to be sent to the device for this communication
+/// @param successBlock Successful callback
+/// @param failureBlock Failure callback
+- (void)addV2TaskWithTaskID:(mk_sb_taskOperationID)operationID
+            characteristic:(CBCharacteristic *)characteristic
+               commandData:(NSString *)commandData
+              successBlock:(void (^)(id returnData))successBlock
+              failureBlock:(void (^)(NSError *error))failureBlock;
+
+/// V2协议读取特征数据，CMD占2字节
+/// @param operationID operation id
+/// @param characteristic characteristic for communication
+/// @param successBlock Successful callback
+/// @param failureBlock Failure callback
+- (void)addV2ReadTaskWithTaskID:(mk_sb_taskOperationID)operationID
+                characteristic:(CBCharacteristic *)characteristic
+                  successBlock:(void (^)(id returnData))successBlock
+                  failureBlock:(void (^)(NSError *error))failureBlock;
 
 /**
  Whether to monitor device storage data.

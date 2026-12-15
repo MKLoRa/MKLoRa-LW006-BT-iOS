@@ -11,10 +11,14 @@
 #import "MKBLEBaseDataProtocol.h"
 
 #import "MKSBOperationID.h"
+#import "MKSBSDKNormalDefines.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSBOperation : NSOperation<MKBLEBaseOperationProtocol>
+
+/// 当前通信使用的协议版本，默认为V1(CMD占1字节)
+@property (nonatomic, assign)mk_sb_protocolVersion protocolVersion;
 
 /**
  初始化通信线程

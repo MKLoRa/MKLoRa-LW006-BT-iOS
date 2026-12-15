@@ -8,9 +8,13 @@
 
 #import "MKBaseViewController.h"
 
+@class MKSBManDownDataModel;
+
 NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSBManDownController : MKBaseViewController
+
+@property (nonatomic, strong)MKSBManDownDataModel *dataModel;
 
 @end
 

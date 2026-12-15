@@ -24,7 +24,10 @@
 
 #import "MKSBAutonomousValueCell.h"
 
+#import "MKSBConnectModel.h"
+
 #import "MKSBLRGpsFixModel.h"
+#import "MKSBLRGpsFixV2Model.h"
 
 @interface MKSBLRGpsFixController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -402,7 +405,11 @@ MKSBAutonomousValueCellDelegate>
 
 - (MKSBLRGpsFixModel *)dataModel {
     if (!_dataModel) {
-        _dataModel = [[MKSBLRGpsFixModel alloc] init];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            _dataModel = [[MKSBLRGpsFixV2Model alloc] init];
+        }else {
+            _dataModel = [[MKSBLRGpsFixModel alloc] init];
+        }
     }
     return _dataModel;
 }

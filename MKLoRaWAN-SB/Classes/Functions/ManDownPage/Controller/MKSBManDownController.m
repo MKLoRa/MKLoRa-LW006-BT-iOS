@@ -46,8 +46,6 @@ MKTextButtonCellDelegate>
 
 @property (nonatomic, strong)NSMutableArray *headerList;
 
-@property (nonatomic, strong)MKSBManDownDataModel *dataModel;
-
 @end
 
 @implementation MKSBManDownController

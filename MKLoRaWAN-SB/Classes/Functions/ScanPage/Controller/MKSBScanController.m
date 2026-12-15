@@ -405,7 +405,7 @@ MKSBTabBarControllerDelegate>
         return;
     }
     [[MKHudManager share] showHUDWithTitle:@"Connecting..." inView:self.view isPenetration:NO];
-    [[MKSBConnectModel shared] connectDevice:scanDataModel.peripheral password:(scanDataModel.needPassword ? password : @"") deviceType:scanDataModel.deviceType macAddress:scanDataModel.macAddress sucBlock:^{
+    [[MKSBConnectModel shared] connectDevice:scanDataModel.peripheral password:(scanDataModel.needPassword ? password : @"") deviceType:scanDataModel.deviceType macAddress:scanDataModel.macAddress protocolVersion:(mk_sb_protocolVersion)scanDataModel.protocolVersion sucBlock:^{
         if (scanDataModel.needPassword && ValidStr(self.asciiText) && self.asciiText.length == 8) {
             [[NSUserDefaults standardUserDefaults] setObject:self.asciiText forKey:localPasswordKey];
         }

@@ -23,21 +23,30 @@
 #import "MKTableSectionLineHeader.h"
 
 #import "MKSBGeneralPageModel.h"
+#import "MKSBGeneralPageV2Model.h"
+
+#import "MKSBConnectModel.h"
 
 #import "MKLoRaDeviceModeController.h"
 #import "MKSBDeviceModeModel.h"
+#import "MKSBDeviceModeV2Model.h"
 #import "MKLoRaAuxiliaryController.h"
 #import "MKLoRaAxisSettingController.h"
 
 #import "MKSBAxisSettingDataModel.h"
+#import "MKSBAxisSettingV2Model.h"
 #import "MKLoRaBleSettingsController.h"
 #import "MKSBBleSettingsModel.h"
+#import "MKSBBleSettingsV2Model.h"
 
 #import "MKLoRaDownlinkController.h"
 #import "MKSBDownlinkModel.h"
+#import "MKSBDownlinkV2Model.h"
 #import "MKSBManDownController.h"
+#import "MKSBManDownV2Model.h"
 #import "MKLoRaAlarmFunctionController.h"
 #import "MKSBAlarmFunctionModel.h"
+#import "MKSBAlarmFunctionV2Model.h"
 
 @interface MKSBGeneralController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -109,7 +118,11 @@ MKTextFieldCellDelegate>
     if (indexPath.section == 0 && indexPath.row == 0) {
         //Device Mode
         MKLoRaDeviceModeController *vc = [[MKLoRaDeviceModeController alloc] init];
-        vc.protocol = [[MKSBDeviceModeModel alloc] init];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            vc.protocol = [[MKSBDeviceModeV2Model alloc] init];
+        }else {
+            vc.protocol = [[MKSBDeviceModeModel alloc] init];
+        }
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
@@ -119,16 +132,27 @@ MKTextFieldCellDelegate>
         NSArray *rows = @[
             [MKLoRaAuxiliaryRowModel rowWithTitle:@"Downlink For Position" tapHandler:^(UIViewController *fromViewController) {
                 MKLoRaDownlinkController *vc = [[MKLoRaDownlinkController alloc] init];
-                vc.protocol = [[MKSBDownlinkModel alloc] init];
+                if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+                    vc.protocol = [[MKSBDownlinkV2Model alloc] init];
+                }else {
+                    vc.protocol = [[MKSBDownlinkModel alloc] init];
+                }
                 [fromViewController.navigationController pushViewController:vc animated:YES];
             }],
             [MKLoRaAuxiliaryRowModel rowWithTitle:@"ManDown Detection" tapHandler:^(UIViewController *fromViewController) {
                 MKSBManDownController *vc = [[MKSBManDownController alloc] init];
+                if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+                    vc.dataModel = [[MKSBManDownV2Model alloc] init];
+                }
                 [fromViewController.navigationController pushViewController:vc animated:YES];
             }],
             [MKLoRaAuxiliaryRowModel rowWithTitle:@"Alarm Function" tapHandler:^(UIViewController *fromViewController) {
                 MKLoRaAlarmFunctionController *vc = [[MKLoRaAlarmFunctionController alloc] init];
-                vc.protocol = [[MKSBAlarmFunctionModel alloc] init];
+                if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+                    vc.protocol = [[MKSBAlarmFunctionV2Model alloc] init];
+                }else {
+                    vc.protocol = [[MKSBAlarmFunctionModel alloc] init];
+                }
                 [fromViewController.navigationController pushViewController:vc animated:YES];
             }],
         ];
@@ -139,14 +163,23 @@ MKTextFieldCellDelegate>
     if (indexPath.section == 2 && indexPath.row == 0) {
         //3-Axis Settings
         MKLoRaAxisSettingController *vc = [[MKLoRaAxisSettingController alloc] init];
-        vc.protocol = [[MKSBAxisSettingDataModel alloc] init];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            vc.protocol = [[MKSBAxisSettingV2Model alloc] init];
+        }else {
+            vc.protocol = [[MKSBAxisSettingDataModel alloc] init];
+        }
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
     if (indexPath.section == 3 && indexPath.row == 0) {
         //Bluetooth Settings
         MKLoRaBleSettingsController *vc = [[MKLoRaBleSettingsController alloc] init];
-        MKSBBleSettingsModel *model = [[MKSBBleSettingsModel alloc] init];
+        MKSBBleSettingsModel *model = nil;
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            model = [[MKSBBleSettingsV2Model alloc] init];
+        }else {
+            model = [[MKSBBleSettingsModel alloc] init];
+        }
         model.settingsController = vc;
         vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
@@ -376,7 +409,11 @@ MKTextFieldCellDelegate>
 
 - (MKSBGeneralPageModel *)dataModel {
     if (!_dataModel) {
-        _dataModel = [[MKSBGeneralPageModel alloc] init];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            _dataModel = [[MKSBGeneralPageV2Model alloc] init];
+        }else {
+            _dataModel = [[MKSBGeneralPageModel alloc] init];
+        }
     }
     return _dataModel;
 }

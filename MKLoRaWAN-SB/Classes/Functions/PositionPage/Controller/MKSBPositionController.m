@@ -22,15 +22,19 @@
 #import "MKSBConnectModel.h"
 
 #import "MKSBPositionPageModel.h"
+#import "MKSBPositionV2Model.h"
 
 #import "MKSBWifiFixController.h"
 #import "MKFilterBleFixController.h"
 #import "MKSBBleFixDataModel.h"
+#import "MKSBBleFixV2Model.h"
 #import "MKLoRaLCGpsFixController.h"
 #import "MKSBLCGpsFixModel.h"
+#import "MKSBLCGpsFixV2Model.h"
 #import "MKSBLRGpsFixController.h"
 #import "MKLoRaOutdoorFixController.h"
 #import "MKSBOutdoorFixModel.h"
+#import "MKSBOutdoorFixV2Model.h"
 
 @interface MKSBPositionController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -90,7 +94,12 @@ mk_textSwitchCellDelegate>
     }
     if (indexPath.section == 0 && indexPath.row == 1) {
         //Bluetooth Fix
-        MKSBBleFixDataModel *model = [[MKSBBleFixDataModel alloc] init];
+        MKSBBleFixDataModel *model = nil;
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            model = [[MKSBBleFixV2Model alloc] init];
+        }else {
+            model = [[MKSBBleFixDataModel alloc] init];
+        }
         MKFilterBleFixController *vc = [[MKFilterBleFixController alloc] initWithProtocol:model];
         [self.navigationController pushViewController:vc animated:YES];
         return;
@@ -100,7 +109,11 @@ mk_textSwitchCellDelegate>
         if ([[MKSBConnectModel shared].deviceType isEqualToString:@"00"]) {
             //L76C
             MKLoRaLCGpsFixController *vc = [[MKLoRaLCGpsFixController alloc] init];
-            vc.protocol = [[MKSBLCGpsFixModel alloc] init];
+            if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+                vc.protocol = [[MKSBLCGpsFixV2Model alloc] init];
+            }else {
+                vc.protocol = [[MKSBLCGpsFixModel alloc] init];
+            }
             [self.navigationController pushViewController:vc animated:YES];
             return;
         }
@@ -111,7 +124,11 @@ mk_textSwitchCellDelegate>
     }
     if (indexPath.section == 2 && indexPath.row == 0) {
         MKLoRaOutdoorFixController *vc = [[MKLoRaOutdoorFixController alloc] init];
-        vc.protocol = [[MKSBOutdoorFixModel alloc] init];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            vc.protocol = [[MKSBOutdoorFixV2Model alloc] init];
+        }else {
+            vc.protocol = [[MKSBOutdoorFixModel alloc] init];
+        }
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
@@ -308,7 +325,11 @@ mk_textSwitchCellDelegate>
 
 - (MKSBPositionPageModel *)dataModel {
     if (!_dataModel) {
-        _dataModel = [[MKSBPositionPageModel alloc] init];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            _dataModel = [[MKSBPositionV2Model alloc] init];
+        }else {
+            _dataModel = [[MKSBPositionPageModel alloc] init];
+        }
     }
     return _dataModel;
 }

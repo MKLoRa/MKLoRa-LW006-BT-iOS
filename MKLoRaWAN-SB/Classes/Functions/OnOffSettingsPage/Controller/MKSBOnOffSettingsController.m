@@ -21,7 +21,11 @@
 
 #import "MKSBInterface+MKSBConfig.h"
 
+#import "MKSBConnectModel.h"
+#import "MKSBV2Interface.h"
+
 #import "MKSBOnOffSettingsModel.h"
+#import "MKSBOnOffSettingsV2Model.h"
 
 @interface MKSBOnOffSettingsController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -110,6 +114,19 @@ mk_textSwitchCellDelegate>
 
 - (void)configShutDownPayload:(BOOL)isOn {
     [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        [MKSBV2Interface sb_v2_configShutdownPayloadStatus:isOn sucBlock:^{
+            [[MKHudManager share] hide];
+            MKTextSwitchCellModel *cellModel = self.dataList[0];
+            cellModel.isOn = isOn;
+            self.dataModel.payload = isOn;
+        } failedBlock:^(NSError * _Nonnull error) {
+            [[MKHudManager share] hide];
+            [self.view showCentralToast:error.userInfo[@"errorInfo"]];
+            [self.tableView mk_reloadRow:0 inSection:0 withRowAnimation:UITableViewRowAnimationNone];
+        }];
+        return;
+    }
     [MKSBInterface sb_configShutdownPayloadStatus:isOn sucBlock:^{
         [[MKHudManager share] hide];
         MKTextSwitchCellModel *cellModel = self.dataList[0];
@@ -124,6 +141,19 @@ mk_textSwitchCellDelegate>
 
 - (void)configOffByButton:(BOOL)isOn {
     [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        [MKSBV2Interface sb_v2_configOffByButtonStatus:isOn sucBlock:^{
+            [[MKHudManager share] hide];
+            MKTextSwitchCellModel *cellModel = self.dataList[1];
+            cellModel.isOn = isOn;
+            self.dataModel.button = isOn;
+        } failedBlock:^(NSError * _Nonnull error) {
+            [[MKHudManager share] hide];
+            [self.view showCentralToast:error.userInfo[@"errorInfo"]];
+            [self.tableView mk_reloadRow:1 inSection:0 withRowAnimation:UITableViewRowAnimationNone];
+        }];
+        return;
+    }
     [MKSBInterface sb_configOFFByButton:isOn sucBlock:^{
         [[MKHudManager share] hide];
         MKTextSwitchCellModel *cellModel = self.dataList[1];
@@ -160,6 +190,16 @@ mk_textSwitchCellDelegate>
                                      inView:self.view
                               isPenetration:NO];
     [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        [MKSBV2Interface sb_v2_powerOffWithSucBlock:^{
+            [[MKHudManager share] hide];
+        } failedBlock:^(NSError * _Nonnull error) {
+            [[MKHudManager share] hide];
+            [self.view showCentralToast:error.userInfo[@"errorInfo"]];
+            [self.tableView mk_reloadRow:2 inSection:0 withRowAnimation:UITableViewRowAnimationNone];
+        }];
+        return;
+    }
     [MKSBInterface sb_powerOffWithSucBlock:^{
         [[MKHudManager share] hide];
     } failedBlock:^(NSError * _Nonnull error) {
@@ -171,6 +211,19 @@ mk_textSwitchCellDelegate>
 
 - (void)configAutoPowerOn:(BOOL)isOn {
     [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        [MKSBV2Interface sb_v2_configAutoPowerOnStatus:isOn sucBlock:^{
+            [[MKHudManager share] hide];
+            MKTextSwitchCellModel *cellModel = self.dataList[3];
+            cellModel.isOn = isOn;
+            self.dataModel.powerOn = isOn;
+        } failedBlock:^(NSError * _Nonnull error) {
+            [[MKHudManager share] hide];
+            [self.view showCentralToast:error.userInfo[@"errorInfo"]];
+            [self.tableView mk_reloadRow:3 inSection:0 withRowAnimation:UITableViewRowAnimationNone];
+        }];
+        return;
+    }
     [MKSBInterface sb_configAutoPowerOn:isOn sucBlock:^{
         [[MKHudManager share] hide];
         MKTextSwitchCellModel *cellModel = self.dataList[3];
@@ -245,7 +298,11 @@ mk_textSwitchCellDelegate>
 
 - (MKSBOnOffSettingsModel *)dataModel {
     if (!_dataModel) {
-        _dataModel = [[MKSBOnOffSettingsModel alloc] init];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            _dataModel = [[MKSBOnOffSettingsV2Model alloc] init];
+        }else {
+            _dataModel = [[MKSBOnOffSettingsModel alloc] init];
+        }
     }
     return _dataModel;
 }

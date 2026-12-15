@@ -9,6 +9,10 @@
 #import "MKSBDeviceInfoController.h"
 
 #import "MKSBDeviceInfoModel.h"
+#import "MKSBDeviceInfoV2Model.h"
+
+#import "MKSBCentralManager.h"
+#import "MKSBConnectModel.h"
 
 #import "MKLoRaUpdateController.h"
 #import "MKSBUpdateModel.h"
@@ -28,7 +32,12 @@
 
 - (instancetype)init {
     if (self = [super init]) {
-        self.protocol = [[MKSBDeviceInfoModel alloc] init];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            //V2协议设备
+            self.protocol = [[MKSBDeviceInfoV2Model alloc] init];
+        }else {
+            self.protocol = [[MKSBDeviceInfoModel alloc] init];
+        }
         self.hideBatteryConsumption = YES;
     }
     return self;

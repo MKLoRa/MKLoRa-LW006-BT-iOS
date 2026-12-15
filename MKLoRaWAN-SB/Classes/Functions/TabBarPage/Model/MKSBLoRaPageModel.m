@@ -11,11 +11,16 @@
 #import "MKMacroDefines.h"
 
 #import "MKSBInterface.h"
+#import "MKSBV2Interface.h"
+
+#import "MKSBConnectModel.h"
 
 #import "MKLoRaApplicationController.h"
 #import "MKLoRaFullSettingController.h"
 #import "MKSBLoRaAppSettingModel.h"
+#import "MKSBLoRaAppSettingV2Model.h"
 #import "MKSBLoRaSettingModel.h"
+#import "MKSBLoRaSettingV2Model.h"
 
 @interface MKSBLoRaPageModel ()
 
@@ -55,6 +60,19 @@
 
 #pragma mark - interface
 - (BOOL)readModem {
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        //V2协议：1:ABP，2:OTAA
+        __block BOOL success = NO;
+        [MKSBV2Interface sb_v2_readDataWithCmd:@"0502" taskID:mk_sb_v2_taskReadLorawanModemOperation sucBlock:^(id  _Nonnull returnData) {
+            success = YES;
+            self.modem = ([returnData[@"result"][@"modem"] integerValue] == 1) ? @"ABP" : @"OTAA";
+            dispatch_semaphore_signal(self.semaphore);
+        } failedBlock:^(NSError * _Nonnull error) {
+            dispatch_semaphore_signal(self.semaphore);
+        }];
+        dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+        return success;
+    }
     __block BOOL success = NO;
     [MKSBInterface sb_readLorawanModemWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
@@ -68,6 +86,19 @@
 }
 
 - (BOOL)readRegion {
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        __block BOOL success = NO;
+        [MKSBV2Interface sb_v2_readDataWithCmd:@"0501" taskID:mk_sb_v2_taskReadLorawanRegionOperation sucBlock:^(id  _Nonnull returnData) {
+            success = YES;
+            NSDictionary *regionDic = [self RegionDic];
+            self.region = regionDic[returnData[@"result"][@"region"]];
+            dispatch_semaphore_signal(self.semaphore);
+        } failedBlock:^(NSError * _Nonnull error) {
+            dispatch_semaphore_signal(self.semaphore);
+        }];
+        dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+        return success;
+    }
     __block BOOL success = NO;
     [MKSBInterface sb_readLorawanRegionWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
@@ -87,6 +118,23 @@
 }
 
 - (BOOL)readNetworkStatus {
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        __block BOOL success = NO;
+        [MKSBV2Interface sb_v2_readDataWithCmd:@"0500" taskID:mk_sb_v2_taskReadLorawanNetworkStatusOperation sucBlock:^(id  _Nonnull returnData) {
+            success = YES;
+            NSInteger type = [returnData[@"result"][@"status"] integerValue];
+            if (type == 0) {
+                self.networkStatus = @"Connecting";
+            }else {
+                self.networkStatus = @"Connected";
+            }
+            dispatch_semaphore_signal(self.semaphore);
+        } failedBlock:^(NSError * _Nonnull error) {
+            dispatch_semaphore_signal(self.semaphore);
+        }];
+        dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+        return success;
+    }
     __block BOOL success = NO;
     [MKSBInterface sb_readLorawanNetworkStatusWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
@@ -107,13 +155,23 @@
 #pragma mark - MKLoRaPageProtocol
 
 - (void)pushToLoRaSettingPageFromController:(UIViewController *)controller {
-    MKLoRaFullSettingController *vc = [[MKLoRaFullSettingController alloc] initWithProtocol:[[MKSBLoRaSettingModel alloc] init]];
+    MKSBLoRaSettingModel *protocol = nil;
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        protocol = [[MKSBLoRaSettingV2Model alloc] init];
+    }else {
+        protocol = [[MKSBLoRaSettingModel alloc] init];
+    }
+    MKLoRaFullSettingController *vc = [[MKLoRaFullSettingController alloc] initWithProtocol:protocol];
     [controller.navigationController pushViewController:vc animated:YES];
 }
 
 - (void)pushToLoRaApplicationPageFromController:(UIViewController *)controller {
     MKLoRaApplicationController *vc = [[MKLoRaApplicationController alloc] init];
-    vc.protocol = [[MKSBLoRaAppSettingModel alloc] init];
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        vc.protocol = [[MKSBLoRaAppSettingV2Model alloc] init];
+    }else {
+        vc.protocol = [[MKSBLoRaAppSettingModel alloc] init];
+    }
     [controller.navigationController pushViewController:vc animated:YES];
 }
 

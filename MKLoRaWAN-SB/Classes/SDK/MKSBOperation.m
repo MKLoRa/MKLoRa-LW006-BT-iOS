@@ -13,6 +13,7 @@
 #import "MKBLEBaseSDKDefines.h"
 
 #import "MKSBTaskAdopter.h"
+#import "MKSBV2TaskAdopter.h"
 
 @interface MKSBOperation ()
 
@@ -88,10 +89,18 @@
 
 #pragma mark - MKBLEBaseOperationProtocol
 - (void)peripheral:(CBPeripheral *)peripheral didUpdateValueForCharacteristic:(CBCharacteristic *)characteristic {
+    if (self.protocolVersion == mk_sb_protocolVersion_v2) {
+        [self dataParserReceivedData:[MKSBV2TaskAdopter parseReadDataWithCharacteristic:characteristic]];
+        return;
+    }
     [self dataParserReceivedData:[MKSBTaskAdopter parseReadDataWithCharacteristic:characteristic]];
 }
 
 - (void)peripheral:(CBPeripheral *)peripheral didWriteValueForCharacteristic:(CBCharacteristic *)characteristic {
+    if (self.protocolVersion == mk_sb_protocolVersion_v2) {
+        [self dataParserReceivedData:[MKSBV2TaskAdopter parseWriteDataWithCharacteristic:characteristic]];
+        return;
+    }
     [self dataParserReceivedData:[MKSBTaskAdopter parseWriteDataWithCharacteristic:characteristic]];
 }
 

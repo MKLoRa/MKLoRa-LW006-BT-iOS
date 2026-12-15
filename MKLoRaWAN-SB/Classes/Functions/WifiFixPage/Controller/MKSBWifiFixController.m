@@ -20,7 +20,10 @@
 #import "MKTextFieldCell.h"
 #import "MKTextButtonCell.h"
 
+#import "MKSBConnectModel.h"
+
 #import "MKSBWifiFixModel.h"
+#import "MKSBWifiFixV2Model.h"
 
 @interface MKSBWifiFixController ()<UITableViewDelegate,
 UITableViewDataSource,
@@ -251,7 +254,11 @@ MKTextButtonCellDelegate>
 
 - (MKSBWifiFixModel *)dataModel {
     if (!_dataModel) {
-        _dataModel = [[MKSBWifiFixModel alloc] init];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            _dataModel = [[MKSBWifiFixV2Model alloc] init];
+        }else {
+            _dataModel = [[MKSBWifiFixModel alloc] init];
+        }
     }
     return _dataModel;
 }

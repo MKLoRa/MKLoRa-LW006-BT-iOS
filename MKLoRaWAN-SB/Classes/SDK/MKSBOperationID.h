@@ -349,4 +349,340 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     
     mk_sb_taskConfigOutdoorBLEReportIntervalOperation,      //配置室外蓝牙定位上报间隔
     mk_sb_taskConfigOutdoorGPSReportIntervalOperation,      //配置室外GPS定位上报间隔
+    
+#pragma mark - V2协议(CMD占2字节) 连接密码
+    mk_sb_v2_connectPasswordOperation,                      //V2连接密码验证
+    
+#pragma mark - V2协议 设备信息
+    mk_sb_v2_taskReadFirmwareOperation,                     //读取产品固件版本
+    mk_sb_v2_taskReadHardwareOperation,                     //读取产品硬件版本
+    mk_sb_v2_taskReadSoftwareOperation,                     //读取产品需求版本
+    mk_sb_v2_taskReadDeviceModelOperation,                  //读取产品型号
+    mk_sb_v2_taskReadManufacturerOperation,                 //读取厂商信息
+    mk_sb_v2_taskReadMacAddressOperation,                   //读取芯片MAC
+    mk_sb_v2_taskReadLR1110VersionOperation,                //读取LR1110版本信息
+    mk_sb_v2_taskReadGPSModelOperation,                     //读取硬件GPS型号
+    mk_sb_v2_taskReadMotorStatusOperation,                  //读取马达异常状态
+    mk_sb_v2_taskClearMotorStatusOperation,                 //清除马达异常状态
+    mk_sb_v2_taskReadBatteryVoltageOperation,               //读取电池电压
+    mk_sb_v2_taskReadFactoryTestStatusOperation,            //读取产测状态
+    mk_sb_v2_taskReadSelftestStatusOperation,               //读取自检状态
+    
+#pragma mark - V2协议 系统参数
+    mk_sb_v2_taskReadDeviceTimeOperation,                   //读取系统时间
+    mk_sb_v2_taskConfigDeviceTimeOperation,                 //配置系统时间
+    mk_sb_v2_taskReadTimeZoneOperation,                     //读取时区
+    mk_sb_v2_taskConfigTimeZoneOperation,                   //配置时区
+    mk_sb_v2_taskReadHeartbeatIntervalOperation,            //读取设备心跳间隔
+    mk_sb_v2_taskConfigHeartbeatIntervalOperation,          //配置设备心跳间隔
+    mk_sb_v2_taskReadIndicatorSettingsOperation,            //读取指示灯开关
+    mk_sb_v2_taskConfigIndicatorSettingsOperation,          //配置指示灯开关
+    mk_sb_v2_taskReadOffByButtonOperation,                  //读取按键关机开关
+    mk_sb_v2_taskConfigOffByButtonOperation,                //配置按键关机开关
+    mk_sb_v2_taskReadShutdownPayloadStatusOperation,        //读取关机信息包开关
+    mk_sb_v2_taskConfigShutdownPayloadStatusOperation,      //配置关机信息包开关
+    mk_sb_v2_taskReadThreeAxisWakeupConditionsOperation,    //读取三轴唤醒条件
+    mk_sb_v2_taskConfigThreeAxisWakeupConditionsOperation,  //配置三轴唤醒条件
+    mk_sb_v2_taskReadThreeAxisMotionParametersOperation,    //读取运动检测判断
+    mk_sb_v2_taskConfigThreeAxisMotionParametersOperation,  //配置运动检测判断
+    
+#pragma mark - V2协议 设备控制
+    mk_sb_v2_taskPowerOffOperation,                         //设备关机
+    mk_sb_v2_taskRestartDeviceOperation,                    //重启设备
+    mk_sb_v2_taskFactoryResetOperation,                     //恢复默认参数
+    
+#pragma mark - V2协议 电池管理
+    mk_sb_v2_taskBatteryResetOperation,                     //清除电池电量数据
+    mk_sb_v2_taskReadLowPowerPromptOperation,               //读取低电百分比
+    mk_sb_v2_taskConfigLowPowerPromptOperation,             //配置低电百分比
+    mk_sb_v2_taskReadLowPowerPayloadStatusOperation,        //读取低电信息包开关
+    mk_sb_v2_taskConfigLowPowerPayloadStatusOperation,      //配置低电信息包开关
+    mk_sb_v2_taskReadAutoPowerOnOperation,                  //读取充电自动开机开关
+    mk_sb_v2_taskConfigAutoPowerOnOperation,                //配置充电自动开机开关
+    
+#pragma mark - V2协议 蓝牙广播参数
+    mk_sb_v2_taskReadConnectationNeedPasswordOperation,     //读取蓝牙登陆密码开关
+    mk_sb_v2_taskConfigNeedPasswordOperation,               //配置蓝牙登陆密码开关
+    mk_sb_v2_taskReadPasswordOperation,                     //读取蓝牙连接密码
+    mk_sb_v2_taskConfigPasswordOperation,                   //配置蓝牙连接密码
+    mk_sb_v2_taskReadBroadcastTimeoutOperation,             //读取蓝牙广播超时时间
+    mk_sb_v2_taskConfigBroadcastTimeoutOperation,           //配置蓝牙广播超时时间
+    mk_sb_v2_taskReadBeaconModeOperation,                   //读取Beacon模式开关
+    mk_sb_v2_taskConfigBeaconModeOperation,                 //配置Beacon模式开关
+    mk_sb_v2_taskReadAdvIntervalOperation,                  //读取广播间隔
+    mk_sb_v2_taskConfigAdvIntervalOperation,                //配置广播间隔
+    mk_sb_v2_taskReadTxPowerOperation,                      //读取蓝牙TX Power
+    mk_sb_v2_taskConfigTxPowerOperation,                    //配置蓝牙TX Power
+    mk_sb_v2_taskReadDeviceNameOperation,                   //读取广播名称
+    mk_sb_v2_taskConfigDeviceNameOperation,                 //配置广播名称
+    
+#pragma mark - V2协议 工作模式
+    mk_sb_v2_taskReadWorkModeOperation,                     //读取工作模式
+    mk_sb_v2_taskConfigWorkModeOperation,                   //配置工作模式
+    mk_sb_v2_taskReadStandbyModePosStrategyOperation,       //读取待机模式定位策略
+    mk_sb_v2_taskConfigStandbyModePosStrategyOperation,     //配置待机模式定位策略
+    mk_sb_v2_taskReadPeriodicModePosStrategyOperation,      //读取定期模式定位策略
+    mk_sb_v2_taskConfigPeriodicModePosStrategyOperation,    //配置定期模式定位策略
+    mk_sb_v2_taskReadPeriodicModeReportIntervalOperation,   //读取定期模式上报间隔
+    mk_sb_v2_taskConfigPeriodicModeReportIntervalOperation, //配置定期模式上报间隔
+    mk_sb_v2_taskReadTimingModePosStrategyOperation,        //读取定时模式定位策略
+    mk_sb_v2_taskConfigTimingModePosStrategyOperation,      //配置定时模式定位策略
+    mk_sb_v2_taskReadTimingModeTimePointOperation,          //读取定时模式时间点
+    mk_sb_v2_taskConfigTimingModeTimePointOperation,        //配置定时模式时间点
+    mk_sb_v2_taskReadMotionModeStartEventOperation,         //读取运动开始事件信息开关
+    mk_sb_v2_taskConfigMotionModeStartEventOperation,       //配置运动开始事件信息开关
+    mk_sb_v2_taskReadMotionModeFixOnStartOperation,         //读取运动开始定位开关
+    mk_sb_v2_taskConfigMotionModeFixOnStartOperation,       //配置运动开始定位开关
+    mk_sb_v2_taskReadMotionModePosStrategyOnStartOperation, //读取运动开始定位策略
+    mk_sb_v2_taskConfigMotionModePosStrategyOnStartOperation,//配置运动开始定位策略
+    mk_sb_v2_taskReadMotionModeNumberOfFixOnStartOperation, //读取运动开始定位次数
+    mk_sb_v2_taskConfigMotionModeNumberOfFixOnStartOperation,//配置运动开始定位次数
+    mk_sb_v2_taskReadMotionModeTripEventOperation,          //读取运动中事件信息开关
+    mk_sb_v2_taskConfigMotionModeTripEventOperation,        //配置运动中事件信息开关
+    mk_sb_v2_taskReadMotionModeFixInTripOperation,          //读取运动中定位开关
+    mk_sb_v2_taskConfigMotionModeFixInTripOperation,        //配置运动中定位开关
+    mk_sb_v2_taskReadMotionModePosStrategyInTripOperation,  //读取运动中定位策略
+    mk_sb_v2_taskConfigMotionModePosStrategyInTripOperation,//配置运动中定位策略
+    mk_sb_v2_taskReadMotionModeReportIntervalInTripOperation,//读取运动中定位间隔
+    mk_sb_v2_taskConfigMotionModeReportIntervalInTripOperation,//配置运动中定位间隔
+    mk_sb_v2_taskReadMotionModeEndEventOperation,           //读取运动结束事件信息开关
+    mk_sb_v2_taskConfigMotionModeEndEventOperation,         //配置运动结束事件信息开关
+    mk_sb_v2_taskReadMotionModeFixOnEndOperation,           //读取运动结束定位开关
+    mk_sb_v2_taskConfigMotionModeFixOnEndOperation,         //配置运动结束定位开关
+    mk_sb_v2_taskReadMotionModePosStrategyOnEndOperation,   //读取运动结束定位策略
+    mk_sb_v2_taskConfigMotionModePosStrategyOnEndOperation, //配置运动结束定位策略
+    mk_sb_v2_taskReadMotionModeReportIntervalOnEndOperation,//读取运动结束定位间隔
+    mk_sb_v2_taskConfigMotionModeReportIntervalOnEndOperation,//配置运动结束定位间隔
+    mk_sb_v2_taskReadMotionModeNumberOfFixOnEndOperation,   //读取运动结束定位次数
+    mk_sb_v2_taskConfigMotionModeNumberOfFixOnEndOperation, //配置运动结束定位次数
+    mk_sb_v2_taskReadMotionModeTripEndTimeoutOperation,     //读取运动结束判断时间
+    mk_sb_v2_taskConfigMotionModeTripEndTimeoutOperation,   //配置运动结束判断时间
+    mk_sb_v2_taskReadMotionModeFixOnStationaryOperation,    //读取静止定位开关
+    mk_sb_v2_taskConfigMotionModeFixOnStationaryOperation,  //配置静止定位开关
+    mk_sb_v2_taskReadMotionModePosStrategyOnStationaryOperation,//读取静止状态定位策略
+    mk_sb_v2_taskConfigMotionModePosStrategyOnStationaryOperation,//配置静止状态定位策略
+    mk_sb_v2_taskReadMotionModeReportIntervalOnStationaryOperation,//读取静止状态上报间隔
+    mk_sb_v2_taskConfigMotionModeReportIntervalOnStationaryOperation,//配置静止状态上报间隔
+    //辅助功能参数
+    mk_sb_v2_taskReadDownlinkPosStrategyOperation,          //读取下行请求定位策略
+    mk_sb_v2_taskConfigDownlinkPosStrategyOperation,        //配置下行请求定位策略
+    mk_sb_v2_taskReadAlarmTypeOperation,                    //读取报警类型选择
+    mk_sb_v2_taskConfigAlarmTypeOperation,                  //配置报警类型选择
+    mk_sb_v2_taskReadManDownStatusOperation,                //读取ManDown功能开关
+    mk_sb_v2_taskConfigManDownStatusOperation,              //配置ManDown功能开关
+    mk_sb_v2_taskReadManDownTimeoutOperation,               //读取ManDown检测超时时间
+    mk_sb_v2_taskConfigManDownTimeoutOperation,             //配置ManDown检测超时时间
+    mk_sb_v2_taskReadManDownPosStrategyOperation,           //读取ManDown定位策略
+    mk_sb_v2_taskConfigManDownPosStrategyOperation,         //配置ManDown定位策略
+    mk_sb_v2_taskReadManDownReportIntervalOperation,        //读取ManDown定位上报间隔
+    mk_sb_v2_taskConfigManDownReportIntervalOperation,      //配置ManDown定位上报间隔
+    mk_sb_v2_taskReadManDownStartEventOperation,            //读取ManDown开始事件开关
+    mk_sb_v2_taskConfigManDownStartEventOperation,          //配置ManDown开始事件开关
+    mk_sb_v2_taskReadManDownEndEventOperation,              //读取ManDown结束事件开关
+    mk_sb_v2_taskConfigManDownEndEventOperation,            //配置ManDown结束事件开关
+    mk_sb_v2_taskReadAlertTriggerModeOperation,             //读取Alert报警触发按键
+    mk_sb_v2_taskConfigAlertTriggerModeOperation,           //配置Alert报警触发按键
+    mk_sb_v2_taskReadAlertExitTimeOperation,                //读取Alert退出报警按键时长
+    mk_sb_v2_taskConfigAlertExitTimeOperation,              //配置Alert退出报警按键时长
+    mk_sb_v2_taskReadAlertPosStrategyOperation,             //读取Alert报警定位策略
+    mk_sb_v2_taskConfigAlertPosStrategyOperation,           //配置Alert报警定位策略
+    mk_sb_v2_taskReadAlertStartEventOperation,              //读取Alert报警开始事件通知
+    mk_sb_v2_taskConfigAlertStartEventOperation,            //配置Alert报警开始事件通知
+    mk_sb_v2_taskReadAlertEndEventOperation,                //读取Alert报警结束事件通知
+    mk_sb_v2_taskConfigAlertEndEventOperation,              //配置Alert报警结束事件通知
+    mk_sb_v2_taskReadSosTriggerModeOperation,               //读取SOS报警触发按键
+    mk_sb_v2_taskConfigSosTriggerModeOperation,             //配置SOS报警触发按键
+    mk_sb_v2_taskReadSosExitTimeOperation,                  //读取SOS按键退出时长
+    mk_sb_v2_taskConfigSosExitTimeOperation,                //配置SOS按键退出时长
+    mk_sb_v2_taskReadSosPosStrategyOperation,               //读取SOS报警定位策略
+    mk_sb_v2_taskConfigSosPosStrategyOperation,             //配置SOS报警定位策略
+    mk_sb_v2_taskReadSosReportIntervalOperation,            //读取SOS持续定位上报间隔
+    mk_sb_v2_taskConfigSosReportIntervalOperation,          //配置SOS持续定位上报间隔
+    mk_sb_v2_taskReadSosStartEventOperation,                //读取SOS报警开始事件通知
+    mk_sb_v2_taskConfigSosStartEventOperation,              //配置SOS报警开始事件通知
+    mk_sb_v2_taskReadSosEndEventOperation,                  //读取SOS报警结束事件通知
+    mk_sb_v2_taskConfigSosEndEventOperation,                //配置SOS报警结束事件通知
+    
+#pragma mark - V2协议 定位参数
+    mk_sb_v2_taskReadOfflineFixStatusOperation,             //读取离线定位开关
+    mk_sb_v2_taskConfigOfflineFixStatusOperation,           //配置离线定位开关
+    mk_sb_v2_taskReadLCGpsExtrmeModeStatusOperation,        //读取GPS极限上传开关(L76K)
+    mk_sb_v2_taskConfigLCGpsExtrmeModeStatusOperation,      //配置GPS极限上传开关(L76K)
+    mk_sb_v2_taskReadOutdoorBLEReportIntervalOperation,     //读取室外蓝牙定位上报间隔
+    mk_sb_v2_taskConfigOutdoorBLEReportIntervalOperation,   //配置室外蓝牙定位上报间隔
+    mk_sb_v2_taskReadOutdoorGPSReportIntervalOperation,     //读取室外GPS定位上报间隔
+    mk_sb_v2_taskConfigOutdoorGPSReportIntervalOperation,   //配置室外GPS定位上报间隔
+    mk_sb_v2_taskReadWifiFixMechanismOperation,             //读取WIFI定位机制
+    mk_sb_v2_taskConfigWifiFixMechanismOperation,           //配置WIFI定位机制
+    mk_sb_v2_taskReadWifiPositioningTimeoutOperation,       //读取WIFI扫描超时时间
+    mk_sb_v2_taskConfigWifiPositioningTimeoutOperation,     //配置WIFI扫描超时时间
+    mk_sb_v2_taskReadWifiNumberOfBSSIDOperation,            //读取WIFI定位成功BSSID数量
+    mk_sb_v2_taskConfigWifiNumberOfBSSIDOperation,          //配置WIFI定位成功BSSID数量
+    mk_sb_v2_taskReadWifiDataTypeOperation,                 //读取WIFI定位数据格式
+    mk_sb_v2_taskConfigWifiDataTypeOperation,               //配置WIFI定位数据格式
+    mk_sb_v2_taskReadScanningPHYTypeOperation,              //读取蓝牙扫描PHY过滤规则
+    mk_sb_v2_taskConfigScanningPHYTypeOperation,            //配置蓝牙扫描PHY过滤规则
+    mk_sb_v2_taskReadRssiFilterValueOperation,              //读取RSSI过滤规则
+    mk_sb_v2_taskConfigRssiFilterValueOperation,            //配置RSSI过滤规则
+    mk_sb_v2_taskReadFilterRelationshipOperation,           //读取广播内容过滤逻辑
+    mk_sb_v2_taskConfigFilterRelationshipOperation,         //配置广播内容过滤逻辑
+    mk_sb_v2_taskReadBluetoothFixMechanismOperation,        //读取蓝牙定位机制
+    mk_sb_v2_taskConfigBluetoothFixMechanismOperation,      //配置蓝牙定位机制
+    mk_sb_v2_taskReadBlePositioningTimeoutOperation,        //读取蓝牙定位超时时间
+    mk_sb_v2_taskConfigBlePositioningTimeoutOperation,      //配置蓝牙定位超时时间
+    mk_sb_v2_taskReadBlePositioningNumberOfMacOperation,    //读取蓝牙定位成功MAC数量
+    mk_sb_v2_taskConfigBlePositioningNumberOfMacOperation,  //配置蓝牙定位成功MAC数量
+    mk_sb_v2_taskReadLCPDOPOperation,                       //读取GPS_L76K定位PDOP
+    mk_sb_v2_taskConfigLCPDOPOperation,                     //配置GPS_L76K定位PDOP
+    mk_sb_v2_taskReadLCPositioningTimeoutOperation,         //读取GPS_L76K粗定位超时时长
+    mk_sb_v2_taskConfigLCPositioningTimeoutOperation,       //配置GPS_L76K粗定位超时时长
+    mk_sb_v2_taskReadLRGPSDataTypeOperation,                //读取GPS_LR1110定位数据格式
+    mk_sb_v2_taskConfigLRGPSDataTypeOperation,              //配置GPS_LR1110定位数据格式
+    mk_sb_v2_taskReadLRPositioningTimeoutOperation,         //读取GPS_LR1110定位超时时间
+    mk_sb_v2_taskConfigLRPositioningTimeoutOperation,       //配置GPS_LR1110定位超时时间
+    mk_sb_v2_taskReadLRStatelliteThresholdOperation,        //读取GPS_LR1110定位搜星数量
+    mk_sb_v2_taskConfigLRStatelliteThresholdOperation,      //配置GPS_LR1110定位搜星数量
+    mk_sb_v2_taskReadLRPositioningSystemOperation,          //读取GPS_LR1110定位星座
+    mk_sb_v2_taskConfigLRPositioningSystemOperation,        //配置GPS_LR1110定位星座
+    mk_sb_v2_taskReadLRAutonomousAidingOperation,           //读取GPS_LR1110定位方式选择
+    mk_sb_v2_taskConfigLRAutonomousAidingOperation,         //配置GPS_LR1110定位方式选择
+    mk_sb_v2_taskReadLRLatitudeLongitudeOperation,          //读取GPS_LR1110辅助定位经纬度
+    mk_sb_v2_taskConfigLRLatitudeLongitudeOperation,        //配置GPS_LR1110辅助定位经纬度
+    mk_sb_v2_taskReadLRNotifyOnEphemerisStatusOperation,    //读取星历更新事件开关
+    mk_sb_v2_taskConfigLRNotifyOnEphemerisStatusOperation,  //配置星历更新事件开关
+    
+#pragma mark - V2协议 定时+定期模式
+    mk_sb_v2_taskReadTimeSegmentedModePosStrategyOperation,     //读取定时+定期模式定位策略
+    mk_sb_v2_taskConfigTimeSegmentedModePosStrategyOperation,   //配置定时+定期模式定位策略
+    mk_sb_v2_taskReadTimeSegmentedModeTimePeriodOperation,      //读取定时+定期模式时间段
+    mk_sb_v2_taskConfigTimeSegmentedModeTimePeriodOperation,    //配置定时+定期模式时间段
+    
+#pragma mark - V2协议 LoRa网络参数
+    mk_sb_v2_taskReadLorawanNetworkStatusOperation,             //读取LoRaWAN网络状态
+    mk_sb_v2_taskReadLorawanRegionOperation,                    //读取LoRaWAN频段
+    mk_sb_v2_taskConfigLorawanRegionOperation,                  //配置LoRaWAN频段
+    mk_sb_v2_taskReadLorawanModemOperation,                     //读取LoRaWAN入网类型
+    mk_sb_v2_taskConfigLorawanModemOperation,                   //配置LoRaWAN入网类型
+    mk_sb_v2_taskReadLorawanDEVEUIOperation,                    //读取DEVEUI
+    mk_sb_v2_taskConfigLorawanDEVEUIOperation,                  //配置DEVEUI
+    mk_sb_v2_taskReadLorawanAPPEUIOperation,                    //读取APPEUI
+    mk_sb_v2_taskConfigLorawanAPPEUIOperation,                  //配置APPEUI
+    mk_sb_v2_taskReadLorawanAPPKEYOperation,                    //读取APPKEY
+    mk_sb_v2_taskConfigLorawanAPPKEYOperation,                  //配置APPKEY
+    mk_sb_v2_taskReadLorawanDEVADDROperation,                   //读取DEVADDR
+    mk_sb_v2_taskConfigLorawanDEVADDROperation,                 //配置DEVADDR
+    mk_sb_v2_taskReadLorawanAPPSKEYOperation,                   //读取APPSKEY
+    mk_sb_v2_taskConfigLorawanAPPSKEYOperation,                 //配置APPSKEY
+    mk_sb_v2_taskReadLorawanNWKSKEYOperation,                   //读取NWKSKEY
+    mk_sb_v2_taskConfigLorawanNWKSKEYOperation,                 //配置NWKSKEY
+    mk_sb_v2_taskReadLorawanADRACKLimitOperation,               //读取ADR_ACK_LIMIT
+    mk_sb_v2_taskConfigLorawanADRACKLimitOperation,             //配置ADR_ACK_LIMIT
+    mk_sb_v2_taskReadLorawanADRACKDelayOperation,               //读取ADR_ACK_DELAY
+    mk_sb_v2_taskConfigLorawanADRACKDelayOperation,             //配置ADR_ACK_DELAY
+    mk_sb_v2_taskReadLorawanDevNonceOperation,                  //读取DevNonce
+    mk_sb_v2_taskConfigLorawanDevNonceOperation,                //配置DevNonce
+    mk_sb_v2_taskReadLorawanCHOperation,                        //读取CH
+    mk_sb_v2_taskConfigLorawanCHOperation,                      //配置CH
+    mk_sb_v2_taskReadLorawanJoinDROperation,                    //读取入网DR
+    mk_sb_v2_taskConfigLorawanJoinDROperation,                  //配置入网DR
+    mk_sb_v2_taskReadLorawanUplinkStrategyOperation,            //读取数据发送策略
+    mk_sb_v2_taskConfigLorawanUplinkStrategyOperation,          //配置数据发送策略
+    mk_sb_v2_taskReadLorawanDutyCycleOperation,                 //读取dutycycle
+    mk_sb_v2_taskConfigLorawanDutyCycleOperation,               //配置dutycycle
+    mk_sb_v2_taskReadLorawanTimeSyncIntervalOperation,          //读取devtime间隔
+    mk_sb_v2_taskConfigLorawanTimeSyncIntervalOperation,        //配置devtime间隔
+    mk_sb_v2_taskReadLorawanNetworkCheckIntervalOperation,      //读取linkcheck间隔
+    mk_sb_v2_taskConfigLorawanNetworkCheckIntervalOperation,    //配置linkcheck间隔
+    
+#pragma mark - V2协议 LoRa上行配置
+    mk_sb_v2_taskReadDeviceInfoPayloadConfigOperation,          //读取设备信息包上行配置
+    mk_sb_v2_taskConfigDeviceInfoPayloadConfigOperation,        //配置设备信息包上行配置
+    mk_sb_v2_taskReadHeartbeatPayloadConfigOperation,           //读取心跳包上行配置
+    mk_sb_v2_taskConfigHeartbeatPayloadConfigOperation,         //配置心跳包上行配置
+    mk_sb_v2_taskReadLowPowerPayloadConfigOperation,            //读取低电包上行配置
+    mk_sb_v2_taskConfigLowPowerPayloadConfigOperation,          //配置低电包上行配置
+    mk_sb_v2_taskReadShutdownPayloadConfigOperation,            //读取关机信息包上行配置
+    mk_sb_v2_taskConfigShutdownPayloadConfigOperation,          //配置关机信息包上行配置
+    mk_sb_v2_taskReadEventPayloadConfigOperation,               //读取事件信息包上行配置
+    mk_sb_v2_taskConfigEventPayloadConfigOperation,             //配置事件信息包上行配置
+    mk_sb_v2_taskReadPositioningPayloadConfigOperation,         //读取定位信息包上行配置
+    mk_sb_v2_taskConfigPositioningPayloadConfigOperation,       //配置定位信息包上行配置
+    mk_sb_v2_taskReadBatteryPayloadConfigOperation,             //读取电池消耗包上行配置
+    mk_sb_v2_taskConfigBatteryPayloadConfigOperation,           //配置电池消耗包上行配置
+    mk_sb_v2_taskReadLocalStoragePayloadConfigOperation,        //读取本地存储包上行配置
+    mk_sb_v2_taskConfigLocalStoragePayloadConfigOperation,      //配置本地存储包上行配置
+    mk_sb_v2_taskReadGPSLimitPayloadConfigOperation,            //读取极限GPS定位包上行配置
+    mk_sb_v2_taskConfigGPSLimitPayloadConfigOperation,          //配置极限GPS定位包上行配置
+    mk_sb_v2_taskReadGatewayPayloadConfigOperation,             //读取蓝牙网关包上行配置
+    mk_sb_v2_taskConfigGatewayPayloadConfigOperation,           //配置蓝牙网关包上行配置
+    mk_sb_v2_taskReadProductConfigPayloadConfigOperation,       //读取产品配置包上行配置
+    mk_sb_v2_taskConfigProductConfigPayloadConfigOperation,     //配置产品配置包上行配置
+    
+#pragma mark - V2协议 蓝牙网关参数
+    mk_sb_v2_taskReadGatewayStrategyOperation,                  //读取网关策略选择
+    mk_sb_v2_taskConfigGatewayStrategyOperation,                //配置网关策略选择
+    mk_sb_v2_taskReadGatewayDuplicateFilterOperation,           //读取网关重复数据过滤规则
+    mk_sb_v2_taskConfigGatewayDuplicateFilterOperation,         //配置网关重复数据过滤规则
+    mk_sb_v2_taskReadGatewayRetainStrategyOperation,            //读取扫描数据保留策略
+    mk_sb_v2_taskConfigGatewayRetainStrategyOperation,          //配置扫描数据保留策略
+    mk_sb_v2_taskReadGatewayMaxReportLengthOperation,           //读取扫描数据最大上报长度
+    mk_sb_v2_taskConfigGatewayMaxReportLengthOperation,         //配置扫描数据最大上报长度
+    mk_sb_v2_taskReadGatewayBXPSeparateReportOperation,         //读取BXP设备单独上报开关
+    mk_sb_v2_taskConfigGatewayBXPSeparateReportOperation,       //配置BXP设备单独上报开关
+    mk_sb_v2_taskReadGatewayTimingScanDurationOperation,        //读取定时扫描扫描时长
+    mk_sb_v2_taskConfigGatewayTimingScanDurationOperation,      //配置定时扫描扫描时长
+    mk_sb_v2_taskReadGatewayTimingScanTimePointOperation,       //读取定时扫描时间点
+    mk_sb_v2_taskConfigGatewayTimingScanTimePointOperation,     //配置定时扫描时间点
+    mk_sb_v2_taskReadGatewayPeriodicScanParamsOperation,        //读取定期扫描扫描参数
+    mk_sb_v2_taskConfigGatewayPeriodicScanParamsOperation,      //配置定期扫描扫描参数
+    mk_sb_v2_taskReadGatewayScanAlwaysReportIntervalOperation,  //读取扫描常开定期上报间隔
+    mk_sb_v2_taskConfigGatewayScanAlwaysReportIntervalOperation,//配置扫描常开定期上报间隔
+    mk_sb_v2_taskReadGatewayPeriodicScanReportParamsOperation,  //读取定期扫描定期上报扫描参数
+    mk_sb_v2_taskConfigGatewayPeriodicScanReportParamsOperation,//配置定期扫描定期上报扫描参数
+    mk_sb_v2_taskReadGatewayScanAlwaysReportTimePointOperation, //读取扫描常开定时上报时间点
+    mk_sb_v2_taskConfigGatewayScanAlwaysReportTimePointOperation,//配置扫描常开定时上报时间点
+    mk_sb_v2_taskReadGatewayTimingScanReportDurationOperation,  //读取定时扫描定时上报扫描时长
+    mk_sb_v2_taskConfigGatewayTimingScanReportDurationOperation,//配置定时扫描定时上报扫描时长
+    mk_sb_v2_taskReadGatewayTimingScanReportScanPointOperation, //读取定时扫描定时上报扫描时间点
+    mk_sb_v2_taskConfigGatewayTimingScanReportScanPointOperation,//配置定时扫描定时上报扫描时间点
+    mk_sb_v2_taskReadGatewayTimingScanReportReportPointOperation,//读取定时扫描定时上报上报时间点
+    mk_sb_v2_taskConfigGatewayTimingScanReportReportPointOperation,//配置定时扫描定时上报上报时间点
+    mk_sb_v2_taskReadGatewayPeriodicScanReportScanParamsOperation,//读取定期扫描定时上报扫描参数
+    mk_sb_v2_taskConfigGatewayPeriodicScanReportScanParamsOperation,//配置定期扫描定时上报扫描参数
+    mk_sb_v2_taskReadGatewayPeriodicScanReportReportPointOperation,//读取定期扫描定时上报上报时间点
+    mk_sb_v2_taskConfigGatewayPeriodicScanReportReportPointOperation,//配置定期扫描定时上报上报时间点
+    mk_sb_v2_taskReadGatewayRssiFilterOperation,                //读取网关RSSI过滤规则
+    mk_sb_v2_taskConfigGatewayRssiFilterOperation,              //配置网关RSSI过滤规则
+    mk_sb_v2_taskReadGatewayFilterRelationshipOperation,        //读取网关广播内容过滤逻辑
+    mk_sb_v2_taskConfigGatewayFilterRelationshipOperation,      //配置网关广播内容过滤逻辑
+    mk_sb_v2_taskReadGatewayDeviceTypeFilterOperation,          //读取网关设备类型过滤开关
+    mk_sb_v2_taskConfigGatewayDeviceTypeFilterOperation,        //配置网关设备类型过滤开关
+    
+#pragma mark - V2协议 网关上报内容
+    mk_sb_v2_taskReadGatewayBeaconContentOperation,             //读取iBeacon上报内容
+    mk_sb_v2_taskConfigGatewayBeaconContentOperation,           //配置iBeacon上报内容
+    mk_sb_v2_taskReadGatewayUIDContentOperation,                //读取EddyStone-UID上报内容
+    mk_sb_v2_taskConfigGatewayUIDContentOperation,              //配置EddyStone-UID上报内容
+    mk_sb_v2_taskReadGatewayURLContentOperation,                //读取EddyStone-URL上报内容
+    mk_sb_v2_taskConfigGatewayURLContentOperation,              //配置EddyStone-URL上报内容
+    mk_sb_v2_taskReadGatewayTLMContentOperation,                //读取EddyStone-TLM上报内容
+    mk_sb_v2_taskConfigGatewayTLMContentOperation,              //配置EddyStone-TLM上报内容
+    mk_sb_v2_taskReadGatewayBXPAccContentOperation,             //读取BXP-ACC上报内容
+    mk_sb_v2_taskConfigGatewayBXPAccContentOperation,           //配置BXP-ACC上报内容
+    mk_sb_v2_taskReadGatewayBXPTHContentOperation,              //读取BXP-T&H上报内容
+    mk_sb_v2_taskConfigGatewayBXPTHContentOperation,            //配置BXP-T&H上报内容
+    mk_sb_v2_taskReadGatewayBXPInfoContentOperation,            //读取BXP-DeviceInfo上报内容
+    mk_sb_v2_taskConfigGatewayBXPInfoContentOperation,          //配置BXP-DeviceInfo上报内容
+    mk_sb_v2_taskReadGatewayBXPTagContentOperation,             //读取BXP-T&S上报内容
+    mk_sb_v2_taskConfigGatewayBXPTagContentOperation,           //配置BXP-T&S上报内容
+    mk_sb_v2_taskReadGatewayBXPTofContentOperation,             //读取BXP-TOF上报内容
+    mk_sb_v2_taskConfigGatewayBXPTofContentOperation,           //配置BXP-TOF上报内容
+    mk_sb_v2_taskReadGatewayBXPPirContentOperation,             //读取BXP-PIR上报内容
+    mk_sb_v2_taskConfigGatewayBXPPirContentOperation,           //配置BXP-PIR上报内容
+    mk_sb_v2_taskReadGatewayBXPBeaconContentOperation,          //读取BXP-iBeacon上报内容
+    mk_sb_v2_taskConfigGatewayBXPBeaconContentOperation,        //配置BXP-iBeacon上报内容
+    mk_sb_v2_taskReadGatewayBXPButtonContentOperation,          //读取BXP-Button上报内容
+    mk_sb_v2_taskConfigGatewayBXPButtonContentOperation,        //配置BXP-Button上报内容
+    mk_sb_v2_taskReadGatewayNanoBeaconContentOperation,         //读取NanoBeacon Info上报内容
+    mk_sb_v2_taskConfigGatewayNanoBeaconContentOperation,       //配置NanoBeacon Info上报内容
 };

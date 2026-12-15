@@ -27,6 +27,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 设备类型 @"00":LR1110    @"01":L76
 @property (nonatomic, copy)NSString *deviceType;
 
+/// 设备蓝牙协议版本，1:V1(CMD占1字节)  2:V2(CMD占2字节)
+@property (nonatomic, assign)NSInteger protocolVersion;
+
 @property (nonatomic, copy)NSString *macAddress;
 
 /// 电池电量百分比

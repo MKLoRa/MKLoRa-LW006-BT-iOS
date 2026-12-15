@@ -49,6 +49,8 @@ static dispatch_once_t onceToken;
 
 @property (nonatomic, assign)mk_sb_centralConnectStatus connectStatus;
 
+@property (nonatomic, assign)mk_sb_protocolVersion protocolVersion;
+
 @end
 
 @implementation MKSBCentralManager
@@ -61,6 +63,7 @@ static dispatch_once_t onceToken;
 - (instancetype)init {
     if (self = [super init]) {
         [self logToLocal:@"MKSBCentralManager初始化"];
+        self.protocolVersion = mk_sb_protocolVersion_v1;
         [[MKBLEBaseCentralManager shared] loadDataManager:self];
     }
     return self;
@@ -159,9 +162,14 @@ static dispatch_once_t onceToken;
     if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:@"AA01"]]) {
         //引起设备断开连接的类型
         NSString *content = [MKBLEBaseSDKAdopter hexStringFromData:characteristic.value];
+        if (content.length < 10) {
+            return;
+        }
+        //V1:ED 02 CMD(1字节) LEN DATA，V2:ED 02 CMD(2字节) LEN DATA
+        NSRange typeRange = (content.length >= 12 ? NSMakeRange(10, 2) : NSMakeRange(8, 2));
         [[NSNotificationCenter defaultCenter] postNotificationName:mk_sb_deviceDisconnectTypeNotification
                                                             object:nil
-                                                          userInfo:@{@"type":[content substringWithRange:NSMakeRange(8, 2)]}];
+                                                          userInfo:@{@"type":[content substringWithRange:typeRange]}];
         return;
     }
     
@@ -215,7 +223,10 @@ static dispatch_once_t onceToken;
 }
 
 - (void)startScan {
-    [[MKBLEBaseCentralManager shared] scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:@"AA0D"]] options:nil];
+    NSArray *uuidList = @[[CBUUID UUIDWithString:@"AA0D"],
+                          [CBUUID UUIDWithString:@"AA20"],
+                          [CBUUID UUIDWithString:@"AA22"]];
+    [[MKBLEBaseCentralManager shared] scanForPeripheralsWithServices:uuidList options:nil];
 }
 
 - (void)stopScan {
@@ -280,6 +291,23 @@ static dispatch_once_t onceToken;
     }];
 }
 
+- (void)connectPeripheral:(nonnull CBPeripheral *)peripheral
+                 password:(nonnull NSString *)password
+          protocolVersion:(mk_sb_protocolVersion)protocolVersion
+                 sucBlock:(void (^)(CBPeripheral *peripheral))sucBlock
+              failedBlock:(void (^)(NSError *error))failedBlock {
+    self.protocolVersion = protocolVersion;
+    [self connectPeripheral:peripheral password:password sucBlock:sucBlock failedBlock:failedBlock];
+}
+
+- (void)connectPeripheral:(nonnull CBPeripheral *)peripheral
+          protocolVersion:(mk_sb_protocolVersion)protocolVersion
+                 sucBlock:(void (^)(CBPeripheral *peripheral))sucBlock
+              failedBlock:(void (^)(NSError *error))failedBlock {
+    self.protocolVersion = protocolVersion;
+    [self connectPeripheral:peripheral sucBlock:sucBlock failedBlock:failedBlock];
+}
+
 - (void)disconnect {
     [[MKBLEBaseCentralManager shared] disconnect];
 }
@@ -290,10 +318,11 @@ static dispatch_once_t onceToken;
              successBlock:(void (^)(id returnData))successBlock
              failureBlock:(void (^)(NSError *error))failureBlock {
     MKSBOperation <MKBLEBaseOperationProtocol>*operation = [self generateOperationWithOperationID:operationID
-                                                                                   characteristic:characteristic
-                                                                                      commandData:commandData
-                                                                                     successBlock:successBlock
-                                                                                     failureBlock:failureBlock];
+                                                                                   protocolVersion:mk_sb_protocolVersion_v1
+                                                                                    characteristic:characteristic
+                                                                                       commandData:commandData
+                                                                                      successBlock:successBlock
+                                                                                      failureBlock:failureBlock];
     if (!operation) {
         return;
     }
@@ -305,9 +334,42 @@ static dispatch_once_t onceToken;
                  successBlock:(void (^)(id returnData))successBlock
                  failureBlock:(void (^)(NSError *error))failureBlock {
     MKSBOperation <MKBLEBaseOperationProtocol>*operation = [self generateReadOperationWithOperationID:operationID
-                                                                                       characteristic:characteristic
-                                                                                         successBlock:successBlock
-                                                                                         failureBlock:failureBlock];
+                                                                                       protocolVersion:mk_sb_protocolVersion_v1
+                                                                                        characteristic:characteristic
+                                                                                          successBlock:successBlock
+                                                                                          failureBlock:failureBlock];
+    if (!operation) {
+        return;
+    }
+    [[MKBLEBaseCentralManager shared] addOperation:operation];
+}
+
+- (void)addV2TaskWithTaskID:(mk_sb_taskOperationID)operationID
+            characteristic:(CBCharacteristic *)characteristic
+               commandData:(NSString *)commandData
+              successBlock:(void (^)(id returnData))successBlock
+              failureBlock:(void (^)(NSError *error))failureBlock {
+    MKSBOperation <MKBLEBaseOperationProtocol>*operation = [self generateOperationWithOperationID:operationID
+                                                                                   protocolVersion:mk_sb_protocolVersion_v2
+                                                                                    characteristic:characteristic
+                                                                                       commandData:commandData
+                                                                                      successBlock:successBlock
+                                                                                      failureBlock:failureBlock];
+    if (!operation) {
+        return;
+    }
+    [[MKBLEBaseCentralManager shared] addOperation:operation];
+}
+
+- (void)addV2ReadTaskWithTaskID:(mk_sb_taskOperationID)operationID
+                characteristic:(CBCharacteristic *)characteristic
+                  successBlock:(void (^)(id returnData))successBlock
+                  failureBlock:(void (^)(NSError *error))failureBlock {
+    MKSBOperation <MKBLEBaseOperationProtocol>*operation = [self generateReadOperationWithOperationID:operationID
+                                                                                       protocolVersion:mk_sb_protocolVersion_v2
+                                                                                        characteristic:characteristic
+                                                                                          successBlock:successBlock
+                                                                                          failureBlock:failureBlock];
     if (!operation) {
         return;
     }
@@ -367,7 +429,8 @@ static dispatch_once_t onceToken;
 }
 
 - (void)sendPasswordToDevice {
-    NSString *commandData = @"ed010108";
+    //V1:ed010108+密码  V2:ed01000108+密码
+    NSString *commandData = (self.protocolVersion == mk_sb_protocolVersion_v2) ? @"ed01000108" : @"ed010108";
     for (NSInteger i = 0; i < self.password.length; i ++) {
         int asciiCode = [self.password characterAtIndex:i];
         commandData = [commandData stringByAppendingString:[NSString stringWithFormat:@"%1lx",(unsigned long)asciiCode]];
@@ -393,11 +456,13 @@ static dispatch_once_t onceToken;
             }
         });
     }];
+    operation.protocolVersion = self.protocolVersion;
     [[MKBLEBaseCentralManager shared] addOperation:operation];
 }
 
 #pragma mark - task method
 - (MKSBOperation <MKBLEBaseOperationProtocol>*)generateOperationWithOperationID:(mk_sb_taskOperationID)operationID
+                                                                 protocolVersion:(mk_sb_protocolVersion)protocolVersion
                                                                  characteristic:(CBCharacteristic *)characteristic
                                                                     commandData:(NSString *)commandData
                                                                    successBlock:(void (^)(id returnData))successBlock
@@ -443,10 +508,12 @@ static dispatch_once_t onceToken;
             }
         });
     }];
+    operation.protocolVersion = protocolVersion;
     return operation;
 }
 
 - (MKSBOperation <MKBLEBaseOperationProtocol>*)generateReadOperationWithOperationID:(mk_sb_taskOperationID)operationID
+                                                                     protocolVersion:(mk_sb_protocolVersion)protocolVersion
                                                                      characteristic:(CBCharacteristic *)characteristic
                                                                        successBlock:(void (^)(id returnData))successBlock
                                                                        failureBlock:(void (^)(NSError *error))failureBlock{
@@ -485,6 +552,7 @@ static dispatch_once_t onceToken;
             }
         });
     }];
+    operation.protocolVersion = protocolVersion;
     return operation;
 }
 
@@ -493,9 +561,22 @@ static dispatch_once_t onceToken;
     if ([rssi integerValue] == 127 || !MKValidDict(advDic) || !peripheral) {
         return @{};
     }
-    
-    NSData *manufacturerData = advDic[@"kCBAdvDataServiceData"][[CBUUID UUIDWithString:@"AA0D"]];
-    if (manufacturerData.length != 14) {
+    //AA0D/AA20:V1  AA22:V2，广播内容一致
+    NSDictionary *serviceData = advDic[@"kCBAdvDataServiceData"];
+    if (!MKValidDict(serviceData)) {
+        return @{};
+    }
+    CBUUID *matchedUUID = nil;
+    NSData *manufacturerData = nil;
+    for (CBUUID *uuid in @[[CBUUID UUIDWithString:@"AA0D"],[CBUUID UUIDWithString:@"AA20"],[CBUUID UUIDWithString:@"AA22"]]) {
+        NSData *tempData = serviceData[uuid];
+        if (MKValidData(tempData) && tempData.length == 14) {
+            matchedUUID = uuid;
+            manufacturerData = tempData;
+            break;
+        }
+    }
+    if (!manufacturerData) {
         return @{};
     }
     NSString *content = [MKBLEBaseSDKAdopter hexStringFromData:manufacturerData];
@@ -521,6 +602,8 @@ static dispatch_once_t onceToken;
     
     BOOL needPassword = [[binary substringWithRange:NSMakeRange(0, 1)] isEqualToString:@"1"];
     
+    mk_sb_protocolVersion protocolVersion = [self protocolVersionWithUUID:matchedUUID deviceType:deviceType];
+    
     [self logToLocal:[@"扫描到设备:" stringByAppendingString:content]];
     
     return @{
@@ -534,8 +617,32 @@ static dispatch_once_t onceToken;
         @"macAddress":macAddress,
         @"voltage":voltage,
         @"battery":battery,
+        @"protocolVersion":@(protocolVersion),
         @"connectable":advDic[CBAdvertisementDataIsConnectable],
     };
+}
+
+/**
+ 根据广播UUID和deviceType判断设备使用的协议版本
+
+ @param uuid 广播UUID
+ @param deviceType 设备类型
+ @return 协议版本
+ */
+- (mk_sb_protocolVersion)protocolVersionWithUUID:(CBUUID *)uuid deviceType:(NSString *)deviceType {
+    //AA22为LW006-N，走V2协议
+    if ([uuid isEqual:[CBUUID UUIDWithString:@"AA22"]]) {
+        return mk_sb_protocolVersion_v2;
+    }
+    if (!MKValidStr(deviceType) || deviceType.length != 2) {
+        return mk_sb_protocolVersion_v1;
+    }
+    //0X20:LW006-N硬件无独立GPS  0X30:LW006-N硬件有独立GPS
+    NSInteger type = [MKBLEBaseSDKAdopter getDecimalWithHex:deviceType range:NSMakeRange(0, 2)];
+    if (type == 0x20 || type == 0x30) {
+        return mk_sb_protocolVersion_v2;
+    }
+    return mk_sb_protocolVersion_v1;
 }
 
 - (void)operationFailedBlockWithMsg:(NSString *)message failedBlock:(void (^)(NSError *error))failedBlock {

@@ -28,6 +28,8 @@
 
 @property (nonatomic, copy)NSString *macAddress;
 
+@property (nonatomic, assign)mk_sb_protocolVersion protocolVersion;
+
 @end
 
 @implementation MKSBConnectModel
@@ -49,9 +51,11 @@
              password:(NSString *)password
            deviceType:(NSString *)deviceType
            macAddress:(NSString *)macAddress
+      protocolVersion:(mk_sb_protocolVersion)protocolVersion
              sucBlock:(void (^)(void))sucBlock
           failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.connectQueue, ^{
+        self.protocolVersion = protocolVersion;
         NSDictionary *dic = @{};
         if (ValidStr(password) && password.length == 8) {
             //有密码登录
@@ -84,7 +88,7 @@
 #pragma mark - interface
 - (NSDictionary *)connectDevice:(CBPeripheral *)peripheral password:(NSString *)password {
     __block NSDictionary *connectResult = @{};
-    [[MKSBCentralManager shared] connectPeripheral:peripheral password:password sucBlock:^(CBPeripheral * _Nonnull peripheral) {
+    [[MKSBCentralManager shared] connectPeripheral:peripheral password:password protocolVersion:self.protocolVersion sucBlock:^(CBPeripheral * _Nonnull peripheral) {
         connectResult = @{
             @"success":@(YES),
         };
@@ -102,7 +106,7 @@
 
 - (NSDictionary *)connectDevice:(CBPeripheral *)peripheral {
     __block NSDictionary *connectResult = @{};
-    [[MKSBCentralManager shared] connectPeripheral:peripheral sucBlock:^(CBPeripheral * _Nonnull peripheral) {
+    [[MKSBCentralManager shared] connectPeripheral:peripheral protocolVersion:self.protocolVersion sucBlock:^(CBPeripheral * _Nonnull peripheral) {
         connectResult = @{
             @"success":@(YES),
         };
@@ -121,12 +125,21 @@
 - (BOOL)configDate {
     __block BOOL success = NO;
     long long recordTime = [[NSDate date] timeIntervalSince1970];
-    [MKSBInterface sb_configDeviceTime:recordTime sucBlock:^{
-        success = YES;
-        dispatch_semaphore_signal(self.semaphore);
-    } failedBlock:^(NSError * _Nonnull error) {
-        dispatch_semaphore_signal(self.semaphore);
-    }];
+    if (self.protocolVersion == mk_sb_protocolVersion_v2) {
+        [MKSBV2Interface sb_v2_configDeviceTime:recordTime sucBlock:^{
+            success = YES;
+            dispatch_semaphore_signal(self.semaphore);
+        } failedBlock:^(NSError * _Nonnull error) {
+            dispatch_semaphore_signal(self.semaphore);
+        }];
+    }else {
+        [MKSBInterface sb_configDeviceTime:recordTime sucBlock:^{
+            success = YES;
+            dispatch_semaphore_signal(self.semaphore);
+        } failedBlock:^(NSError * _Nonnull error) {
+            dispatch_semaphore_signal(self.semaphore);
+        }];
+    }
     dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
     return success;
 }

@@ -1,5 +1,13 @@
 #pragma mark ****************************************Enumerate************************************************
 
+#pragma mark - 协议版本
+
+/// 设备蓝牙协议版本
+typedef NS_ENUM(NSInteger, mk_sb_protocolVersion) {
+    mk_sb_protocolVersion_v1 = 1,       //CMD占1字节
+    mk_sb_protocolVersion_v2 = 2,       //CMD占2字节，LW006协议v2.0.3
+};
+
 #pragma mark - MKSBCentralManager
 
 typedef NS_ENUM(NSInteger, mk_sb_centralConnectStatus) {

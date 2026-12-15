@@ -18,8 +18,10 @@
 #import "MKSBPositionController.h"
 #import "MKSBGeneralController.h"
 #import "MKSBDeviceSettingController.h"
+#import "MKSBDeviceSettingV2Controller.h"
 
 #import "MKSBCentralManager.h"
+#import "MKSBConnectModel.h"
 
 @interface MKSBTabBarController ()
 
@@ -202,11 +204,16 @@
     settingPage.tabBarItem.selectedImage = LOADICON(@"MKLoRaWAN-SB", @"MKSBTabBarController", @"sb_setting_tabBarSelected.png");
     MKBaseNavigationController *settingNav = [[MKBaseNavigationController alloc] initWithRootViewController:settingPage];
     
-    MKSBDeviceSettingController *deviceInfo = [[MKSBDeviceSettingController alloc] init];
-    deviceInfo.tabBarItem.title = @"DEVICE";
-    deviceInfo.tabBarItem.image = LOADICON(@"MKLoRaWAN-SB", @"MKSBTabBarController", @"sb_device_tabBarUnselected.png");
-    deviceInfo.tabBarItem.selectedImage = LOADICON(@"MKLoRaWAN-SB", @"MKSBTabBarController", @"sb_device_tabBarSelected.png");
-    MKBaseNavigationController *deviceInfoPage = [[MKBaseNavigationController alloc] initWithRootViewController:deviceInfo];
+    UIViewController *devicePage = nil;
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        devicePage = [[MKSBDeviceSettingV2Controller alloc] init];
+    }else {
+        devicePage = [[MKSBDeviceSettingController alloc] init];
+    }
+    devicePage.tabBarItem.title = @"DEVICE";
+    devicePage.tabBarItem.image = LOADICON(@"MKLoRaWAN-SB", @"MKSBTabBarController", @"sb_device_tabBarUnselected.png");
+    devicePage.tabBarItem.selectedImage = LOADICON(@"MKLoRaWAN-SB", @"MKSBTabBarController", @"sb_device_tabBarSelected.png");
+    MKBaseNavigationController *deviceInfoPage = [[MKBaseNavigationController alloc] initWithRootViewController:devicePage];
     
     self.viewControllers = @[advNav,positionNav,settingNav,deviceInfoPage];
 }
