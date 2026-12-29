@@ -33,6 +33,15 @@
 @synthesize buzzer = _buzzer;
 @synthesize motorIntensity = _motorIntensity;
 
+- (instancetype)init {
+    self = [super init];
+    if (self) {
+        //0x0692默认0x02(GPS定位)
+        self.strategy = 2;
+    }
+    return self;
+}
+
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.v2ReadQueue, ^{
         if (![self readTriggerMode]) {
