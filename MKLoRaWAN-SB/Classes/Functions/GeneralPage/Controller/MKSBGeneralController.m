@@ -184,13 +184,16 @@ MKTextFieldCellDelegate>
     if (indexPath.section == 3 && indexPath.row == 0) {
         //Bluetooth Settings
         MKLoRaBleSettingsController *vc = [[MKLoRaBleSettingsController alloc] init];
-        MKSBBleSettingsModel *model = nil;
+        id<MKLoRaBleSettingsPageProtocol> model = nil;
         if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
-            model = [[MKSBBleSettingsV2Model alloc] init];
+            MKSBBleSettingsV2Model *v2Model = [[MKSBBleSettingsV2Model alloc] init];
+            v2Model.settingsController = vc;
+            model = v2Model;
         }else {
-            model = [[MKSBBleSettingsModel alloc] init];
+            MKSBBleSettingsModel *v1Model = [[MKSBBleSettingsModel alloc] init];
+            v1Model.settingsController = vc;
+            model = v1Model;
         }
-        model.settingsController = vc;
         vc.protocol = model;
         [self.navigationController pushViewController:vc animated:YES];
         return;

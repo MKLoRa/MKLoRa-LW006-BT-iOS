@@ -39,10 +39,6 @@
             [self operationFailedBlockWithMsg:@"Read Device Name Error" block:failedBlock];
             return;
         }
-        if (![self readAdvInterval]) {
-            [self operationFailedBlockWithMsg:@"Read Adv interval Error" block:failedBlock];
-            return;
-        }
         if (![self readBroadcastTimeout]) {
             [self operationFailedBlockWithMsg:@"Read Broadcast Timeout Error" block:failedBlock];
             return;
@@ -53,6 +49,10 @@
         }
         if (![self readTxPower]) {
             [self operationFailedBlockWithMsg:@"Read Tx Power Error" block:failedBlock];
+            return;
+        }
+        if (![self readAdvInterval]) {
+            [self operationFailedBlockWithMsg:@"Read Adv Interval Error" block:failedBlock];
             return;
         }
         if (![self readBeaconMode]) {
@@ -77,10 +77,6 @@
             [self operationFailedBlockWithMsg:@"Config Device Name Error" block:failedBlock];
             return;
         }
-        if (![self configAdvInterval]) {
-            [self operationFailedBlockWithMsg:@"Config Adv interval Error" block:failedBlock];
-            return;
-        }
         if (![self configBroadcastTimeout]) {
             [self operationFailedBlockWithMsg:@"Config Broadcast Timeout Error" block:failedBlock];
             return;
@@ -91,6 +87,10 @@
         }
         if (![self configTxPower]) {
             [self operationFailedBlockWithMsg:@"Config Tx Power Error" block:failedBlock];
+            return;
+        }
+        if (![self configAdvInterval]) {
+            [self operationFailedBlockWithMsg:@"Config Adv Interval Error" block:failedBlock];
             return;
         }
         if (![self configBeaconMode]) {
