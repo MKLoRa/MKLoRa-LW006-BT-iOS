@@ -55,6 +55,10 @@
             [self operationFailedBlockWithMsg:@"Read Tx Power Error" block:failedBlock];
             return;
         }
+        if (![self readBeaconMode]) {
+            [self operationFailedBlockWithMsg:@"Read Beacon Mode Error" block:failedBlock];
+            return;
+        }
         moko_dispatch_main_safe(^{
             if (sucBlock) {
                 sucBlock();
@@ -87,6 +91,10 @@
         }
         if (![self configTxPower]) {
             [self operationFailedBlockWithMsg:@"Config Tx Power Error" block:failedBlock];
+            return;
+        }
+        if (![self configBeaconMode]) {
+            [self operationFailedBlockWithMsg:@"Config Beacon Mode Error" block:failedBlock];
             return;
         }
         moko_dispatch_main_safe(^{
@@ -224,9 +232,51 @@
     return success;
 }
 
+- (BOOL)readBeaconMode {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readBeaconModeStatusWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.beaconMode = [returnData[@"result"][@"isOn"] boolValue];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configBeaconMode {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configBeaconModeStatus:self.beaconMode sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
 #pragma mark - MKLoRaBleSettingsPageProtocol
+- (BOOL)hasLoginPassword {
+    return [MKSBConnectModel shared].hasPassword;
+}
+
 - (void)bleSettingsPageDidSelectChangePassword {
     [self configPassword];
+}
+
+- (NSArray <NSString *>*)bleSettingsPageTxPowerValues {
+    return [self txPowerValues];
+}
+
+- (NSInteger)bleSettingsPageAdvNameMaxLength {
+    //LW006协议0x0206广播名称长度为0~20
+    return 20;
+}
+
+- (NSString *)bleSettingsPageTxPowerNoteText {
+    return @"(-40,-20,-16,-12,-8,-4,0,2,3,4,5,6,7,8)";
 }
 
 #pragma mark - 设置密码
@@ -300,7 +350,7 @@
 }
 
 - (BOOL)validParams {
-    if (self.advName.length > 16) {
+    if (self.advName.length > 20) {
         return NO;
     }
     if (!ValidStr(self.timeout) || [self.timeout integerValue] < 1 || [self.timeout integerValue] > 60) {
@@ -326,6 +376,11 @@
         return -4;
     }
     return [values[index] integerValue];
+}
+
+- (NSArray<NSString *> *)txPowerValues {
+    return @[@"-40dBm",@"-20dBm",@"-16dBm",@"-12dBm",@"-8dBm",@"-4dBm",@"0dBm",
+             @"2dBm",@"3dBm",@"4dBm",@"5dBm",@"6dBm",@"7dBm",@"8dBm"];
 }
 
 #pragma mark - getter
