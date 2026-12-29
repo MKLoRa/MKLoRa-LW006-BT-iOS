@@ -27,6 +27,8 @@
 
 #import "MKSBConnectModel.h"
 
+#import "MKSBGatewayV2Controller.h"
+
 #import "MKLoRaDeviceModeController.h"
 #import "MKSBDeviceModeModel.h"
 #import "MKSBDeviceModeV2Model.h"
@@ -156,7 +158,15 @@ MKTextFieldCellDelegate>
                 [fromViewController.navigationController pushViewController:vc animated:YES];
             }],
         ];
-        MKLoRaAuxiliaryController *vc = [[MKLoRaAuxiliaryController alloc] initWithRows:rows];
+        NSMutableArray *rowList = [NSMutableArray arrayWithArray:rows];
+        if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+            //Bluetooth Gateway Function为V2版本功能
+            [rowList addObject:[MKLoRaAuxiliaryRowModel rowWithTitle:@"Bluetooth Gateway Function" tapHandler:^(UIViewController *fromViewController) {
+                MKSBGatewayV2Controller *vc = [[MKSBGatewayV2Controller alloc] init];
+                [fromViewController.navigationController pushViewController:vc animated:YES];
+            }]];
+        }
+        MKLoRaAuxiliaryController *vc = [[MKLoRaAuxiliaryController alloc] initWithRows:rowList];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }

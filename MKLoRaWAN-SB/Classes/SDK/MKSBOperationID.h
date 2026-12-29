@@ -637,6 +637,16 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskConfigGatewayMaxReportLengthOperation,         //配置扫描数据最大上报长度
     mk_sb_v2_taskReadGatewayBXPSeparateReportOperation,         //读取BXP设备单独上报开关
     mk_sb_v2_taskConfigGatewayBXPSeparateReportOperation,       //配置BXP设备单独上报开关
+    mk_sb_v2_taskReadGatewayAlarmDuplicateFilterOperation,      //读取告警重复数据过滤规则
+    mk_sb_v2_taskConfigGatewayAlarmDuplicateFilterOperation,    //配置告警重复数据过滤规则
+    mk_sb_v2_taskReadGatewayAlarmDuplicateCycleOperation,       //读取告警重复数据过滤周期
+    mk_sb_v2_taskConfigGatewayAlarmDuplicateCycleOperation,     //配置告警重复数据过滤周期
+    mk_sb_v2_taskReadGatewayAlarmSwitchOperation,               //读取告警功能开关
+    mk_sb_v2_taskConfigGatewayAlarmSwitchOperation,             //配置告警功能开关
+    mk_sb_v2_taskReadGatewayOtherTypeContentOperation,          //读取Other Type上报内容
+    mk_sb_v2_taskConfigGatewayOtherTypeContentOperation,        //配置Other Type上报内容
+    mk_sb_v2_taskReadGatewayOtherBlockOptionsOperation,         //读取Other Type数据块选项
+    mk_sb_v2_taskConfigGatewayOtherBlockOptionsOperation,       //配置Other Type数据块选项
     mk_sb_v2_taskReadGatewayTimingScanDurationOperation,        //读取定时扫描扫描时长
     mk_sb_v2_taskConfigGatewayTimingScanDurationOperation,      //配置定时扫描扫描时长
     mk_sb_v2_taskReadGatewayTimingScanTimePointOperation,       //读取定时扫描时间点

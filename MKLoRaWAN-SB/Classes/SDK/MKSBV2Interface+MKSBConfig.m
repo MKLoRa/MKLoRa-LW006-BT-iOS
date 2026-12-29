@@ -2131,6 +2131,76 @@ static NSInteger const maxDataLen = 100;
                       sucBlock:sucBlock
                    failedBlock:failedBlock];
 }
++ (void)sb_v2_configGatewayAlarmDuplicateFilter:(NSInteger)filter
+                                       sucBlock:(void (^)(void))sucBlock
+                                    failedBlock:(void (^)(NSError *error))failedBlock {
+    if (filter < 0 || filter > 3) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigGatewayAlarmDuplicateFilterOperation
+                           cmd:@"0706"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:filter byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configGatewayAlarmDuplicateCycle:(NSInteger)cycle
+                                      sucBlock:(void (^)(void))sucBlock
+                                   failedBlock:(void (^)(NSError *error))failedBlock {
+    if (cycle < 1 || cycle > 5) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigGatewayAlarmDuplicateCycleOperation
+                           cmd:@"0707"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:cycle byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configGatewayAlarmSwitch:(BOOL)isOn
+                              sucBlock:(void (^)(void))sucBlock
+                           failedBlock:(void (^)(NSError *error))failedBlock {
+    [self configDataWithTaskID:mk_sb_v2_taskConfigGatewayAlarmSwitchOperation
+                           cmd:@"0708"
+                          data:(isOn ? @"01" : @"00")
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configGatewayOtherTypeContent:(NSArray <NSNumber *> *)statusList
+                                   sucBlock:(void (^)(void))sucBlock
+                                failedBlock:(void (^)(NSError *error))failedBlock {
+    NSString *dataString = [self bitListHexStringWithStatusList:statusList byteLen:1];
+    [self configDataWithTaskID:mk_sb_v2_taskConfigGatewayOtherTypeContentOperation
+                           cmd:@"0770"
+                          data:dataString
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configGatewayOtherBlockOptions:(NSArray <mk_sb_otherTypeBlockDataProtocol>*)options
+                                    sucBlock:(void (^)(void))sucBlock
+                                 failedBlock:(void (^)(NSError *error))failedBlock {
+    if (!options || ![options isKindOfClass:NSArray.class] || options.count > 10) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    NSString *string = @"";
+    for (NSInteger i = 0; i < options.count; i ++) {
+        id <mk_sb_otherTypeBlockDataProtocol>protocol = options[i];
+        if (![MKSBSDKDataAdopter isConfirmOtherBlockProtocol:protocol]) {
+            [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+            return;
+        }
+        NSString *dataType = protocol.dataType;
+        NSString *minString = [MKBLEBaseSDKAdopter fetchHexValue:protocol.minIndex byteLen:1];
+        NSString *maxString = [MKBLEBaseSDKAdopter fetchHexValue:protocol.maxIndex byteLen:1];
+        string = [NSString stringWithFormat:@"%@%@%@%@",string,dataType,minString,maxString];
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigGatewayOtherBlockOptionsOperation
+                           cmd:@"0771"
+                          data:string
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
 
 #pragma mark ****************************************定位参数************************************************
 

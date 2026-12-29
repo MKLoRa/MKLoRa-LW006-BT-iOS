@@ -4,7 +4,7 @@
 //
 //  LW006协议v2.0.3(CMD占2字节)Bluetooth Gateway Settings页面
 //
-//  网关策略(0x0701)在Scan&Report Strategies页面配置，本页面只配置0x0702~0x0705
+//  网关策略(0x0701)在Scan&Report Strategies页面配置，本页面配置0x0702~0x0705，以及0x0706~0x0708告警负载
 //
 
 #import "MKSBGatewayV2Controller.h"
@@ -24,10 +24,12 @@
 
 #import "MKLoRaScanReportController.h"
 #import "MKLoRaPayloadContentController.h"
+#import "MKLoRaAlarmPayloadSettingsController.h"
 
 #import "MKSBGatewaySettingV2Model.h"
 #import "MKSBGatewayScanReportV2Model.h"
 #import "MKSBGatewayPayloadContentV2Model.h"
+#import "MKSBGatewayAlarmPayloadV2Model.h"
 
 #import "MKSBGatewayFilterV2Controller.h"
 
@@ -51,6 +53,8 @@ mk_textSwitchCellDelegate>
 @property (nonatomic, strong)NSMutableArray *section5List;
 
 @property (nonatomic, strong)NSMutableArray *section6List;
+
+@property (nonatomic, strong)NSMutableArray *section7List;
 
 @property (nonatomic, strong)NSMutableArray *headerList;
 
@@ -86,10 +90,6 @@ mk_textSwitchCellDelegate>
 
 #pragma mark - UITableViewDelegate
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
-    if (indexPath.section == 3) {
-        MKTextButtonCellModel *cellModel = self.section3List[indexPath.row];
-        return [cellModel cellHeightWithContentWidth:kViewWidth];
-    }
     if (indexPath.section == 4) {
         MKTextButtonCellModel *cellModel = self.section4List[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
@@ -99,7 +99,11 @@ mk_textSwitchCellDelegate>
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     if (indexPath.section == 6) {
-        MKTextSwitchCellModel *cellModel = self.section6List[indexPath.row];
+        MKTextButtonCellModel *cellModel = self.section6List[indexPath.row];
+        return [cellModel cellHeightWithContentWidth:kViewWidth];
+    }
+    if (indexPath.section == 7) {
+        MKTextSwitchCellModel *cellModel = self.section7List[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     return 44.f;
@@ -136,6 +140,13 @@ mk_textSwitchCellDelegate>
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
+    if (indexPath.section == 3 && indexPath.row == 0) {
+        //Alarm Payload Settings
+        MKLoRaAlarmPayloadSettingsController *vc = [[MKLoRaAlarmPayloadSettingsController alloc] init];
+        vc.protocol = [[MKSBGatewayAlarmPayloadV2Model alloc] init];
+        [self.navigationController pushViewController:vc animated:YES];
+        return;
+    }
 }
 
 #pragma mark - UITableViewDataSource
@@ -165,6 +176,9 @@ mk_textSwitchCellDelegate>
     if (section == 6) {
         return self.section6List.count;
     }
+    if (section == 7) {
+        return self.section7List.count;
+    }
     return 0;
 }
 
@@ -185,9 +199,8 @@ mk_textSwitchCellDelegate>
         return cell;
     }
     if (indexPath.section == 3) {
-        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        MKNormalTextCell *cell = [MKNormalTextCell initCellWithTableView:tableView];
         cell.dataModel = self.section3List[indexPath.row];
-        cell.delegate = self;
         return cell;
     }
     if (indexPath.section == 4) {
@@ -202,8 +215,14 @@ mk_textSwitchCellDelegate>
         cell.delegate = self;
         return cell;
     }
+    if (indexPath.section == 6) {
+        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        cell.dataModel = self.section6List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
     MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
-    cell.dataModel = self.section6List[indexPath.row];
+    cell.dataModel = self.section7List[indexPath.row];
     cell.delegate = self;
     return cell;
 }
@@ -217,23 +236,23 @@ mk_textSwitchCellDelegate>
                         dataListIndex:(NSInteger)dataListIndex
                                 value:(NSString *)value {
     if (index == 0) {
-        //Duplicate Data Filter
-        self.dataModel.filter = dataListIndex;
-        MKTextButtonCellModel *cellModel = self.section3List[0];
+        //Report Data Max Length，dataListIndex 0对应115字节，1对应242字节
+        self.dataModel.maxLength = (dataListIndex == 0 ? 115 : 242);
+        MKTextButtonCellModel *cellModel = self.section4List[0];
         cellModel.dataListIndex = dataListIndex;
         return;
     }
     if (index == 1) {
         //Data Retention Strategy
         self.dataModel.retainStrategy = dataListIndex;
-        MKTextButtonCellModel *cellModel = self.section4List[0];
+        MKTextButtonCellModel *cellModel = self.section5List[0];
         cellModel.dataListIndex = dataListIndex;
         return;
     }
     if (index == 2) {
-        //Report Data Max Length，dataListIndex 0对应115字节，1对应242字节
-        self.dataModel.maxLength = (dataListIndex == 0 ? 115 : 242);
-        MKTextButtonCellModel *cellModel = self.section5List[0];
+        //Duplicate Data Filter
+        self.dataModel.filter = dataListIndex;
+        MKTextButtonCellModel *cellModel = self.section6List[0];
         cellModel.dataListIndex = dataListIndex;
         return;
     }
@@ -245,9 +264,9 @@ mk_textSwitchCellDelegate>
 /// @param index 当前cell所在的index
 - (void)mk_textSwitchCellStatusChanged:(BOOL)isOn index:(NSInteger)index {
     if (index == 0) {
-        //BXP Device Separate Report
+        //Advertising Packet Report Only
         self.dataModel.bxpSeparateReport = isOn;
-        MKTextSwitchCellModel *cellModel = self.section6List[0];
+        MKTextSwitchCellModel *cellModel = self.section7List[0];
         cellModel.isOn = isOn;
         return;
     }
@@ -283,17 +302,17 @@ mk_textSwitchCellDelegate>
 }
 
 - (void)updateCellDatas {
-    MKTextButtonCellModel *filterModel = self.section3List[0];
-    filterModel.dataListIndex = self.dataModel.filter;
-    
-    MKTextButtonCellModel *retainModel = self.section4List[0];
-    retainModel.dataListIndex = self.dataModel.retainStrategy;
-    
-    MKTextButtonCellModel *lengthModel = self.section5List[0];
+    MKTextButtonCellModel *lengthModel = self.section4List[0];
     //设备返回115/242，页面按0/1展示
     lengthModel.dataListIndex = (self.dataModel.maxLength == 242 ? 1 : 0);
     
-    MKTextSwitchCellModel *bxpModel = self.section6List[0];
+    MKTextButtonCellModel *retainModel = self.section5List[0];
+    retainModel.dataListIndex = self.dataModel.retainStrategy;
+    
+    MKTextButtonCellModel *filterModel = self.section6List[0];
+    filterModel.dataListIndex = self.dataModel.filter;
+    
+    MKTextSwitchCellModel *bxpModel = self.section7List[0];
     bxpModel.isOn = self.dataModel.bxpSeparateReport;
     
     [self.tableView reloadData];
@@ -308,8 +327,9 @@ mk_textSwitchCellDelegate>
     [self loadSection4Datas];
     [self loadSection5Datas];
     [self loadSection6Datas];
+    [self loadSection7Datas];
     
-    for (NSInteger i = 0; i < 7; i ++) {
+    for (NSInteger i = 0; i < 8; i ++) {
         MKTableSectionLineHeaderModel *headerModel = [[MKTableSectionLineHeaderModel alloc] init];
         [self.headerList addObject:headerModel];
     }
@@ -339,37 +359,44 @@ mk_textSwitchCellDelegate>
 }
 
 - (void)loadSection3Datas {
-    MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
-    cellModel.index = 0;
-    cellModel.msg = @"Duplicate Data Filter";
-    cellModel.buttonLabelFont = MKFont(12.f);
-    cellModel.dataList = @[@"None",@"MAC",@"MAC+Type",@"MAC+RAW Data"];
+    MKNormalTextCellModel *cellModel = [[MKNormalTextCellModel alloc] init];
+    cellModel.showRightIcon = YES;
+    cellModel.leftMsg = @"Alarm Payload Settings";
     [self.section3List addObject:cellModel];
 }
 
 - (void)loadSection4Datas {
     MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
-    cellModel.index = 1;
-    cellModel.msg = @"Data Retention Strategy";
+    cellModel.index = 0;
+    cellModel.msg = @"Report Data Max Length";
     cellModel.buttonLabelFont = MKFont(12.f);
-    cellModel.dataList = @[@"Current Cycle Priority",@"Next Cycle Priority"];
+    cellModel.dataList = @[@"Level 1 (115 Bytes)",@"Level 2 (242 Bytes)"];
     [self.section4List addObject:cellModel];
 }
 
 - (void)loadSection5Datas {
     MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
-    cellModel.index = 2;
-    cellModel.msg = @"Report Data Max Length";
+    cellModel.index = 1;
+    cellModel.msg = @"Data Retention Strategy";
     cellModel.buttonLabelFont = MKFont(12.f);
-    cellModel.dataList = @[@"Level 1 (115 Bytes)",@"Level 2 (242 Bytes)"];
+    cellModel.dataList = @[@"Current Cycle Priority",@"Next Cycle Priority"];
     [self.section5List addObject:cellModel];
 }
 
 - (void)loadSection6Datas {
+    MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
+    cellModel.index = 2;
+    cellModel.msg = @"Duplicate Data Filter";
+    cellModel.buttonLabelFont = MKFont(12.f);
+    cellModel.dataList = @[@"None",@"MAC",@"MAC+Type",@"MAC+RAW Data"];
+    [self.section6List addObject:cellModel];
+}
+
+- (void)loadSection7Datas {
     MKTextSwitchCellModel *cellModel = [[MKTextSwitchCellModel alloc] init];
     cellModel.index = 0;
-    cellModel.msg = @"BXP Device Separate Report";
-    [self.section6List addObject:cellModel];
+    cellModel.msg = @"Advertising Packet Report Only";
+    [self.section7List addObject:cellModel];
 }
 
 #pragma mark - UI
@@ -443,6 +470,13 @@ mk_textSwitchCellDelegate>
         _section6List = [NSMutableArray array];
     }
     return _section6List;
+}
+
+- (NSMutableArray *)section7List {
+    if (!_section7List) {
+        _section7List = [NSMutableArray array];
+    }
+    return _section7List;
 }
 
 - (NSMutableArray *)headerList {

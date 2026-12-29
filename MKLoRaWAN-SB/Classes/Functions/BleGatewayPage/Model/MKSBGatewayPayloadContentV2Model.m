@@ -17,6 +17,7 @@
 #import "MKLoRaBXPTHContentController.h"
 #import "MKLoRaBXPButtonContentController.h"
 #import "MKLoRaBXPTagContentController.h"
+#import "MKLoRaOtherTypeContentController.h"
 #import "MKLoRaTofContentController.h"
 #import "MKLoRaPirContentController.h"
 #import "MKLoRaNanoBeaconContentController.h"
@@ -31,6 +32,7 @@
 #import "MKSBGatewayBXPTHContentV2Model.h"
 #import "MKSBGatewayBXPButtonContentV2Model.h"
 #import "MKSBGatewayBXPTagContentV2Model.h"
+#import "MKSBGatewayOtherContentV2Model.h"
 #import "MKSBGatewayTofContentV2Model.h"
 #import "MKSBGatewayPirContentV2Model.h"
 #import "MKSBGatewayNanoBeaconContentV2Model.h"
@@ -94,6 +96,12 @@
 - (UIViewController *)bxpTagContentViewController {
     MKLoRaBXPTagContentController *vc = [[MKLoRaBXPTagContentController alloc] init];
     vc.protocol = [[MKSBGatewayBXPTagContentV2Model alloc] init];
+    return vc;
+}
+
+- (UIViewController *)otherContentViewController {
+    MKLoRaOtherTypeContentController *vc = [[MKLoRaOtherTypeContentController alloc] init];
+    vc.protocol = [[MKSBGatewayOtherContentV2Model alloc] init];
     return vc;
 }
 

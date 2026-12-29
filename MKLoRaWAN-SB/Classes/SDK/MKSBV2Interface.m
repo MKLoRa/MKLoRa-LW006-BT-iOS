@@ -1350,6 +1350,41 @@
                     sucBlock:sucBlock
                  failedBlock:failedBlock];
 }
++ (void)sb_v2_readGatewayAlarmDuplicateFilterWithSucBlock:(void (^)(id returnData))sucBlock
+                                              failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadGatewayAlarmDuplicateFilterOperation
+                         cmdFlag:@"0706"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readGatewayAlarmDuplicateCycleWithSucBlock:(void (^)(id returnData))sucBlock
+                                             failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadGatewayAlarmDuplicateCycleOperation
+                         cmdFlag:@"0707"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readGatewayAlarmSwitchWithSucBlock:(void (^)(id returnData))sucBlock
+                                     failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadGatewayAlarmSwitchOperation
+                         cmdFlag:@"0708"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readGatewayOtherTypeContentWithSucBlock:(void (^)(id returnData))sucBlock
+                                          failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadGatewayOtherTypeContentOperation
+                         cmdFlag:@"0770"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readGatewayOtherBlockOptionsWithSucBlock:(void (^)(id returnData))sucBlock
+                                           failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadGatewayOtherBlockOptionsOperation
+                         cmdFlag:@"0771"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
 
 #pragma mark ****************************************定位参数************************************************
 
