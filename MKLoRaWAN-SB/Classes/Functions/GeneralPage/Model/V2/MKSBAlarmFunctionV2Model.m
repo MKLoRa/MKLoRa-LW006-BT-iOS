@@ -27,6 +27,9 @@
 
 @implementation MKSBAlarmFunctionV2Model
 
+/// 父类同样实现了MKLoRaAlarmFunctionPageProtocol，显式声明合成，避免priority不再自动合成
+@synthesize priority = _priority;
+
 #pragma mark - MKLoRaAlarmFunctionPageProtocol
 - (id<MKLoRaAlertAlarmSettingsPageProtocol>)alertAlarmSettingsProtocol {
     return [[MKSBAlertAlarmSettingsV2Model alloc] init];

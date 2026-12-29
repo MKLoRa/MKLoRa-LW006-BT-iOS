@@ -24,6 +24,16 @@
 
 @implementation MKSBAlertAlarmSettingsV2Model
 
+/// 父类同样实现了MKLoRaAlertAlarmSettingsPageProtocol，显式声明合成，避免子类属性不再自动合成
+@synthesize interval = _interval;
+@synthesize endMethod = _endMethod;
+@synthesize fixCount = _fixCount;
+@synthesize fixIntervalByCount = _fixIntervalByCount;
+@synthesize timeoutByDuration = _timeoutByDuration;
+@synthesize fixIntervalByDuration = _fixIntervalByDuration;
+@synthesize buzzer = _buzzer;
+@synthesize motorIntensity = _motorIntensity;
+
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.v2ReadQueue, ^{
         if (![self readTriggerMode]) {
