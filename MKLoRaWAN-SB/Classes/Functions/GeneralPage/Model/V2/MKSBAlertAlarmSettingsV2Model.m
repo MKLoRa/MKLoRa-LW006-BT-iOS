@@ -26,6 +26,7 @@
 
 /// 父类同样实现了MKLoRaAlertAlarmSettingsPageProtocol，显式声明合成，避免子类属性不再自动合成
 @synthesize interval = _interval;
+@synthesize exitTime = _exitTime;
 @synthesize endMethod = _endMethod;
 @synthesize fixCount = _fixCount;
 @synthesize fixIntervalByCount = _fixIntervalByCount;
@@ -51,6 +52,10 @@
         }
         if (![self readStrategy]) {
             [self operationFailedBlockWithMsg:@"Read Positioning Strategy Error" block:failedBlock];
+            return;
+        }
+        if (![self readExitTime]) {
+            [self operationFailedBlockWithMsg:@"Read Exit Alert Alarm Error" block:failedBlock];
             return;
         }
         if (![self readReportInterval]) {
@@ -114,6 +119,10 @@
         }
         if (![self configStrategy]) {
             [self operationFailedBlockWithMsg:@"Config Positioning Strategy Error" block:failedBlock];
+            return;
+        }
+        if (![self configExitTime]) {
+            [self operationFailedBlockWithMsg:@"Config Exit Alert Alarm Error" block:failedBlock];
             return;
         }
         if (![self configReportInterval]) {
@@ -207,6 +216,31 @@
 - (BOOL)configStrategy {
     __block BOOL success = NO;
     [MKSBV2Interface sb_v2_configAlertPosStrategy:self.strategy sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readExitTime {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readAlertExitTimeWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.exitTime = returnData[@"result"][@"exitTime"];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configExitTime {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configAlertExitTime:[self.exitTime integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -477,6 +511,9 @@
 }
 
 - (BOOL)checkParams {
+    if (!ValidStr(self.exitTime) || [self.exitTime integerValue] < 5 || [self.exitTime integerValue] > 15) {
+        return NO;
+    }
     if (self.endMethod == 1) {
         //按次数结束
         if (!ValidStr(self.fixCount) || [self.fixCount integerValue] < 1 || [self.fixCount integerValue] > 255) {

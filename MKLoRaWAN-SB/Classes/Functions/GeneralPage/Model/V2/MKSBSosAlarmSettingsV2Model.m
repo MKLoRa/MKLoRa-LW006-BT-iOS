@@ -32,6 +32,7 @@
 @synthesize fixIntervalByDuration = _fixIntervalByDuration;
 @synthesize buzzer = _buzzer;
 @synthesize motorIntensity = _motorIntensity;
+@synthesize exitTime = _exitTime;
 
 - (instancetype)init {
     self = [super init];
@@ -50,6 +51,10 @@
         }
         if (![self readStrategy]) {
             [self operationFailedBlockWithMsg:@"Read Positioning Strategy Error" block:failedBlock];
+            return;
+        }
+        if (![self readExitTime]) {
+            [self operationFailedBlockWithMsg:@"Read Exit SOS Alarm Error" block:failedBlock];
             return;
         }
         if (![self readReportInterval]) {
@@ -113,6 +118,10 @@
         }
         if (![self configStrategy]) {
             [self operationFailedBlockWithMsg:@"Config Positioning Strategy Error" block:failedBlock];
+            return;
+        }
+        if (![self configExitTime]) {
+            [self operationFailedBlockWithMsg:@"Config Exit SOS Alarm Error" block:failedBlock];
             return;
         }
         if (![self configReportInterval]) {
@@ -206,6 +215,31 @@
 - (BOOL)configStrategy {
     __block BOOL success = NO;
     [MKSBV2Interface sb_v2_configSosPosStrategy:self.strategy sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readExitTime {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readSosExitTimeWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.exitTime = returnData[@"result"][@"exitTime"];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configExitTime {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configSosExitTime:[self.exitTime integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -476,6 +510,9 @@
 }
 
 - (BOOL)checkParams {
+    if (!ValidStr(self.exitTime) || [self.exitTime integerValue] < 5 || [self.exitTime integerValue] > 15) {
+        return NO;
+    }
     if (self.endMethod == 1) {
         //按次数结束
         if (!ValidStr(self.fixCount) || [self.fixCount integerValue] < 1 || [self.fixCount integerValue] > 255) {

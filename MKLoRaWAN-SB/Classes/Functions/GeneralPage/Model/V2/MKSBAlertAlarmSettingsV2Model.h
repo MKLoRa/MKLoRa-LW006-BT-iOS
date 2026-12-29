@@ -14,6 +14,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 0x0683 Alert持续报警下的定位上报间隔，单位秒
 @property (nonatomic, copy)NSString *interval;
 
+/// 0x0681 Alert按键退出报警时长，单位秒
+@property (nonatomic, copy)NSString *exitTime;
+
 /// 0x0686 Alert报警结束方式，0:Continuous 1:By Count 2:By Duration
 @property (nonatomic, assign)NSInteger endMethod;
 

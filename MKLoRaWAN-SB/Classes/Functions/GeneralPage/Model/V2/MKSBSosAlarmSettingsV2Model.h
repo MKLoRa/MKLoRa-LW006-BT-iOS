@@ -11,6 +11,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSBSosAlarmSettingsV2Model : MKSBSosAlarmSettingsModel
 
+/// 0x0691 SOS按键退出报警时长，单位秒
+@property (nonatomic, copy)NSString *exitTime;
+
 /// 0x0696 SOS报警结束方式，0:Continuous 1:By Count 2:By Duration
 @property (nonatomic, assign)NSInteger endMethod;
 

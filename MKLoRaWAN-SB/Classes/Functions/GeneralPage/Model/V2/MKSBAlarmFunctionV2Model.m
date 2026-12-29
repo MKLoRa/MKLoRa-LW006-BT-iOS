@@ -17,6 +17,9 @@
 #import "MKSBAlertAlarmSettingsV2Model.h"
 #import "MKSBSosAlarmSettingsV2Model.h"
 
+#import "MKSBAlertAlarmSettingsV2Controller.h"
+#import "MKSBSosAlarmSettingsV2Controller.h"
+
 @interface MKSBAlarmFunctionV2Model ()
 
 @property (nonatomic, strong)dispatch_queue_t v2ReadQueue;
@@ -210,6 +213,16 @@
 /// V2页面不展示Exit Alarm Type
 - (BOOL)alarmFunctionPageHideExitTime {
     return YES;
+}
+
+/// V2使用SB自己的Alert Alarm Settings页面
+- (UIViewController *)alertAlarmSettingsPageController {
+    return [[MKSBAlertAlarmSettingsV2Controller alloc] init];
+}
+
+/// V2使用SB自己的SOS Alarm Settings页面
+- (UIViewController *)sosAlarmSettingsPageController {
+    return [[MKSBSosAlarmSettingsV2Controller alloc] init];
 }
 
 #pragma mark - getter
