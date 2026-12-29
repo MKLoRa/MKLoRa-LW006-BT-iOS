@@ -91,7 +91,7 @@ mk_textSwitchCellDelegate>
 #pragma mark - UITableViewDelegate
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 4) {
-        MKTextButtonCellModel *cellModel = self.section4List[indexPath.row];
+        MKTextSwitchCellModel *cellModel = self.section4List[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     if (indexPath.section == 5) {
@@ -103,7 +103,7 @@ mk_textSwitchCellDelegate>
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     if (indexPath.section == 7) {
-        MKTextSwitchCellModel *cellModel = self.section7List[indexPath.row];
+        MKTextButtonCellModel *cellModel = self.section7List[indexPath.row];
         return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     return 44.f;
@@ -204,7 +204,7 @@ mk_textSwitchCellDelegate>
         return cell;
     }
     if (indexPath.section == 4) {
-        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
         cell.dataModel = self.section4List[indexPath.row];
         cell.delegate = self;
         return cell;
@@ -221,7 +221,7 @@ mk_textSwitchCellDelegate>
         cell.delegate = self;
         return cell;
     }
-    MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
+    MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
     cell.dataModel = self.section7List[indexPath.row];
     cell.delegate = self;
     return cell;
@@ -238,21 +238,21 @@ mk_textSwitchCellDelegate>
     if (index == 0) {
         //Report Data Max Length，dataListIndex 0对应115字节，1对应242字节
         self.dataModel.maxLength = (dataListIndex == 0 ? 115 : 242);
-        MKTextButtonCellModel *cellModel = self.section4List[0];
+        MKTextButtonCellModel *cellModel = self.section6List[0];
         cellModel.dataListIndex = dataListIndex;
         return;
     }
     if (index == 1) {
         //Data Retention Strategy
         self.dataModel.retainStrategy = dataListIndex;
-        MKTextButtonCellModel *cellModel = self.section5List[0];
+        MKTextButtonCellModel *cellModel = self.section7List[0];
         cellModel.dataListIndex = dataListIndex;
         return;
     }
     if (index == 2) {
         //Duplicate Data Filter
         self.dataModel.filter = dataListIndex;
-        MKTextButtonCellModel *cellModel = self.section6List[0];
+        MKTextButtonCellModel *cellModel = self.section5List[0];
         cellModel.dataListIndex = dataListIndex;
         return;
     }
@@ -266,7 +266,7 @@ mk_textSwitchCellDelegate>
     if (index == 0) {
         //Advertising Packet Report Only
         self.dataModel.bxpSeparateReport = isOn;
-        MKTextSwitchCellModel *cellModel = self.section7List[0];
+        MKTextSwitchCellModel *cellModel = self.section4List[0];
         cellModel.isOn = isOn;
         return;
     }
@@ -302,18 +302,18 @@ mk_textSwitchCellDelegate>
 }
 
 - (void)updateCellDatas {
-    MKTextButtonCellModel *lengthModel = self.section4List[0];
+    MKTextSwitchCellModel *bxpModel = self.section4List[0];
+    bxpModel.isOn = self.dataModel.bxpSeparateReport;
+    
+    MKTextButtonCellModel *filterModel = self.section5List[0];
+    filterModel.dataListIndex = self.dataModel.filter;
+    
+    MKTextButtonCellModel *lengthModel = self.section6List[0];
     //设备返回115/242，页面按0/1展示
     lengthModel.dataListIndex = (self.dataModel.maxLength == 242 ? 1 : 0);
     
-    MKTextButtonCellModel *retainModel = self.section5List[0];
+    MKTextButtonCellModel *retainModel = self.section7List[0];
     retainModel.dataListIndex = self.dataModel.retainStrategy;
-    
-    MKTextButtonCellModel *filterModel = self.section6List[0];
-    filterModel.dataListIndex = self.dataModel.filter;
-    
-    MKTextSwitchCellModel *bxpModel = self.section7List[0];
-    bxpModel.isOn = self.dataModel.bxpSeparateReport;
     
     [self.tableView reloadData];
 }
@@ -340,7 +340,7 @@ mk_textSwitchCellDelegate>
 - (void)loadSection0Datas {
     MKNormalTextCellModel *cellModel = [[MKNormalTextCellModel alloc] init];
     cellModel.showRightIcon = YES;
-    cellModel.leftMsg = @"Scan & Report Strategy";
+    cellModel.leftMsg = @"Scan&Report Strategies";
     [self.section0List addObject:cellModel];
 }
 
@@ -366,36 +366,38 @@ mk_textSwitchCellDelegate>
 }
 
 - (void)loadSection4Datas {
-    MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
+    MKTextSwitchCellModel *cellModel = [[MKTextSwitchCellModel alloc] init];
     cellModel.index = 0;
-    cellModel.msg = @"Report Data Max Length";
-    cellModel.buttonLabelFont = MKFont(12.f);
-    cellModel.dataList = @[@"Level 1 (115 Bytes)",@"Level 2 (242 Bytes)"];
+    cellModel.msg = @"Advertising Packet Report Only";
+    cellModel.noteMsg = @"*If set to OFF, if no response packet is detected, the broadcast packet alone will not be considered to meet the filter conditions.(Only broadcast formats defined by MOKO are valid.)";
     [self.section4List addObject:cellModel];
 }
 
 - (void)loadSection5Datas {
     MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
-    cellModel.index = 1;
-    cellModel.msg = @"Data Retention Strategy";
+    cellModel.index = 2;
+    cellModel.msg = @"Duplicate Data Filter";
     cellModel.buttonLabelFont = MKFont(12.f);
-    cellModel.dataList = @[@"Current Cycle Priority",@"Next Cycle Priority"];
+    cellModel.dataList = @[@"No",@"MAC",@"MAC+Type",@"MAC+RAW Data"];
     [self.section5List addObject:cellModel];
 }
 
 - (void)loadSection6Datas {
     MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
-    cellModel.index = 2;
-    cellModel.msg = @"Duplicate Data Filter";
+    cellModel.index = 0;
+    cellModel.msg = @"Report Data Max Length";
     cellModel.buttonLabelFont = MKFont(12.f);
-    cellModel.dataList = @[@"None",@"MAC",@"MAC+Type",@"MAC+RAW Data"];
+    cellModel.dataList = @[@"Level 1",@"Level 2"];
     [self.section6List addObject:cellModel];
 }
 
 - (void)loadSection7Datas {
-    MKTextSwitchCellModel *cellModel = [[MKTextSwitchCellModel alloc] init];
-    cellModel.index = 0;
-    cellModel.msg = @"Advertising Packet Report Only";
+    MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
+    cellModel.index = 1;
+    cellModel.msg = @"Data Retention Strategy";
+    cellModel.buttonLabelFont = MKFont(12.f);
+    cellModel.dataList = @[@"Current Cycle Priority",@"Next Cycle Priority"];
+    cellModel.noteMsg = @"*Data retention strategy when the report interval isn't enough to upload all the data for the current reporting cycle";
     [self.section7List addObject:cellModel];
 }
 
