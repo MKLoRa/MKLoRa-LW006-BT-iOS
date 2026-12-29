@@ -42,6 +42,10 @@
             [self operationFailedBlockWithMsg:@"Read Alarm Type Error" block:failedBlock];
             return;
         }
+        if (![self readPriority]) {
+            [self operationFailedBlockWithMsg:@"Read Alarm Priority Error" block:failedBlock];
+            return;
+        }
         if (![self readExitTime]) {
             [self operationFailedBlockWithMsg:@"Read Exit Alarm Type Error" block:failedBlock];
             return;
@@ -63,6 +67,10 @@
         }
         if (![self configAlarmType]) {
             [self operationFailedBlockWithMsg:@"Config Alarm Type Error" block:failedBlock];
+            return;
+        }
+        if (![self configPriority]) {
+            [self operationFailedBlockWithMsg:@"Config Alarm Priority Error" block:failedBlock];
             return;
         }
         if (![self configExitTime]) {
@@ -95,6 +103,31 @@
 - (BOOL)configAlarmType {
     __block BOOL success = NO;
     [MKSBV2Interface sb_v2_configAlarmType:self.alarmType sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readPriority {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readAlarmPriorityWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.priority = [returnData[@"result"][@"priority"] integerValue];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configPriority {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configAlarmPriority:self.priority sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -160,6 +193,15 @@
         return NO;
     }
     return YES;
+}
+
+#pragma mark - MKLoRaAlarmFunctionPageProtocol optional
+- (NSArray<NSString *> *)alarmTypeDataList {
+    return @[@"NO",@"Alert",@"SOS",@"Alert & SOS"];
+}
+
+- (NSArray<NSString *> *)priorityDataList {
+    return @[@"SOS Alarm First",@"Subsequent Alarm First",@"Current Alarm First"];
 }
 
 #pragma mark - getter

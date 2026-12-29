@@ -46,6 +46,34 @@
             [self operationFailedBlockWithMsg:@"Read Notify Event Error" block:failedBlock];
             return;
         }
+        if (![self readEndMethod]) {
+            [self operationFailedBlockWithMsg:@"Read End Method Error" block:failedBlock];
+            return;
+        }
+        if (![self readFixCount]) {
+            [self operationFailedBlockWithMsg:@"Read Number of Fix Error" block:failedBlock];
+            return;
+        }
+        if (![self readFixIntervalByCount]) {
+            [self operationFailedBlockWithMsg:@"Read Fix Interval Error" block:failedBlock];
+            return;
+        }
+        if (![self readTimeoutByDuration]) {
+            [self operationFailedBlockWithMsg:@"Read Fix Timeout Error" block:failedBlock];
+            return;
+        }
+        if (![self readFixIntervalByDuration]) {
+            [self operationFailedBlockWithMsg:@"Read Fix Interval Error" block:failedBlock];
+            return;
+        }
+        if (![self readBuzzer]) {
+            [self operationFailedBlockWithMsg:@"Read Buzzer Error" block:failedBlock];
+            return;
+        }
+        if (![self readMotorIntensity]) {
+            [self operationFailedBlockWithMsg:@"Read Motor Intensity Error" block:failedBlock];
+            return;
+        }
         
         moko_dispatch_main_safe(^{
             if (sucBlock) {
@@ -57,7 +85,7 @@
 
 - (void)configDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.v2ReadQueue, ^{
-        if (![self validParams]) {
+        if (![self checkParams]) {
             [self operationFailedBlockWithMsg:@"Opps！Save failed. Please check the input characters and try again." block:failedBlock];
             return;
         }
@@ -71,6 +99,34 @@
         }
         if (![self configReportInterval]) {
             [self operationFailedBlockWithMsg:@"Config Report Interval Error" block:failedBlock];
+            return;
+        }
+        if (![self configEndMethod]) {
+            [self operationFailedBlockWithMsg:@"Config End Method Error" block:failedBlock];
+            return;
+        }
+        if (![self configFixCount]) {
+            [self operationFailedBlockWithMsg:@"Config Number of Fix Error" block:failedBlock];
+            return;
+        }
+        if (![self configFixIntervalByCount]) {
+            [self operationFailedBlockWithMsg:@"Config Fix Interval Error" block:failedBlock];
+            return;
+        }
+        if (![self configTimeoutByDuration]) {
+            [self operationFailedBlockWithMsg:@"Config Fix Timeout Error" block:failedBlock];
+            return;
+        }
+        if (![self configFixIntervalByDuration]) {
+            [self operationFailedBlockWithMsg:@"Config Fix Interval Error" block:failedBlock];
+            return;
+        }
+        if (![self configBuzzer]) {
+            [self operationFailedBlockWithMsg:@"Config Buzzer Error" block:failedBlock];
+            return;
+        }
+        if (![self configMotorIntensity]) {
+            [self operationFailedBlockWithMsg:@"Config Motor Intensity Error" block:failedBlock];
             return;
         }
         if (![self configStartEvent]) {
@@ -216,6 +272,181 @@
     return success;
 }
 
+- (BOOL)readEndMethod {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readSosEndMethodWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.endMethod = [returnData[@"result"][@"method"] integerValue];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configEndMethod {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configSosEndMethod:self.endMethod sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readFixCount {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readSosFixCountWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.fixCount = returnData[@"result"][@"count"];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configFixCount {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configSosFixCount:[self.fixCount integerValue] sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readFixIntervalByCount {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readSosFixIntervalByCountWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.fixIntervalByCount = returnData[@"result"][@"interval"];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configFixIntervalByCount {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configSosFixIntervalByCount:[self.fixIntervalByCount integerValue] sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readTimeoutByDuration {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readSosTimeoutByDurationWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.timeoutByDuration = returnData[@"result"][@"timeout"];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configTimeoutByDuration {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configSosTimeoutByDuration:[self.timeoutByDuration integerValue] sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readFixIntervalByDuration {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readSosFixIntervalByDurationWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.fixIntervalByDuration = returnData[@"result"][@"interval"];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configFixIntervalByDuration {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configSosFixIntervalByDuration:[self.fixIntervalByDuration integerValue] sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readBuzzer {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readSosBuzzerWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.buzzer = [returnData[@"result"][@"buzzer"] integerValue];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configBuzzer {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configSosBuzzer:self.buzzer sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readMotorIntensity {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readSosMotorIntensityWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.motorIntensity = returnData[@"result"][@"intensity"];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configMotorIntensity {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configSosMotorIntensity:[self.motorIntensity integerValue] sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
 #pragma mark - private method
 - (void)operationFailedBlockWithMsg:(NSString *)msg block:(void (^)(NSError *error))block {
     moko_dispatch_main_safe(^{
@@ -226,8 +457,30 @@
     })
 }
 
-- (BOOL)validParams {
-    if (!ValidStr(self.interval) || [self.interval integerValue] < 10 || [self.interval integerValue] > 600) {
+- (BOOL)checkParams {
+    if (self.endMethod == 1) {
+        //按次数结束
+        if (!ValidStr(self.fixCount) || [self.fixCount integerValue] < 1 || [self.fixCount integerValue] > 255) {
+            return NO;
+        }
+        if (!ValidStr(self.fixIntervalByCount) || [self.fixIntervalByCount integerValue] < 10 || [self.fixIntervalByCount integerValue] > 600) {
+            return NO;
+        }
+    }else if (self.endMethod == 2) {
+        //按时长结束
+        if (!ValidStr(self.timeoutByDuration) || [self.timeoutByDuration integerValue] < 10 || [self.timeoutByDuration integerValue] > 65535) {
+            return NO;
+        }
+        if (!ValidStr(self.fixIntervalByDuration) || [self.fixIntervalByDuration integerValue] < 10 || [self.fixIntervalByDuration integerValue] > 600) {
+            return NO;
+        }
+    }else {
+        //持续报警
+        if (!ValidStr(self.interval) || [self.interval integerValue] < 10 || [self.interval integerValue] > 600) {
+            return NO;
+        }
+    }
+    if (!ValidStr(self.motorIntensity) || [self.motorIntensity integerValue] < 0 || [self.motorIntensity integerValue] > 100) {
         return NO;
     }
     return YES;
@@ -258,6 +511,14 @@
              @"7 Clicks",@"8 Clicks",@"9 Clicks",@"10 Clicks",
              @"Long Press 1s",@"Long Press 2s",@"Long Press 3s",@"Long Press 4s",@"Long Press 5s",
              @"Long Press 6s",@"Long Press 7s",@"Long Press 8s",@"Long Press 9s",@"Long Press 10s"];
+}
+
+- (NSArray<NSString *> *)endMethodDataList {
+    return @[@"Continuous Alarm",@"End By Count",@"End By Duration"];
+}
+
+- (NSArray<NSString *> *)buzzerDataList {
+    return @[@"No",@"Alarm",@"Normal"];
 }
 
 @end

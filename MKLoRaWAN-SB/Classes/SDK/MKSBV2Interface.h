@@ -481,6 +481,54 @@ NS_ASSUME_NONNULL_BEGIN
 /// cmd 0x0695
 + (void)sb_v2_readSosEndEventWithSucBlock:(void (^)(id returnData))sucBlock
                                 failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x067F
++ (void)sb_v2_readAlarmPriorityWithSucBlock:(void (^)(id returnData))sucBlock
+                                failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0683
++ (void)sb_v2_readAlertReportIntervalWithSucBlock:(void (^)(id returnData))sucBlock
+                                      failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0686
++ (void)sb_v2_readAlertEndMethodWithSucBlock:(void (^)(id returnData))sucBlock
+                                 failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0687
++ (void)sb_v2_readAlertFixCountWithSucBlock:(void (^)(id returnData))sucBlock
+                                failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0688
++ (void)sb_v2_readAlertFixIntervalByCountWithSucBlock:(void (^)(id returnData))sucBlock
+                                          failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0689
++ (void)sb_v2_readAlertTimeoutByDurationWithSucBlock:(void (^)(id returnData))sucBlock
+                                         failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x068A
++ (void)sb_v2_readAlertFixIntervalByDurationWithSucBlock:(void (^)(id returnData))sucBlock
+                                             failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x068B
++ (void)sb_v2_readAlertBuzzerWithSucBlock:(void (^)(id returnData))sucBlock
+                              failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x068C
++ (void)sb_v2_readAlertMotorIntensityWithSucBlock:(void (^)(id returnData))sucBlock
+                                      failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0696
++ (void)sb_v2_readSosEndMethodWithSucBlock:(void (^)(id returnData))sucBlock
+                               failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0697
++ (void)sb_v2_readSosFixCountWithSucBlock:(void (^)(id returnData))sucBlock
+                              failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0698
++ (void)sb_v2_readSosFixIntervalByCountWithSucBlock:(void (^)(id returnData))sucBlock
+                                        failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0699
++ (void)sb_v2_readSosTimeoutByDurationWithSucBlock:(void (^)(id returnData))sucBlock
+                                       failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x069A
++ (void)sb_v2_readSosFixIntervalByDurationWithSucBlock:(void (^)(id returnData))sucBlock
+                                           failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x069B
++ (void)sb_v2_readSosBuzzerWithSucBlock:(void (^)(id returnData))sucBlock
+                            failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x069C
++ (void)sb_v2_readSosMotorIntensityWithSucBlock:(void (^)(id returnData))sucBlock
+                                    failedBlock:(void (^)(NSError *error))failedBlock;
 
 #pragma mark ****************************************蓝牙网关************************************************
 

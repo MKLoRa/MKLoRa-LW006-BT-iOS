@@ -502,6 +502,38 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskConfigSosStartEventOperation,              //配置SOS报警开始事件通知
     mk_sb_v2_taskReadSosEndEventOperation,                  //读取SOS报警结束事件通知
     mk_sb_v2_taskConfigSosEndEventOperation,                //配置SOS报警结束事件通知
+    mk_sb_v2_taskReadAlarmPriorityOperation,                //读取报警优先级
+    mk_sb_v2_taskConfigAlarmPriorityOperation,              //配置报警优先级
+    mk_sb_v2_taskReadAlertReportIntervalOperation,          //读取Alert持续报警下的定位上报间隔
+    mk_sb_v2_taskConfigAlertReportIntervalOperation,        //配置Alert持续报警下的定位上报间隔
+    mk_sb_v2_taskReadAlertEndMethodOperation,               //读取Alert报警结束方式
+    mk_sb_v2_taskConfigAlertEndMethodOperation,             //配置Alert报警结束方式
+    mk_sb_v2_taskReadAlertFixCountOperation,                //读取Alert按次数结束下的定位次数
+    mk_sb_v2_taskConfigAlertFixCountOperation,              //配置Alert按次数结束下的定位次数
+    mk_sb_v2_taskReadAlertFixIntervalByCountOperation,      //读取Alert按次数结束下的定位间隔
+    mk_sb_v2_taskConfigAlertFixIntervalByCountOperation,    //配置Alert按次数结束下的定位间隔
+    mk_sb_v2_taskReadAlertTimeoutByDurationOperation,       //读取Alert按时长结束下的超时时长
+    mk_sb_v2_taskConfigAlertTimeoutByDurationOperation,     //配置Alert按时长结束下的超时时长
+    mk_sb_v2_taskReadAlertFixIntervalByDurationOperation,   //读取Alert按时长结束下的定位间隔
+    mk_sb_v2_taskConfigAlertFixIntervalByDurationOperation, //配置Alert按时长结束下的定位间隔
+    mk_sb_v2_taskReadAlertBuzzerOperation,                  //读取Alert报警蜂鸣器声效
+    mk_sb_v2_taskConfigAlertBuzzerOperation,                //配置Alert报警蜂鸣器声效
+    mk_sb_v2_taskReadAlertMotorIntensityOperation,          //读取Alert报警马达震动强度
+    mk_sb_v2_taskConfigAlertMotorIntensityOperation,        //配置Alert报警马达震动强度
+    mk_sb_v2_taskReadSosEndMethodOperation,                 //读取SOS报警结束方式
+    mk_sb_v2_taskConfigSosEndMethodOperation,               //配置SOS报警结束方式
+    mk_sb_v2_taskReadSosFixCountOperation,                  //读取SOS定位结束次数
+    mk_sb_v2_taskConfigSosFixCountOperation,                //配置SOS定位结束次数
+    mk_sb_v2_taskReadSosFixIntervalByCountOperation,        //读取SOS按次数结束下的定位间隔
+    mk_sb_v2_taskConfigSosFixIntervalByCountOperation,      //配置SOS按次数结束下的定位间隔
+    mk_sb_v2_taskReadSosTimeoutByDurationOperation,         //读取SOS按时长结束下的结束超时时长
+    mk_sb_v2_taskConfigSosTimeoutByDurationOperation,       //配置SOS按时长结束下的结束超时时长
+    mk_sb_v2_taskReadSosFixIntervalByDurationOperation,     //读取SOS按时长结束下的定位间隔
+    mk_sb_v2_taskConfigSosFixIntervalByDurationOperation,   //配置SOS按时长结束下的定位间隔
+    mk_sb_v2_taskReadSosBuzzerOperation,                    //读取SOS报警蜂鸣器声效
+    mk_sb_v2_taskConfigSosBuzzerOperation,                  //配置SOS报警蜂鸣器声效
+    mk_sb_v2_taskReadSosMotorIntensityOperation,            //读取SOS报警马达震动强度
+    mk_sb_v2_taskConfigSosMotorIntensityOperation,          //配置SOS报警马达震动强度
     
 #pragma mark - V2协议 定位参数
     mk_sb_v2_taskReadOfflineFixStatusOperation,             //读取离线定位开关

@@ -1144,6 +1144,118 @@
                     sucBlock:sucBlock
                  failedBlock:failedBlock];
 }
++ (void)sb_v2_readAlarmPriorityWithSucBlock:(void (^)(id returnData))sucBlock
+                                failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAlarmPriorityOperation
+                         cmdFlag:@"067F"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readAlertReportIntervalWithSucBlock:(void (^)(id returnData))sucBlock
+                                      failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAlertReportIntervalOperation
+                         cmdFlag:@"0683"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readAlertEndMethodWithSucBlock:(void (^)(id returnData))sucBlock
+                                 failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAlertEndMethodOperation
+                         cmdFlag:@"0686"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readAlertFixCountWithSucBlock:(void (^)(id returnData))sucBlock
+                                failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAlertFixCountOperation
+                         cmdFlag:@"0687"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readAlertFixIntervalByCountWithSucBlock:(void (^)(id returnData))sucBlock
+                                          failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAlertFixIntervalByCountOperation
+                         cmdFlag:@"0688"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readAlertTimeoutByDurationWithSucBlock:(void (^)(id returnData))sucBlock
+                                         failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAlertTimeoutByDurationOperation
+                         cmdFlag:@"0689"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readAlertFixIntervalByDurationWithSucBlock:(void (^)(id returnData))sucBlock
+                                             failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAlertFixIntervalByDurationOperation
+                         cmdFlag:@"068A"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readAlertBuzzerWithSucBlock:(void (^)(id returnData))sucBlock
+                              failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAlertBuzzerOperation
+                         cmdFlag:@"068B"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readAlertMotorIntensityWithSucBlock:(void (^)(id returnData))sucBlock
+                                      failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAlertMotorIntensityOperation
+                         cmdFlag:@"068C"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readSosEndMethodWithSucBlock:(void (^)(id returnData))sucBlock
+                               failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadSosEndMethodOperation
+                         cmdFlag:@"0696"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readSosFixCountWithSucBlock:(void (^)(id returnData))sucBlock
+                              failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadSosFixCountOperation
+                         cmdFlag:@"0697"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readSosFixIntervalByCountWithSucBlock:(void (^)(id returnData))sucBlock
+                                        failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadSosFixIntervalByCountOperation
+                         cmdFlag:@"0698"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readSosTimeoutByDurationWithSucBlock:(void (^)(id returnData))sucBlock
+                                       failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadSosTimeoutByDurationOperation
+                         cmdFlag:@"0699"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readSosFixIntervalByDurationWithSucBlock:(void (^)(id returnData))sucBlock
+                                           failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadSosFixIntervalByDurationOperation
+                         cmdFlag:@"069A"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readSosBuzzerWithSucBlock:(void (^)(id returnData))sucBlock
+                            failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadSosBuzzerOperation
+                         cmdFlag:@"069B"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readSosMotorIntensityWithSucBlock:(void (^)(id returnData))sucBlock
+                                    failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadSosMotorIntensityOperation
+                         cmdFlag:@"069C"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
 
 #pragma mark ****************************************蓝牙网关************************************************
 

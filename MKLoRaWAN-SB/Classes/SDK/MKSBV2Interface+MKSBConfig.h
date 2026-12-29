@@ -600,6 +600,70 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)sb_v2_configSosEndEvent:(BOOL)end
                         sucBlock:(void (^)(void))sucBlock
                         failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x067F
++ (void)sb_v2_configAlarmPriority:(NSInteger)priority
+                         sucBlock:(void (^)(void))sucBlock
+                      failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0683
++ (void)sb_v2_configAlertReportInterval:(NSInteger)interval
+                               sucBlock:(void (^)(void))sucBlock
+                            failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0686
++ (void)sb_v2_configAlertEndMethod:(NSInteger)method
+                          sucBlock:(void (^)(void))sucBlock
+                       failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0687
++ (void)sb_v2_configAlertFixCount:(NSInteger)count
+                         sucBlock:(void (^)(void))sucBlock
+                      failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0688
++ (void)sb_v2_configAlertFixIntervalByCount:(NSInteger)interval
+                                   sucBlock:(void (^)(void))sucBlock
+                                failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0689
++ (void)sb_v2_configAlertTimeoutByDuration:(NSInteger)timeout
+                                  sucBlock:(void (^)(void))sucBlock
+                               failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x068A
++ (void)sb_v2_configAlertFixIntervalByDuration:(NSInteger)interval
+                                      sucBlock:(void (^)(void))sucBlock
+                                   failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x068B
++ (void)sb_v2_configAlertBuzzer:(NSInteger)buzzer
+                       sucBlock:(void (^)(void))sucBlock
+                    failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x068C
++ (void)sb_v2_configAlertMotorIntensity:(NSInteger)intensity
+                               sucBlock:(void (^)(void))sucBlock
+                            failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0696
++ (void)sb_v2_configSosEndMethod:(NSInteger)method
+                        sucBlock:(void (^)(void))sucBlock
+                     failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0697
++ (void)sb_v2_configSosFixCount:(NSInteger)count
+                       sucBlock:(void (^)(void))sucBlock
+                    failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0698
++ (void)sb_v2_configSosFixIntervalByCount:(NSInteger)interval
+                                 sucBlock:(void (^)(void))sucBlock
+                              failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x0699
++ (void)sb_v2_configSosTimeoutByDuration:(NSInteger)timeout
+                                sucBlock:(void (^)(void))sucBlock
+                             failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x069A
++ (void)sb_v2_configSosFixIntervalByDuration:(NSInteger)interval
+                                    sucBlock:(void (^)(void))sucBlock
+                                 failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x069B
++ (void)sb_v2_configSosBuzzer:(NSInteger)buzzer
+                     sucBlock:(void (^)(void))sucBlock
+                  failedBlock:(void (^)(NSError *error))failedBlock;
+/// cmd 0x069C
++ (void)sb_v2_configSosMotorIntensity:(NSInteger)intensity
+                             sucBlock:(void (^)(void))sucBlock
+                          failedBlock:(void (^)(NSError *error))failedBlock;
 
 #pragma mark ****************************************蓝牙网关************************************************
 

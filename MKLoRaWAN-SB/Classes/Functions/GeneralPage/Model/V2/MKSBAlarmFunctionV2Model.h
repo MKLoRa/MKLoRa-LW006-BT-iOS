@@ -11,6 +11,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSBAlarmFunctionV2Model : MKSBAlarmFunctionModel
 
+/// 0:SOS Alarm First  1:Subsequent Alarm First  2:Current Alarm First
+@property (nonatomic, assign)NSInteger priority;
+
 @end
 
 NS_ASSUME_NONNULL_END

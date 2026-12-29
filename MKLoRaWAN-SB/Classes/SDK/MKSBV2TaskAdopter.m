@@ -415,6 +415,10 @@
         //ManDown结束事件开关
         resultDic = @{@"isOn":@([content isEqualToString:@"01"])};
         operationID = mk_sb_v2_taskReadManDownEndEventOperation;
+    }else if ([cmd isEqualToString:@"067F"]) {
+        //报警优先级
+        resultDic = @{@"priority":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadAlarmPriorityOperation;
     }else if ([cmd isEqualToString:@"0680"]) {
         //Alert报警触发按键
         resultDic = @{@"mode":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
@@ -427,6 +431,10 @@
         //Alert报警定位策略
         resultDic = @{@"strategy":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
         operationID = mk_sb_v2_taskReadAlertPosStrategyOperation;
+    }else if ([cmd isEqualToString:@"0683"]) {
+        //Alert持续报警下的定位上报间隔，单位秒
+        resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadAlertReportIntervalOperation;
     }else if ([cmd isEqualToString:@"0684"]) {
         //Alert报警开始事件通知
         resultDic = @{@"isOn":@([content isEqualToString:@"01"])};
@@ -435,6 +443,34 @@
         //Alert报警结束事件通知，协议文档标注长度为2字节，按非0即开启处理
         resultDic = @{@"isOn":@([MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)] != 0)};
         operationID = mk_sb_v2_taskReadAlertEndEventOperation;
+    }else if ([cmd isEqualToString:@"0686"]) {
+        //Alert报警结束方式
+        resultDic = @{@"method":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadAlertEndMethodOperation;
+    }else if ([cmd isEqualToString:@"0687"]) {
+        //Alert按次数结束下的定位次数
+        resultDic = @{@"count":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadAlertFixCountOperation;
+    }else if ([cmd isEqualToString:@"0688"]) {
+        //Alert按次数结束下的定位间隔，单位秒
+        resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadAlertFixIntervalByCountOperation;
+    }else if ([cmd isEqualToString:@"0689"]) {
+        //Alert按时长结束下的超时时长，单位秒
+        resultDic = @{@"timeout":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadAlertTimeoutByDurationOperation;
+    }else if ([cmd isEqualToString:@"068A"]) {
+        //Alert按时长结束下的定位间隔，单位秒
+        resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadAlertFixIntervalByDurationOperation;
+    }else if ([cmd isEqualToString:@"068B"]) {
+        //Alert报警蜂鸣器声效
+        resultDic = @{@"buzzer":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadAlertBuzzerOperation;
+    }else if ([cmd isEqualToString:@"068C"]) {
+        //Alert报警马达震动强度
+        resultDic = @{@"intensity":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadAlertMotorIntensityOperation;
     }else if ([cmd isEqualToString:@"0690"]) {
         //SOS报警触发按键
         resultDic = @{@"mode":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
@@ -459,6 +495,34 @@
         //SOS报警结束事件通知，协议文档标注长度为2字节，按非0即开启处理
         resultDic = @{@"isOn":@([MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)] != 0)};
         operationID = mk_sb_v2_taskReadSosEndEventOperation;
+    }else if ([cmd isEqualToString:@"0696"]) {
+        //SOS报警结束方式
+        resultDic = @{@"method":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadSosEndMethodOperation;
+    }else if ([cmd isEqualToString:@"0697"]) {
+        //SOS定位结束次数
+        resultDic = @{@"count":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadSosFixCountOperation;
+    }else if ([cmd isEqualToString:@"0698"]) {
+        //SOS按次数结束下的定位间隔，单位秒
+        resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadSosFixIntervalByCountOperation;
+    }else if ([cmd isEqualToString:@"0699"]) {
+        //SOS按时长结束下的结束超时时长，单位秒
+        resultDic = @{@"timeout":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadSosTimeoutByDurationOperation;
+    }else if ([cmd isEqualToString:@"069A"]) {
+        //SOS按时长结束下的定位间隔，单位秒
+        resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadSosFixIntervalByDurationOperation;
+    }else if ([cmd isEqualToString:@"069B"]) {
+        //SOS报警蜂鸣器声效
+        resultDic = @{@"buzzer":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadSosBuzzerOperation;
+    }else if ([cmd isEqualToString:@"069C"]) {
+        //SOS报警马达震动强度
+        resultDic = @{@"intensity":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadSosMotorIntensityOperation;
     }else if ([cmd isEqualToString:@"0800"]) {
         //离线定位开关
         resultDic = @{@"isOn":@([content isEqualToString:@"01"])};
@@ -1769,16 +1833,34 @@
         operationID = mk_sb_v2_taskConfigManDownStartEventOperation;
     }else if ([cmd isEqualToString:@"0675"]) {
         operationID = mk_sb_v2_taskConfigManDownEndEventOperation;
+    }else if ([cmd isEqualToString:@"067F"]) {
+        operationID = mk_sb_v2_taskConfigAlarmPriorityOperation;
     }else if ([cmd isEqualToString:@"0680"]) {
         operationID = mk_sb_v2_taskConfigAlertTriggerModeOperation;
     }else if ([cmd isEqualToString:@"0681"]) {
         operationID = mk_sb_v2_taskConfigAlertExitTimeOperation;
     }else if ([cmd isEqualToString:@"0682"]) {
         operationID = mk_sb_v2_taskConfigAlertPosStrategyOperation;
+    }else if ([cmd isEqualToString:@"0683"]) {
+        operationID = mk_sb_v2_taskConfigAlertReportIntervalOperation;
     }else if ([cmd isEqualToString:@"0684"]) {
         operationID = mk_sb_v2_taskConfigAlertStartEventOperation;
     }else if ([cmd isEqualToString:@"0685"]) {
         operationID = mk_sb_v2_taskConfigAlertEndEventOperation;
+    }else if ([cmd isEqualToString:@"0686"]) {
+        operationID = mk_sb_v2_taskConfigAlertEndMethodOperation;
+    }else if ([cmd isEqualToString:@"0687"]) {
+        operationID = mk_sb_v2_taskConfigAlertFixCountOperation;
+    }else if ([cmd isEqualToString:@"0688"]) {
+        operationID = mk_sb_v2_taskConfigAlertFixIntervalByCountOperation;
+    }else if ([cmd isEqualToString:@"0689"]) {
+        operationID = mk_sb_v2_taskConfigAlertTimeoutByDurationOperation;
+    }else if ([cmd isEqualToString:@"068A"]) {
+        operationID = mk_sb_v2_taskConfigAlertFixIntervalByDurationOperation;
+    }else if ([cmd isEqualToString:@"068B"]) {
+        operationID = mk_sb_v2_taskConfigAlertBuzzerOperation;
+    }else if ([cmd isEqualToString:@"068C"]) {
+        operationID = mk_sb_v2_taskConfigAlertMotorIntensityOperation;
     }else if ([cmd isEqualToString:@"0690"]) {
         operationID = mk_sb_v2_taskConfigSosTriggerModeOperation;
     }else if ([cmd isEqualToString:@"0691"]) {
@@ -1791,6 +1873,20 @@
         operationID = mk_sb_v2_taskConfigSosStartEventOperation;
     }else if ([cmd isEqualToString:@"0695"]) {
         operationID = mk_sb_v2_taskConfigSosEndEventOperation;
+    }else if ([cmd isEqualToString:@"0696"]) {
+        operationID = mk_sb_v2_taskConfigSosEndMethodOperation;
+    }else if ([cmd isEqualToString:@"0697"]) {
+        operationID = mk_sb_v2_taskConfigSosFixCountOperation;
+    }else if ([cmd isEqualToString:@"0698"]) {
+        operationID = mk_sb_v2_taskConfigSosFixIntervalByCountOperation;
+    }else if ([cmd isEqualToString:@"0699"]) {
+        operationID = mk_sb_v2_taskConfigSosTimeoutByDurationOperation;
+    }else if ([cmd isEqualToString:@"069A"]) {
+        operationID = mk_sb_v2_taskConfigSosFixIntervalByDurationOperation;
+    }else if ([cmd isEqualToString:@"069B"]) {
+        operationID = mk_sb_v2_taskConfigSosBuzzerOperation;
+    }else if ([cmd isEqualToString:@"069C"]) {
+        operationID = mk_sb_v2_taskConfigSosMotorIntensityOperation;
     }else if ([cmd isEqualToString:@"0800"]) {
         operationID = mk_sb_v2_taskConfigOfflineFixStatusOperation;
     }else if ([cmd isEqualToString:@"0801"]) {

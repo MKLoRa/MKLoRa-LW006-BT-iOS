@@ -1835,6 +1835,214 @@ static NSInteger const maxDataLen = 100;
                       sucBlock:sucBlock
                    failedBlock:failedBlock];
 }
++ (void)sb_v2_configAlarmPriority:(NSInteger)priority
+                         sucBlock:(void (^)(void))sucBlock
+                      failedBlock:(void (^)(NSError *error))failedBlock {
+    if (priority < 0 || priority > 2) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigAlarmPriorityOperation
+                           cmd:@"067F"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:priority byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configAlertReportInterval:(NSInteger)interval
+                               sucBlock:(void (^)(void))sucBlock
+                            failedBlock:(void (^)(NSError *error))failedBlock {
+    if (interval < 10 || interval > 600) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigAlertReportIntervalOperation
+                           cmd:@"0683"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:interval byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configAlertEndMethod:(NSInteger)method
+                          sucBlock:(void (^)(void))sucBlock
+                       failedBlock:(void (^)(NSError *error))failedBlock {
+    if (method < 0 || method > 2) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigAlertEndMethodOperation
+                           cmd:@"0686"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:method byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configAlertFixCount:(NSInteger)count
+                         sucBlock:(void (^)(void))sucBlock
+                      failedBlock:(void (^)(NSError *error))failedBlock {
+    if (count < 1 || count > 255) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigAlertFixCountOperation
+                           cmd:@"0687"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:count byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configAlertFixIntervalByCount:(NSInteger)interval
+                                   sucBlock:(void (^)(void))sucBlock
+                                failedBlock:(void (^)(NSError *error))failedBlock {
+    if (interval < 10 || interval > 600) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigAlertFixIntervalByCountOperation
+                           cmd:@"0688"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:interval byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configAlertTimeoutByDuration:(NSInteger)timeout
+                                  sucBlock:(void (^)(void))sucBlock
+                               failedBlock:(void (^)(NSError *error))failedBlock {
+    if (timeout < 10 || timeout > 65535) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigAlertTimeoutByDurationOperation
+                           cmd:@"0689"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:timeout byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configAlertFixIntervalByDuration:(NSInteger)interval
+                                      sucBlock:(void (^)(void))sucBlock
+                                   failedBlock:(void (^)(NSError *error))failedBlock {
+    if (interval < 10 || interval > 600) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigAlertFixIntervalByDurationOperation
+                           cmd:@"068A"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:interval byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configAlertBuzzer:(NSInteger)buzzer
+                       sucBlock:(void (^)(void))sucBlock
+                    failedBlock:(void (^)(NSError *error))failedBlock {
+    if (buzzer < 0 || buzzer > 2) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigAlertBuzzerOperation
+                           cmd:@"068B"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:buzzer byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configAlertMotorIntensity:(NSInteger)intensity
+                               sucBlock:(void (^)(void))sucBlock
+                            failedBlock:(void (^)(NSError *error))failedBlock {
+    if (intensity < 0 || intensity > 100) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigAlertMotorIntensityOperation
+                           cmd:@"068C"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:intensity byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configSosEndMethod:(NSInteger)method
+                        sucBlock:(void (^)(void))sucBlock
+                     failedBlock:(void (^)(NSError *error))failedBlock {
+    if (method < 0 || method > 2) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigSosEndMethodOperation
+                           cmd:@"0696"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:method byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configSosFixCount:(NSInteger)count
+                       sucBlock:(void (^)(void))sucBlock
+                    failedBlock:(void (^)(NSError *error))failedBlock {
+    if (count < 1 || count > 255) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigSosFixCountOperation
+                           cmd:@"0697"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:count byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configSosFixIntervalByCount:(NSInteger)interval
+                                 sucBlock:(void (^)(void))sucBlock
+                              failedBlock:(void (^)(NSError *error))failedBlock {
+    if (interval < 10 || interval > 600) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigSosFixIntervalByCountOperation
+                           cmd:@"0698"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:interval byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configSosTimeoutByDuration:(NSInteger)timeout
+                                sucBlock:(void (^)(void))sucBlock
+                             failedBlock:(void (^)(NSError *error))failedBlock {
+    if (timeout < 10 || timeout > 65535) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigSosTimeoutByDurationOperation
+                           cmd:@"0699"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:timeout byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configSosFixIntervalByDuration:(NSInteger)interval
+                                    sucBlock:(void (^)(void))sucBlock
+                                 failedBlock:(void (^)(NSError *error))failedBlock {
+    if (interval < 10 || interval > 600) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigSosFixIntervalByDurationOperation
+                           cmd:@"069A"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:interval byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configSosBuzzer:(NSInteger)buzzer
+                     sucBlock:(void (^)(void))sucBlock
+                  failedBlock:(void (^)(NSError *error))failedBlock {
+    if (buzzer < 0 || buzzer > 2) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigSosBuzzerOperation
+                           cmd:@"069B"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:buzzer byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configSosMotorIntensity:(NSInteger)intensity
+                             sucBlock:(void (^)(void))sucBlock
+                          failedBlock:(void (^)(NSError *error))failedBlock {
+    if (intensity < 0 || intensity > 100) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigSosMotorIntensityOperation
+                           cmd:@"069C"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:intensity byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
 
 #pragma mark ****************************************蓝牙网关************************************************
 
