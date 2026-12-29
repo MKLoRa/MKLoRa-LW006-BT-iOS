@@ -259,6 +259,10 @@
         //充电自动开机开关
         resultDic = @{@"isOn":@([content isEqualToString:@"01"])};
         operationID = mk_sb_v2_taskReadAutoPowerOnOperation;
+    }else if ([cmd isEqualToString:@"0107"]) {
+        //低电状态下低电信息包上报间隔，单位30mins
+        resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadLowPowerReportIntervalOperation;
     }else if ([cmd isEqualToString:@"0200"]) {
         //蓝牙登陆密码开关
         resultDic = @{@"isOn":@([content isEqualToString:@"01"])};
@@ -1757,6 +1761,8 @@
         operationID = mk_sb_v2_taskConfigLowPowerPayloadStatusOperation;
     }else if ([cmd isEqualToString:@"0108"]) {
         operationID = mk_sb_v2_taskConfigAutoPowerOnOperation;
+    }else if ([cmd isEqualToString:@"0107"]) {
+        operationID = mk_sb_v2_taskConfigLowPowerReportIntervalOperation;
     }else if ([cmd isEqualToString:@"0200"]) {
         operationID = mk_sb_v2_taskConfigNeedPasswordOperation;
     }else if ([cmd isEqualToString:@"0201"]) {
@@ -1903,6 +1909,12 @@
         operationID = mk_sb_v2_taskConfigWifiNumberOfBSSIDOperation;
     }else if ([cmd isEqualToString:@"0813"]) {
         operationID = mk_sb_v2_taskConfigWifiDataTypeOperation;
+    }else if ([cmd isEqualToString:@"0900"]) {
+        operationID = mk_sb_v2_taskReadNumberOfDaysStoredDataOperation;
+    }else if ([cmd isEqualToString:@"0901"]) {
+        operationID = mk_sb_v2_taskClearAllDatasOperation;
+    }else if ([cmd isEqualToString:@"0902"]) {
+        operationID = mk_sb_v2_taskPauseSendLocalDataOperation;
     }else if ([cmd isEqualToString:@"0400"]) {
         operationID = mk_sb_v2_taskConfigScanningPHYTypeOperation;
     }else if ([cmd isEqualToString:@"0401"]) {

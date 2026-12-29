@@ -83,6 +83,26 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)sb_v2_configAutoPowerOnStatus:(BOOL)isOn
                              sucBlock:(void (^)(void))sucBlock
                           failedBlock:(void (^)(NSError *error))failedBlock;
+/// 配置低电状态下低电信息包上报间隔
++ (void)sb_v2_configLowPowerReportInterval:(NSInteger)interval
+                                  sucBlock:(void (^)(void))sucBlock
+                               failedBlock:(void (^)(NSError *error))failedBlock;
+
+#pragma mark ****************************************本地存储参数************************************************
+
+/// 读取最近N天存储的数据
++ (void)sb_v2_readNumberOfDaysStoredData:(NSInteger)days
+                                sucBlock:(void (^)(void))sucBlock
+                             failedBlock:(void (^)(NSError *error))failedBlock;
+
+/// 清除本地存储所有数据
++ (void)sb_v2_clearAllDatasWithSucBlock:(void (^)(void))sucBlock
+                            failedBlock:(void (^)(NSError *error))failedBlock;
+
+/// 暂停/恢复传输
++ (void)sb_v2_pauseSendLocalData:(BOOL)pause
+                        sucBlock:(void (^)(void))sucBlock
+                     failedBlock:(void (^)(NSError *error))failedBlock;
 
 #pragma mark ****************************************蓝牙广播参数************************************************
 

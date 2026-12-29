@@ -190,6 +190,13 @@
                     sucBlock:sucBlock
                  failedBlock:failedBlock];
 }
++ (void)sb_v2_readLowPowerReportIntervalWithSucBlock:(void (^)(id returnData))sucBlock
+                                         failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadLowPowerReportIntervalOperation
+                         cmdFlag:@"0107"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
 
 #pragma mark ****************************************蓝牙广播参数************************************************
 

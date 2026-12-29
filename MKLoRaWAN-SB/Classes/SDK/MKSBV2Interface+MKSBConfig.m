@@ -211,6 +211,52 @@ static NSInteger const maxDataLen = 100;
                       sucBlock:sucBlock
                    failedBlock:failedBlock];
 }
++ (void)sb_v2_configLowPowerReportInterval:(NSInteger)interval
+                                  sucBlock:(void (^)(void))sucBlock
+                               failedBlock:(void (^)(NSError *error))failedBlock {
+    if (interval < 1 || interval > 255) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigLowPowerReportIntervalOperation
+                           cmd:@"0107"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:interval byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
+
+#pragma mark ****************************************本地存储参数************************************************
+
++ (void)sb_v2_readNumberOfDaysStoredData:(NSInteger)days
+                                sucBlock:(void (^)(void))sucBlock
+                             failedBlock:(void (^)(NSError *error))failedBlock {
+    if (days < 1 || days > 65535) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskReadNumberOfDaysStoredDataOperation
+                           cmd:@"0900"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:days byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_clearAllDatasWithSucBlock:(void (^)(void))sucBlock
+                            failedBlock:(void (^)(NSError *error))failedBlock {
+    [self configDataWithTaskID:mk_sb_v2_taskClearAllDatasOperation
+                           cmd:@"0901"
+                          data:@""
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_pauseSendLocalData:(BOOL)pause
+                        sucBlock:(void (^)(void))sucBlock
+                     failedBlock:(void (^)(NSError *error))failedBlock {
+    [self configDataWithTaskID:mk_sb_v2_taskPauseSendLocalDataOperation
+                           cmd:@"0902"
+                          data:(pause ? @"00" : @"01")
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
 
 #pragma mark ****************************************蓝牙广播参数************************************************
 

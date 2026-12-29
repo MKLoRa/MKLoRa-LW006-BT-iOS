@@ -591,6 +591,15 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskReadLRNotifyOnEphemerisStatusOperation,    //读取星历更新事件开关
     mk_sb_v2_taskConfigLRNotifyOnEphemerisStatusOperation,  //配置星历更新事件开关
     
+#pragma mark - V2协议 电池管理
+    mk_sb_v2_taskReadLowPowerReportIntervalOperation,       //读取低电状态下低电信息包上报间隔
+    mk_sb_v2_taskConfigLowPowerReportIntervalOperation,     //配置低电状态下低电信息包上报间隔
+    
+#pragma mark - V2协议 本地存储参数
+    mk_sb_v2_taskReadNumberOfDaysStoredDataOperation,       //读取最近N天存储的数据
+    mk_sb_v2_taskClearAllDatasOperation,                    //清除本地存储所有数据
+    mk_sb_v2_taskPauseSendLocalDataOperation,               //暂停/恢复传输
+    
 #pragma mark - V2协议 定时+定期模式
     mk_sb_v2_taskReadTimeSegmentedModePosStrategyOperation,     //读取定时+定期模式定位策略
     mk_sb_v2_taskConfigTimeSegmentedModePosStrategyOperation,   //配置定时+定期模式定位策略

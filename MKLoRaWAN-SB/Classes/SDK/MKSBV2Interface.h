@@ -91,6 +91,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 读取充电自动开机开关
 + (void)sb_v2_readAutoPowerOnStatusWithSucBlock:(void (^)(id returnData))sucBlock
                                     failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取低电状态下低电信息包上报间隔
++ (void)sb_v2_readLowPowerReportIntervalWithSucBlock:(void (^)(id returnData))sucBlock
+                                         failedBlock:(void (^)(NSError *error))failedBlock;
 
 #pragma mark ****************************************蓝牙广播参数************************************************
 

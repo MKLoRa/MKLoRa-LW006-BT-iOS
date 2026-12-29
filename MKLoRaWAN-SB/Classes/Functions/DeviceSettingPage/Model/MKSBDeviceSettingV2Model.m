@@ -38,6 +38,10 @@
             [self operationFailedBlockWithMsg:@"Read Low Power Prompt Error" block:failedBlock];
             return;
         }
+        if (![self readLowPowerReportInterval]) {
+            [self operationFailedBlockWithMsg:@"Read Low-power Report Interval Error" block:failedBlock];
+            return;
+        }
         
         moko_dispatch_main_safe(^{
             if (sucBlock) {
@@ -79,6 +83,19 @@
     [MKSBV2Interface sb_v2_readLowPowerPromptWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.prompt = [returnData[@"result"][@"prompt"] integerValue];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readLowPowerReportInterval {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readLowPowerReportIntervalWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.lowPowerReportInterval = SafeStr(returnData[@"result"][@"interval"]);
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.v2Semaphore);

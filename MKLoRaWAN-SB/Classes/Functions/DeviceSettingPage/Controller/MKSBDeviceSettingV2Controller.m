@@ -7,10 +7,14 @@
 //  V2协议没有全局的Buzzer/Vibration Intensity指令，因此本页面不包含这两项，
 //  对应的报警蜂鸣器/马达强度在Alarm Function页面中按报警类型配置
 //
+//  Low Power Prompt(0x0104)仅LW006版本展示，LW006-N(V2)不展示
+//
 
 #import "MKSBDeviceSettingV2Controller.h"
 
 #import "Masonry.h"
+
+#import "MLInputDodger.h"
 
 #import "MKMacroDefines.h"
 #import "MKBaseTableView.h"
@@ -21,24 +25,27 @@
 #import "MKNormalTextCell.h"
 #import "MKTextSwitchCell.h"
 #import "MKTextButtonCell.h"
+#import "MKTextFieldCell.h"
 #import "MKAlertView.h"
 
 #import "MKTableSectionLineHeader.h"
+
+#import "MKLoRaSynDataController.h"
 
 #import "MKSBV2Interface.h"
 #import "MKSBV2Interface+MKSBConfig.h"
 
 #import "MKSBDeviceSettingV2Model.h"
+#import "MKSBSynDataV2Model.h"
 
 #import "MKSBOnOffSettingsController.h"
 #import "MKSBIndicatorSettingsV2Controller.h"
 #import "MKSBDeviceInfoController.h"
 
-#import "MKSBGatewayV2Controller.h"
-
 @interface MKSBDeviceSettingV2Controller ()<UITableViewDelegate,
 UITableViewDataSource,
 MKTextButtonCellDelegate,
+MKTextFieldCellDelegate,
 mk_textSwitchCellDelegate>
 
 @property (nonatomic, strong)MKBaseTableView *tableView;
@@ -77,6 +84,8 @@ mk_textSwitchCellDelegate>
 
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
+    self.view.shiftHeightAsDodgeViewForMLInputDodger = 50.0f;
+    [self.view registerAsDodgeViewForMLInputDodgerWithOriginalY:self.view.frame.origin.y];
     [self readDataFromDevice];
 }
 
@@ -94,7 +103,8 @@ mk_textSwitchCellDelegate>
 #pragma mark - UITableViewDelegate
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 2) {
-        return 90.f;
+        MKTextSwitchCellModel *cellModel = self.section2List[indexPath.row];
+        return [cellModel cellHeightWithContentWidth:kViewWidth];
     }
     return 44.f;
 }
@@ -111,20 +121,22 @@ mk_textSwitchCellDelegate>
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 0 && indexPath.row == 0) {
+        //Local Data Sync
+        MKLoRaSynDataController *vc = [[MKLoRaSynDataController alloc] init];
+        vc.protocol = [[MKSBSynDataV2Model alloc] init];
+        [self.navigationController pushViewController:vc animated:YES];
+        return;
+    }
+    if (indexPath.section == 4 && indexPath.row == 0) {
         //ON/OFF Settings
         MKSBOnOffSettingsController *vc = [[MKSBOnOffSettingsController alloc] init];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }
-    if (indexPath.section == 4 && indexPath.row == 0) {
+    if (indexPath.section == 5 && indexPath.row == 0) {
         //Indicator Settings
         MKSBIndicatorSettingsV2Controller *vc = [[MKSBIndicatorSettingsV2Controller alloc] init];
         [self.navigationController pushViewController:vc animated:YES];
-        return;
-    }
-    if (indexPath.section == 5 && indexPath.row == 0) {
-        //恢复出厂设置
-        [self factoryReset];
         return;
     }
     if (indexPath.section == 6 && indexPath.row == 0) {
@@ -134,9 +146,8 @@ mk_textSwitchCellDelegate>
         return;
     }
     if (indexPath.section == 7 && indexPath.row == 0) {
-        //Bluetooth Gateway Settings
-        MKSBGatewayV2Controller *vc = [[MKSBGatewayV2Controller alloc] init];
-        [self.navigationController pushViewController:vc animated:YES];
+        //恢复出厂设置
+        [self factoryReset];
         return;
     }
 }
@@ -187,13 +198,13 @@ mk_textSwitchCellDelegate>
         return cell;
     }
     if (indexPath.section == 2) {
-        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
         cell.dataModel = self.section2List[indexPath.row];
         cell.delegate = self;
         return cell;
     }
     if (indexPath.section == 3) {
-        MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
+        MKTextFieldCell *cell = [MKTextFieldCell initCellWithTableView:tableView];
         cell.dataModel = self.section3List[indexPath.row];
         cell.delegate = self;
         return cell;
@@ -231,9 +242,16 @@ mk_textSwitchCellDelegate>
         [self configCurrentTimeZone:dataListIndex];
         return;
     }
-    if (index == 1) {
-        //Low Power Prompt
-        [self configLowPowerPrompt:dataListIndex];
+}
+
+#pragma mark - MKTextFieldCellDelegate
+/// textField内容发送改变时的回调事件
+/// @param index 当前cell所在的index
+/// @param value 当前textField的值
+- (void)mk_deviceTextCellValueChanged:(NSInteger)index textValue:(NSString *)value {
+    if (index == 0) {
+        //Low-power Report Interval
+        [self configLowPowerReportInterval:value];
         return;
     }
 }
@@ -279,30 +297,36 @@ mk_textSwitchCellDelegate>
     }];
 }
 
-- (void)configLowPowerPrompt:(NSInteger)index {
-    [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
-    [MKSBV2Interface sb_v2_configLowPowerPrompt:index sucBlock:^{
-        [[MKHudManager share] hide];
-        MKTextButtonCellModel *cellModel = self.section2List[0];
-        cellModel.dataListIndex = index;
-        cellModel.noteMsg = [NSString stringWithFormat:@"*When the battery is less than or equal to %@, the green LED will flash once every 10 seconds.",self.promptList[index]];
-        self.dataModel.prompt = index;
-        [self.tableView mk_reloadSection:2 withRowAnimation:UITableViewRowAnimationNone];
-    } failedBlock:^(NSError * _Nonnull error) {
-        [[MKHudManager share] hide];
-        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
-        [self.tableView mk_reloadSection:2 withRowAnimation:UITableViewRowAnimationNone];
-    }];
-}
-
 - (void)configLowPowerPayload:(BOOL)isOn {
     [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
     [MKSBV2Interface sb_v2_configLowPowerPayloadStatus:isOn sucBlock:^{
         [[MKHudManager share] hide];
-        MKTextSwitchCellModel *cellModel = self.section3List[0];
+        MKTextSwitchCellModel *cellModel = self.section2List[0];
         cellModel.isOn = isOn;
         self.dataModel.lowPowerPayload = isOn;
     } failedBlock:^(NSError * _Nonnull error) {
+        [[MKHudManager share] hide];
+        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
+        [self.tableView mk_reloadRow:0 inSection:2 withRowAnimation:UITableViewRowAnimationNone];
+    }];
+}
+
+- (void)configLowPowerReportInterval:(NSString *)interval {
+    if (!ValidStr(interval) || [interval integerValue] < 1 || [interval integerValue] > 255) {
+        [self.view showCentralToast:@"Opps！Save failed. Please check the input characters and try again."];
+        [self.tableView mk_reloadRow:0 inSection:3 withRowAnimation:UITableViewRowAnimationNone];
+        return;
+    }
+    [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
+    @weakify(self);
+    [MKSBV2Interface sb_v2_configLowPowerReportInterval:[interval integerValue] sucBlock:^{
+        @strongify(self);
+        [[MKHudManager share] hide];
+        MKTextFieldCellModel *cellModel = self.section3List[0];
+        cellModel.textFieldValue = interval;
+        self.dataModel.lowPowerReportInterval = interval;
+    } failedBlock:^(NSError * _Nonnull error) {
+        @strongify(self);
         [[MKHudManager share] hide];
         [self.view showCentralToast:error.userInfo[@"errorInfo"]];
         [self.tableView mk_reloadRow:0 inSection:3 withRowAnimation:UITableViewRowAnimationNone];
@@ -313,12 +337,12 @@ mk_textSwitchCellDelegate>
     MKTextButtonCellModel *timeZoneModel = self.section1List[0];
     timeZoneModel.dataListIndex = self.dataModel.timeZone;
     
-    MKTextButtonCellModel *promptModel = self.section2List[0];
-    promptModel.noteMsg = [NSString stringWithFormat:@"*When the battery is less than or equal to %@, the green LED will flash once every 10 seconds.",self.promptList[self.dataModel.prompt]];
-    promptModel.dataListIndex = self.dataModel.prompt;
-    
-    MKTextSwitchCellModel *lowPowerPayloadModel = self.section3List[0];
+    MKTextSwitchCellModel *lowPowerPayloadModel = self.section2List[0];
     lowPowerPayloadModel.isOn = self.dataModel.lowPowerPayload;
+    lowPowerPayloadModel.noteMsg = [self lowPowerPayloadNoteMsg];
+    
+    MKTextFieldCellModel *reportIntervalModel = self.section3List[0];
+    reportIntervalModel.textFieldValue = self.dataModel.lowPowerReportInterval;
     
     [self.tableView reloadData];
     
@@ -326,6 +350,14 @@ mk_textSwitchCellDelegate>
     [[NSNotificationCenter defaultCenter] postNotificationName:@"mk_customUIModule_dismissPickView"
                                                         object:nil
                                                       userInfo:nil];
+}
+
+- (NSString *)lowPowerPayloadNoteMsg {
+    NSInteger prompt = self.dataModel.prompt;
+    if (prompt < 0 || prompt >= self.promptList.count) {
+        prompt = 0;
+    }
+    return [NSString stringWithFormat:@"*When the battery is less than or equal to %@, the green LED will flash once every 10 seconds.",self.promptList[prompt]];
 }
 
 #pragma mark - 恢复出厂设置
@@ -381,7 +413,7 @@ mk_textSwitchCellDelegate>
 - (void)loadSection0Datas {
     MKNormalTextCellModel *cellModel = [[MKNormalTextCellModel alloc] init];
     cellModel.showRightIcon = YES;
-    cellModel.leftMsg = @"ON/OFF Settings";
+    cellModel.leftMsg = @"Local Data Sync";
     [self.section0List addObject:cellModel];
 }
 
@@ -394,31 +426,35 @@ mk_textSwitchCellDelegate>
 }
 
 - (void)loadSection2Datas {
-    MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
-    cellModel.index = 1;
-    cellModel.msg = @"Low Power Prompt";
-    cellModel.dataList = [NSArray arrayWithArray:self.promptList];
+    MKTextSwitchCellModel *cellModel = [[MKTextSwitchCellModel alloc] init];
+    cellModel.index = 0;
+    cellModel.msg = @"Low-power Payload";
+    cellModel.noteMsg = [self lowPowerPayloadNoteMsg];
     [self.section2List addObject:cellModel];
 }
 
 - (void)loadSection3Datas {
-    MKTextSwitchCellModel *cellModel = [[MKTextSwitchCellModel alloc] init];
+    MKTextFieldCellModel *cellModel = [[MKTextFieldCellModel alloc] init];
     cellModel.index = 0;
-    cellModel.msg = @"Low-power Payload";
+    cellModel.msg = @"Low-power Report Interval";
+    cellModel.textPlaceholder = @"1~255";
+    cellModel.textFieldType = mk_realNumberOnly;
+    cellModel.maxLength = 3;
+    cellModel.unit = @"×30mins";
     [self.section3List addObject:cellModel];
 }
 
 - (void)loadSection4Datas {
     MKNormalTextCellModel *cellModel = [[MKNormalTextCellModel alloc] init];
     cellModel.showRightIcon = YES;
-    cellModel.leftMsg = @"Indicator Settings";
+    cellModel.leftMsg = @"ON/OFF Settings";
     [self.section4List addObject:cellModel];
 }
 
 - (void)loadSection5Datas {
     MKNormalTextCellModel *cellModel = [[MKNormalTextCellModel alloc] init];
     cellModel.showRightIcon = YES;
-    cellModel.leftMsg = @"Factory Reset";
+    cellModel.leftMsg = @"Indicator Settings";
     [self.section5List addObject:cellModel];
 }
 
@@ -432,7 +468,7 @@ mk_textSwitchCellDelegate>
 - (void)loadSection7Datas {
     MKNormalTextCellModel *cellModel = [[MKNormalTextCellModel alloc] init];
     cellModel.showRightIcon = YES;
-    cellModel.leftMsg = @"Bluetooth Gateway Settings";
+    cellModel.leftMsg = @"Factory Reset";
     [self.section7List addObject:cellModel];
 }
 
