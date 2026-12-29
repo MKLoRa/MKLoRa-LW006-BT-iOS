@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBOutdoorFixV2Model ()
 
@@ -69,7 +69,7 @@
 #pragma mark - interface
 - (BOOL)readBleInterval {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0808" taskID:mk_sb_v2_taskReadOutdoorBLEReportIntervalOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readOutdoorBLEReportIntervalWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.bleInterval = returnData[@"result"][@"interval"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -82,8 +82,7 @@
 
 - (BOOL)configBleInterval {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.bleInterval integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0808" data:value taskID:mk_sb_v2_taskConfigOutdoorBLEReportIntervalOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configOutdoorBLEReportInterval:[self.bleInterval integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -95,7 +94,7 @@
 
 - (BOOL)readGpsInterval {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0809" taskID:mk_sb_v2_taskReadOutdoorGPSReportIntervalOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readOutdoorGPSReportIntervalWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.gpsInterval = returnData[@"result"][@"interval"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -108,8 +107,7 @@
 
 - (BOOL)configGpsInterval {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.gpsInterval integerValue] byteLen:2];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0809" data:value taskID:mk_sb_v2_taskConfigOutdoorGPSReportIntervalOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configOutdoorGPSReportInterval:[self.gpsInterval integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

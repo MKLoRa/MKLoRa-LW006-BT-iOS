@@ -215,14 +215,16 @@ static CGFloat const batteryIconHeight = 12.f;
     //顶部
     self.rssiLabel.text = [NSString stringWithFormat:@"%lddBm",(long)_dataModel.rssi];
     self.deviceNameLabel.text = (ValidStr(_dataModel.deviceName) ? _dataModel.deviceName : @"N/A");
-    if (_dataModel.protocolVersion == 2) {
-        //V2设备，CMD占2字节
-        self.deviceNameLabel.text = [self.deviceNameLabel.text stringByAppendingString:@"(V2)"];
-    }
     self.macLabel.text = [@"MAC: " stringByAppendingString:(ValidStr(_dataModel.macAddress) ? _dataModel.macAddress : @"N/A")];
     self.timeLabel.text = _dataModel.scanTime;
     self.txPowerLabel.text = [NSString stringWithFormat:@"%@%lddBm",@"Tx Power:  ",(long)[_dataModel.txPower integerValue]];
-    self.batteryLabel.text = [_dataModel.battery stringByAppendingString:@"%"];
+    if (_dataModel.protocolVersion == 2) {
+        //LW006-N
+        self.batteryLabel.text = (_dataModel.lowBattery ? @"Low" : @"Full");
+    } else {
+        //LW006/LW006-Ex
+        self.batteryLabel.text = [_dataModel.battery stringByAppendingString:@"%"];
+    }
     self.voltageView.msgLabel.text = [_dataModel.voltage stringByAppendingString:@"V"];
     self.connectButton.hidden = !_dataModel.connectable;
 }

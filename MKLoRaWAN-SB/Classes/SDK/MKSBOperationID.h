@@ -508,6 +508,8 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskConfigOfflineFixStatusOperation,           //配置离线定位开关
     mk_sb_v2_taskReadLCGpsExtrmeModeStatusOperation,        //读取GPS极限上传开关(L76K)
     mk_sb_v2_taskConfigLCGpsExtrmeModeStatusOperation,      //配置GPS极限上传开关(L76K)
+    mk_sb_v2_taskReadBeaconVoltageReportStatusOperation,    //读取蓝牙Beacon电压上报开关
+    mk_sb_v2_taskConfigBeaconVoltageReportStatusOperation,  //配置蓝牙Beacon电压上报开关
     mk_sb_v2_taskReadOutdoorBLEReportIntervalOperation,     //读取室外蓝牙定位上报间隔
     mk_sb_v2_taskConfigOutdoorBLEReportIntervalOperation,   //配置室外蓝牙定位上报间隔
     mk_sb_v2_taskReadOutdoorGPSReportIntervalOperation,     //读取室外GPS定位上报间隔
@@ -534,8 +536,14 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskConfigBlePositioningNumberOfMacOperation,  //配置蓝牙定位成功MAC数量
     mk_sb_v2_taskReadLCPDOPOperation,                       //读取GPS_L76K定位PDOP
     mk_sb_v2_taskConfigLCPDOPOperation,                     //配置GPS_L76K定位PDOP
+    mk_sb_v2_taskReadLCGNSSStatelliteDataReportStatusOperation,   //读取GPS_L76K定位成功时上报卫星信号强度开关
+    mk_sb_v2_taskConfigLCGNSSStatelliteDataReportStatusOperation, //配置GPS_L76K定位成功时上报卫星信号强度开关
+    mk_sb_v2_taskReadLCAltitudeReportStatusOperation,       //读取GPS_L76K上报海拔高度数据开关
+    mk_sb_v2_taskConfigLCAltitudeReportStatusOperation,     //配置GPS_L76K上报海拔高度数据开关
     mk_sb_v2_taskReadLCPositioningTimeoutOperation,         //读取GPS_L76K粗定位超时时长
     mk_sb_v2_taskConfigLCPositioningTimeoutOperation,       //配置GPS_L76K粗定位超时时长
+    mk_sb_v2_taskReadLCFineFixTimeoutOperation,             //读取GPS_L76K精定位超时时长
+    mk_sb_v2_taskConfigLCFineFixTimeoutOperation,           //配置GPS_L76K精定位超时时长
     mk_sb_v2_taskReadLRGPSDataTypeOperation,                //读取GPS_LR1110定位数据格式
     mk_sb_v2_taskConfigLRGPSDataTypeOperation,              //配置GPS_LR1110定位数据格式
     mk_sb_v2_taskReadLRPositioningTimeoutOperation,         //读取GPS_LR1110定位超时时间
@@ -685,4 +693,123 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskConfigGatewayBXPButtonContentOperation,        //配置BXP-Button上报内容
     mk_sb_v2_taskReadGatewayNanoBeaconContentOperation,         //读取NanoBeacon Info上报内容
     mk_sb_v2_taskConfigGatewayNanoBeaconContentOperation,       //配置NanoBeacon Info上报内容
+    mk_sb_v2_taskConfigBXPACCContentOperation,             //配置BXP-ACC
+    mk_sb_v2_taskConfigBXPAccFilterStatusOperation,            //配置BeaconX Pro-ACC设备过滤开关
+    mk_sb_v2_taskConfigBXPBeaconContentOperation,          //配置BXP-iBeacon
+    mk_sb_v2_taskConfigBXPButtonContentOperation,          //配置BXP-Button
+    mk_sb_v2_taskConfigBXPDeviceInfoContentOperation,      //配置BXP-Device Info
+    mk_sb_v2_taskConfigBXPPirContentOperation,             //配置BXP-Pir
+    mk_sb_v2_taskConfigBXPTHContentOperation,              //配置BXP-TH
+    mk_sb_v2_taskConfigBXPTHFilterStatusOperation,             //配置BeaconX Pro-TH设备过滤开关
+    mk_sb_v2_taskConfigBXPTagContentOperation,             //配置BXP-Tag
+    mk_sb_v2_taskConfigBXPTofContentOperation,             //配置BXP-Tof
+    mk_sb_v2_taskConfigBeaconContentOperation,             //配置iBeacon上报内容
+    mk_sb_v2_taskConfigFilterAdvNameListOperation,             //配置Adv Name过滤规则
+    mk_sb_v2_taskConfigFilterBXPTagIDListOperation,                //配置BXP-T&S TagID过滤规则
+    mk_sb_v2_taskConfigFilterBXPTofListOperation,                  //配置BXP-TOF设备过滤开关
+    mk_sb_v2_taskConfigFilterByAdvNamePreciseMatchOperation,   //配置精准过滤Adv Name开关
+    mk_sb_v2_taskConfigFilterByAdvNameReverseFilterOperation,  //配置反向过滤Adv Name开关
+    mk_sb_v2_taskConfigFilterByBXPBeaconMajorOperation,           //配置BXP-iBeacon类型过滤的Major范围
+    mk_sb_v2_taskConfigFilterByBXPBeaconMinorOperation,           //配置BXP-iBeacon类型过滤的Minor范围
+    mk_sb_v2_taskConfigFilterByBXPBeaconStatusOperation,          //配置BXP-iBeacon类型过滤开关
+    mk_sb_v2_taskConfigFilterByBXPBeaconUUIDOperation,            //配置BXP-iBeacon类型过滤的UUID
+    mk_sb_v2_taskConfigFilterByBXPButtonAlarmStatusOperation,      //配置BXP-Button类型过滤内容
+    mk_sb_v2_taskConfigFilterByBXPButtonStatusOperation,           //配置BXP-Button过滤开关
+    mk_sb_v2_taskConfigFilterByBXPDeviceInfoStatusOperation,       //配置BXP-DeviceInfo过滤开关
+    mk_sb_v2_taskConfigFilterByBXPTagIDStatusOperation,            //配置BXP-T&S TagID类型过滤开关
+    mk_sb_v2_taskConfigFilterByBeaconMajorOperation,           //配置iBeacon类型过滤的Major范围
+    mk_sb_v2_taskConfigFilterByBeaconMinorOperation,           //配置iBeacon类型过滤的Minor范围
+    mk_sb_v2_taskConfigFilterByBeaconStatusOperation,          //配置iBeacon类型过滤开关
+    mk_sb_v2_taskConfigFilterByBeaconUUIDOperation,            //配置iBeacon类型过滤的UUID
+    mk_sb_v2_taskConfigFilterByMacPreciseMatchOperation,   //配置精准过滤MAC开关
+    mk_sb_v2_taskConfigFilterByMacReverseFilterOperation,  //配置反向过滤MAC开关
+    mk_sb_v2_taskConfigFilterByNanoBeaconAdvTypeOperation,         //配置NanoBeaconInfo类型过滤ADV TYPE
+    mk_sb_v2_taskConfigFilterByNanoBeaconStatusOperation,          //配置NanoBeaconInfo类型过滤开关
+    mk_sb_v2_taskConfigFilterByNanoBeaconTriggerStatusOperation,   //配置NanoBeaconInfo类型过滤Trigger Status
+    mk_sb_v2_taskConfigFilterByOtherConditionsOperation,       //配置Other过滤条件列表
+    mk_sb_v2_taskConfigFilterByOtherRelationshipOperation,     //配置Other过滤条件逻辑关系
+    mk_sb_v2_taskConfigFilterByOtherStatusOperation,           //配置Other过滤关系开关
+    mk_sb_v2_taskConfigFilterByPirDelayResponseStatusOperation,    //配置PIR设备过滤delay_response_status
+    mk_sb_v2_taskConfigFilterByPirDetectionStatusOperation,    //配置PIR设备过滤sensor_detection_status
+    mk_sb_v2_taskConfigFilterByPirDoorStatusOperation,         //配置PIR设备过滤door_status
+    mk_sb_v2_taskConfigFilterByPirMajorOperation,                  //配置PIR设备Major过滤范围
+    mk_sb_v2_taskConfigFilterByPirMinorOperation,                  //配置PIR设备Minor过滤范围
+    mk_sb_v2_taskConfigFilterByPirSensorSensitivityOperation,  //配置PIR设备过滤sensor_sensitivity
+    mk_sb_v2_taskConfigFilterByPirStatusOperation,             //配置PIR设备过滤开关
+    mk_sb_v2_taskConfigFilterByTLMStatusOperation,                 //配置TLM过滤开关
+    mk_sb_v2_taskConfigFilterByTLMVersionOperation,                //配置TLM过滤数据类型
+    mk_sb_v2_taskConfigFilterByTofStatusOperation,                 //配置BXP-TOF设备过滤开关
+    mk_sb_v2_taskConfigFilterByUIDInstanceIDOperation,             //配置UID类型过滤的Instance ID
+    mk_sb_v2_taskConfigFilterByUIDNamespaceIDOperation,            //配置UID类型过滤的Namespace ID
+    mk_sb_v2_taskConfigFilterByUIDStatusOperation,                 //配置UID类型过滤的开关状态
+    mk_sb_v2_taskConfigFilterByURLContentOperation,                //配置URL类型过滤的内容
+    mk_sb_v2_taskConfigFilterByURLStatusOperation,                 //配置URL类型过滤的开关状态
+    mk_sb_v2_taskConfigFilterMACAddressListOperation,      //配置MAC过滤规则
+    mk_sb_v2_taskConfigNanoBeaconContentOperation,         //配置NanoBeacon
+    mk_sb_v2_taskConfigOtherBlockOptionsOperation,         //配置Other Block Data
+    mk_sb_v2_taskConfigPreciseMatchTagIDStatusOperation,           //配置BXP-T&S TagID类型精准过滤Tag-ID开关
+    mk_sb_v2_taskConfigReverseFilterTagIDStatusOperation,          //配置BXP-T&S TagID类型反向过滤Tag-ID开关
+    mk_sb_v2_taskConfigTLMContentOperation,                //配置TLM上报内容
+    mk_sb_v2_taskConfigUIDContentOperation,                //配置UID上报内容
+    mk_sb_v2_taskConfigURLContentOperation,                //配置URL上报内容
+    mk_sb_v2_taskReadBXPACCContentOperation,               //读取BXP-ACC上报内容
+    mk_sb_v2_taskReadBXPAccFilterStatusOperation,          //读取BeaconX Pro-ACC设备过滤开关
+    mk_sb_v2_taskReadBXPBeaconContentOperation,            //读取BXP-iBeacon上报内容
+    mk_sb_v2_taskReadBXPButtonAlarmFilterStatusOperation,      //读取BXP-Button报警过滤开关
+    mk_sb_v2_taskReadBXPButtonContentOperation,            //读取BXP-Button上报内容
+    mk_sb_v2_taskReadBXPButtonFilterStatusOperation,           //读取BXP-Button过滤条件开关
+    mk_sb_v2_taskReadBXPDeviceInfoContentOperation,        //读取BXP-DeviceInfo上报内容
+    mk_sb_v2_taskReadBXPDeviceInfoFilterStatusOperation,       //读取BXP-DeviceInfo过滤条件开关
+    mk_sb_v2_taskReadBXPPirContentOperation,               //读取BXP-Pir上报内容
+    mk_sb_v2_taskReadBXPTHContentOperation,                //读取BXP-T&H上报内容
+    mk_sb_v2_taskReadBXPTHFilterStatusOperation,           //读取BeaconX Pro-T&H设备过滤开关
+    mk_sb_v2_taskReadBXPTagContentOperation,               //读取BXP-Tag上报内容
+    mk_sb_v2_taskReadBXPTofContentOperation,               //读取BXP-Tof上报内容
+    mk_sb_v2_taskReadBeaconContentOperation,               //读取iBeacon上报内容
+    mk_sb_v2_taskReadFilterAdvNameListOperation,           //读取ADV Name过滤列表
+    mk_sb_v2_taskReadFilterBXPTagIDListOperation,             //读取BXP-T&S TagID过滤规则
+    mk_sb_v2_taskReadFilterBXPTofMfgCodeListOperation,         //读取BXP-TOF设备过滤MFG code
+    mk_sb_v2_taskReadFilterBXPTofStatusOperation,              //读取BXP-TOF设备过滤开关
+    mk_sb_v2_taskReadFilterByAdvNamePreciseMatchOperation, //读取精准过滤ADV Name开关
+    mk_sb_v2_taskReadFilterByAdvNameReverseFilterOperation,    //读取反向过滤ADV Name开关
+    mk_sb_v2_taskReadFilterByBXPBeaconMajorRangeOperation,    //读取BXP-iBeacon类型Major范围
+    mk_sb_v2_taskReadFilterByBXPBeaconMinorRangeOperation,    //读取BXP-iBeacon类型Minor范围
+    mk_sb_v2_taskReadFilterByBXPBeaconStatusOperation,      //读取BXP-iBeacon类型过滤开关
+    mk_sb_v2_taskReadFilterByBXPBeaconUUIDOperation,          //读取BXP-iBeacon类型UUID
+    mk_sb_v2_taskReadFilterByBXPTagIDStatusOperation,         //读取BXP-T&S TagID类型开关
+    mk_sb_v2_taskReadFilterByBeaconMajorRangeOperation,    //读取iBeacon类型Major范围
+    mk_sb_v2_taskReadFilterByBeaconMinorRangeOperation,    //读取iBeacon类型Minor范围
+    mk_sb_v2_taskReadFilterByBeaconStatusOperation,        //读取iBeacon类型过滤开关
+    mk_sb_v2_taskReadFilterByBeaconUUIDOperation,          //读取iBeacon类型UUID
+    mk_sb_v2_taskReadFilterByMacPreciseMatchOperation, //读取精准过滤MAC开关
+    mk_sb_v2_taskReadFilterByMacReverseFilterOperation,    //读取反向过滤MAC开关
+    mk_sb_v2_taskReadFilterByNanoBeaconAdvTypeOperation,       //读取NanoBeaconInfo类型过滤ADV TYPE
+    mk_sb_v2_taskReadFilterByNanoBeaconStatusOperation,        //读取NanoBeaconInfo类型过滤开关
+    mk_sb_v2_taskReadFilterByNanoBeaconTriggerStatusOperation, //读取NanoBeaconInfo类型过滤Trigger Status
+    mk_sb_v2_taskReadFilterByOtherConditionsOperation,     //读取Other的过滤条件列表
+    mk_sb_v2_taskReadFilterByOtherRelationshipOperation,   //读取Other过滤条件的逻辑关系
+    mk_sb_v2_taskReadFilterByOtherStatusOperation,         //读取Other过滤条件开关
+    mk_sb_v2_taskReadFilterByPirDelayResponseStatusOperation,  //读取PIR设备过滤delay_response_status
+    mk_sb_v2_taskReadFilterByPirDetectionStatusOperation,  //读取PIR设备过滤sensor_detection_status
+    mk_sb_v2_taskReadFilterByPirDoorStatusOperation,           //读取PIR设备过滤door_status
+    mk_sb_v2_taskReadFilterByPirMajorRangeOperation,           //读取PIR设备Major过滤范围
+    mk_sb_v2_taskReadFilterByPirMinorRangeOperation,           //读取PIR设备Minor过滤范围
+    mk_sb_v2_taskReadFilterByPirSensorSensitivityOperation,    //读取PIR设备过滤sensor_sensitivity
+    mk_sb_v2_taskReadFilterByPirStatusOperation,           //读取PIR过滤开关
+    mk_sb_v2_taskReadFilterByTLMStatusOperation,               //读取TLM过滤开关
+    mk_sb_v2_taskReadFilterByTLMVersionOperation,              //读取TLM过滤类型
+    mk_sb_v2_taskReadFilterByUIDInstanceIDOperation,            //读取UID类型过滤的Instance ID
+    mk_sb_v2_taskReadFilterByUIDNamespaceIDOperation,           //读取UID类型过滤的Namespace ID
+    mk_sb_v2_taskReadFilterByUIDStatusOperation,                //读取UID类型过滤开关
+    mk_sb_v2_taskReadFilterByURLContentOperation,              //读取URL过滤的内容
+    mk_sb_v2_taskReadFilterByURLStatusOperation,               //读取URL类型过滤开关
+    mk_sb_v2_taskReadFilterMACAddressListOperation,        //读取MAC过滤列表
+    mk_sb_v2_taskReadFilterTypeStatusOperation,            //读取过滤设备类型开关
+    mk_sb_v2_taskReadNanoBeaconContentOperation,            //读取NanoBeacon上报内容
+    mk_sb_v2_taskReadOtherBlockOptionsOperation,           //读取Ohter Type Block Options
+    mk_sb_v2_taskReadPreciseMatchTagIDStatusOperation,        //读取BXP-T&S TagID类型精准过滤tagID开关
+    mk_sb_v2_taskReadReverseFilterTagIDStatusOperation,    //读取读取BXP-T&S TagID类型反向过滤tagID开关
+    mk_sb_v2_taskReadTLMContentOperation,                  //读取TLM上报内容
+    mk_sb_v2_taskReadUIDContentOperation,                  //读取UID上报内容
+    mk_sb_v2_taskReadURLContentOperation,                  //读取URL上报内容
 };

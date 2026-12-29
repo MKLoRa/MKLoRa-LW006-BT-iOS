@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBTimeSegmentedV2Model ()
 
@@ -21,6 +21,7 @@
 @property (nonatomic, strong)dispatch_semaphore_t v2Semaphore;
 
 @end
+
 
 @implementation MKSBTimeSegmentedV2Model
 
@@ -80,7 +81,7 @@
 #pragma mark - interface
 - (BOOL)readPosStrategy {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0380" taskID:mk_sb_v2_taskReadTimeSegmentedModePosStrategyOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readTimeSegmentedModePosStrategyWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.strategy = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -93,8 +94,7 @@
 
 - (BOOL)configPosStrategy {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.strategy byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0380" data:value taskID:mk_sb_v2_taskConfigTimeSegmentedModePosStrategyOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configTimeSegmentedModePosStrategy:self.strategy sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -106,7 +106,7 @@
 
 - (BOOL)readTimePeriod {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0381" taskID:mk_sb_v2_taskReadTimeSegmentedModeTimePeriodOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readTimeSegmentedModeTimePeriodWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         NSArray *periodList = returnData[@"result"][@"periodList"];
         NSMutableArray *tempList = [NSMutableArray array];
@@ -134,21 +134,7 @@
 
 - (BOOL)configTimePeriod:(NSArray <MKLoRaTimeSegmentedTimePeriodModel *>*)pointList {
     __block BOOL success = NO;
-    //每组8字节：起始时间(2字节)+结束时间(2字节)+上报间隔(4字节)，无时间段时下发空数据
-    NSString *dataString = @"";
-    if (pointList.count) {
-        NSMutableString *tempString = [NSMutableString string];
-        for (NSInteger i = 0; i < pointList.count; i ++) {
-            MKLoRaTimeSegmentedTimePeriodModel *periodModel = pointList[i];
-            NSInteger startMinuteOfDay = periodModel.startHour * 60 + periodModel.startMinuteGear;
-            NSInteger endMinuteOfDay = periodModel.endHour * 60 + periodModel.endMinuteGear;
-            [tempString appendString:[MKBLEBaseSDKAdopter fetchHexValue:startMinuteOfDay byteLen:2]];
-            [tempString appendString:[MKBLEBaseSDKAdopter fetchHexValue:endMinuteOfDay byteLen:2]];
-            [tempString appendString:[MKBLEBaseSDKAdopter fetchHexValue:periodModel.interval byteLen:4]];
-        }
-        dataString = [NSString stringWithString:tempString];
-    }
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0381" data:dataString taskID:mk_sb_v2_taskConfigTimeSegmentedModeTimePeriodOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configTimeSegmentedModeTimePeriod:(NSArray <mk_sb_timeSegmentedModeTimePeriodProtocol> *)pointList sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

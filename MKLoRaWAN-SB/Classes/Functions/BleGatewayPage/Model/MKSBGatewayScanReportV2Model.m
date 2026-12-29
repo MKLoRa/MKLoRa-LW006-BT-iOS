@@ -13,8 +13,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 #import "MKSBGatewayTimingScanV2Model.h"
 #import "MKSBGatewayPeriodicScanV2Model.h"
@@ -65,7 +65,7 @@
 #pragma mark - interface
 - (BOOL)readStrategy {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0701" taskID:mk_sb_v2_taskReadGatewayStrategyOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayStrategyWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.strategy = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -78,8 +78,7 @@
 
 - (BOOL)configStrategy {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.strategy byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0701" data:value taskID:mk_sb_v2_taskConfigGatewayStrategyOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayStrategy:self.strategy sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

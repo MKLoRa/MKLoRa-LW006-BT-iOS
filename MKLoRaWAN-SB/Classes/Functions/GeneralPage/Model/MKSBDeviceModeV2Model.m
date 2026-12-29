@@ -16,6 +16,7 @@
 #import "MKLoRaTimeSegmentedController.h"
 
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 #import "MKSBStandbyModeV2Model.h"
 #import "MKSBPeriodicModeV2Model.h"

@@ -205,6 +205,20 @@ typedef NS_ENUM(NSInteger, mk_sb_gpsPositioningType) {
     mk_sb_gpsPositioningType_loRaCloud
 };
 
+typedef NS_ENUM(NSInteger, mk_sb_nanoBeaconAdvType) {
+    mk_sb_nanoBeaconAdvType_all,
+    mk_sb_nanoBeaconAdvType_norma,
+    mk_sb_nanoBeaconAdvType_trigger,
+};
+
+typedef NS_ENUM(NSInteger, mk_sb_nanoBeaconTriggerStatus) {
+    mk_sb_nanoBeaconTriggerStatus_all,
+    mk_sb_nanoBeaconTriggerStatus_no,
+    mk_sb_nanoBeaconTriggerStatus_cutOff,
+    mk_sb_nanoBeaconTriggerStatus_button,
+    mk_sb_nanoBeaconTriggerStatus_btnAndCutOff
+};
+
 @protocol mk_sb_indicatorSettingsProtocol <NSObject>
 
 @property (nonatomic, assign)BOOL deviceState;
@@ -226,6 +240,35 @@ typedef NS_ENUM(NSInteger, mk_sb_gpsPositioningType) {
 
 /// 0:00   1:15   2:30   3:45
 @property (nonatomic, assign)NSInteger minuteGear;
+
+@end
+
+@protocol mk_sb_gatewayTimePointProtocol <NSObject>
+
+/// 0~24，24表示当天24:00
+@property (nonatomic, assign)NSInteger hour;
+
+/// 0~5，依次对应00/10/20/30/40/50分
+@property (nonatomic, assign)NSInteger minuteGear;
+
+@end
+
+@protocol mk_sb_timeSegmentedModeTimePeriodProtocol <NSObject>
+
+/// 0~24
+@property (nonatomic, assign)NSInteger startHour;
+
+/// 0~59
+@property (nonatomic, assign)NSInteger startMinuteGear;
+
+/// 0~24
+@property (nonatomic, assign)NSInteger endHour;
+
+/// 0~59
+@property (nonatomic, assign)NSInteger endMinuteGear;
+
+/// 上报间隔，30s - 86400s
+@property (nonatomic, assign)NSInteger interval;
 
 @end
 
@@ -263,6 +306,250 @@ typedef NS_ENUM(NSInteger, mk_sb_gpsPositioningType) {
 
 @end
 
+#pragma mark - ***********************Content Protocol************************
+
+
+
+@protocol mk_sb_beaconContentProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL uuid;
+
+@property (nonatomic, assign)BOOL major;
+
+@property (nonatomic, assign)BOOL minor;
+
+/// Measured RSSI@1M
+@property (nonatomic, assign)BOOL measured;
+
+@end
+
+
+@protocol mk_sb_uidContentProtocol <NSObject>
+
+/// RSSI@0M
+@property (nonatomic, assign)BOOL measured;
+
+@property (nonatomic, assign)BOOL namespaceID;
+
+@property (nonatomic, assign)BOOL instanceID;
+
+@end
+
+@protocol mk_sb_urlContentProtocol <NSObject>
+
+/// RSSI@0M
+@property (nonatomic, assign)BOOL measured;
+
+@property (nonatomic, assign)BOOL url;
+
+@end
+
+@protocol mk_sb_tlmContentProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL version;
+
+@property (nonatomic, assign)BOOL battery;
+
+@property (nonatomic, assign)BOOL temperature;
+
+@property (nonatomic, assign)BOOL ADV_CNT;
+
+@property (nonatomic, assign)BOOL SEC_CNT;
+
+@end
+
+
+@protocol mk_sb_bxpBeaconContentProtocol <mk_sb_beaconContentProtocol>
+
+@property (nonatomic, assign)BOOL txPower;
+
+@property (nonatomic, assign)BOOL advInterval;
+
+@end
+
+
+@protocol mk_sb_bxpDeviceInfoContentProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL txPower;
+
+@property (nonatomic, assign)BOOL rangingData;
+
+@property (nonatomic, assign)BOOL advInterval;
+
+@property (nonatomic, assign)BOOL battery;
+
+@property (nonatomic, assign)BOOL deviceProperty;
+
+@property (nonatomic, assign)BOOL switchStatus;
+
+@property (nonatomic, assign)BOOL firmwareVersion;
+
+@property (nonatomic, assign)BOOL deviceName;
+
+@end
+
+
+@protocol mk_sb_bxpACCContentProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL txPower;
+
+@property (nonatomic, assign)BOOL rangingData;
+
+@property (nonatomic, assign)BOOL advInterval;
+
+@property (nonatomic, assign)BOOL sampleRate;
+
+@property (nonatomic, assign)BOOL fullScale;
+
+@property (nonatomic, assign)BOOL motionThreshold;
+
+@property (nonatomic, assign)BOOL axisData;
+
+@property (nonatomic, assign)BOOL battery;
+
+@end
+
+
+
+@protocol mk_sb_bxpTHContentProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL txPower;
+
+@property (nonatomic, assign)BOOL rangingData;
+
+@property (nonatomic, assign)BOOL advInterval;
+
+@property (nonatomic, assign)BOOL temperature;
+
+@property (nonatomic, assign)BOOL humidity;
+
+@property (nonatomic, assign)BOOL battery;
+
+@end
+
+
+
+@protocol mk_sb_bxpButtonContentProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL frameType;
+
+@property (nonatomic, assign)BOOL statusFlag;
+
+@property (nonatomic, assign)BOOL triggerCount;
+
+@property (nonatomic, assign)BOOL deviceID;
+
+@property (nonatomic, assign)BOOL firmwareType;
+
+@property (nonatomic, assign)BOOL deviceName;
+
+@property (nonatomic, assign)BOOL fullScale;
+
+@property (nonatomic, assign)BOOL motionThreshold;
+
+@property (nonatomic, assign)BOOL axisData;
+
+@property (nonatomic, assign)BOOL temperature;
+
+@property (nonatomic, assign)BOOL rangingData;
+
+@property (nonatomic, assign)BOOL battery;
+
+@property (nonatomic, assign)BOOL txPower;
+
+@end
+
+@protocol mk_sb_nanoBeaconProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL mfgID;
+
+@property (nonatomic, assign)BOOL advType;
+
+@property (nonatomic, assign)BOOL voltage;
+
+@property (nonatomic, assign)BOOL temperature;
+
+@property (nonatomic, assign)BOOL secCnt;
+
+@property (nonatomic, assign)BOOL triggerStatus;
+
+@end
+
+@protocol mk_sb_bxpTagContentProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL sensorStatus;
+
+@property (nonatomic, assign)BOOL hallCount;
+
+@property (nonatomic, assign)BOOL motionCount;
+
+@property (nonatomic, assign)BOOL axisData;
+
+@property (nonatomic, assign)BOOL temperature;
+
+@property (nonatomic, assign)BOOL humidity;
+
+@property (nonatomic, assign)BOOL battery;
+
+@property (nonatomic, assign)BOOL tagID;
+
+@property (nonatomic, assign)BOOL deviceName;
+
+@end
+
+@protocol mk_sb_bxpTofContentProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL mfg;
+
+@property (nonatomic, assign)BOOL beacon;
+
+@property (nonatomic, assign)BOOL battery;
+
+@property (nonatomic, assign)BOOL ranging;
+
+@property (nonatomic, assign)BOOL user;
+
+@property (nonatomic, assign)BOOL subType;
+
+@property (nonatomic, assign)BOOL deviceName;
+
+@end
+
+@protocol mk_sb_bxpPirContentProtocol <NSObject>
+
+@property (nonatomic, assign)BOOL pirDelayResponse;
+
+@property (nonatomic, assign)BOOL doorStatus;
+
+@property (nonatomic, assign)BOOL sensorSensitivity;
+
+@property (nonatomic, assign)BOOL sensorDetection;
+
+@property (nonatomic, assign)BOOL battery;
+
+@property (nonatomic, assign)BOOL major;
+
+@property (nonatomic, assign)BOOL minor;
+
+@property (nonatomic, assign)BOOL rssi1m;
+
+@property (nonatomic, assign)BOOL deviceName;
+
+@end
+
+
+@protocol mk_sb_otherTypeBlockDataProtocol <NSObject>
+
+/// The currently filtered data type, refer to the definition of different Bluetooth data types by the International Bluetooth Organization, 1 byte of hexadecimal data
+@property (nonatomic, copy)NSString *dataType;
+
+/// Data location to start filtering.1~29.
+@property (nonatomic, assign)NSInteger minIndex;
+
+/// Data location to end filtering.minIndex~29.
+@property (nonatomic, assign)NSInteger maxIndex;
+
+@end
 #pragma mark ****************************************Delegate************************************************
 
 @protocol mk_sb_centralManagerScanDelegate <NSObject>

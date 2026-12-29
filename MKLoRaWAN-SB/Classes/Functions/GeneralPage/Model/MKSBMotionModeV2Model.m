@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBMotionModeV2Model ()
 
@@ -157,37 +157,30 @@
     BOOL fixOnEnd = NO;
     BOOL fixOnStationary = NO;
     if (![self readEventWithCmd:@"0340"
-                         taskID:mk_sb_v2_taskReadMotionModeStartEventOperation
                          target:&notifyEventOnStart]) {
         return NO;
     }
     if (![self readEventWithCmd:@"0341"
-                         taskID:mk_sb_v2_taskReadMotionModeFixOnStartOperation
                          target:&fixOnStart]) {
         return NO;
     }
     if (![self readEventWithCmd:@"0350"
-                         taskID:mk_sb_v2_taskReadMotionModeTripEventOperation
                          target:&notifyEventInTrip]) {
         return NO;
     }
     if (![self readEventWithCmd:@"0351"
-                         taskID:mk_sb_v2_taskReadMotionModeFixInTripOperation
                          target:&fixInTrip]) {
         return NO;
     }
     if (![self readEventWithCmd:@"0360"
-                         taskID:mk_sb_v2_taskReadMotionModeEndEventOperation
                          target:&notifyEventOnEnd]) {
         return NO;
     }
     if (![self readEventWithCmd:@"0361"
-                         taskID:mk_sb_v2_taskReadMotionModeFixOnEndOperation
                          target:&fixOnEnd]) {
         return NO;
     }
     if (![self readEventWithCmd:@"0370"
-                         taskID:mk_sb_v2_taskReadMotionModeFixOnStationaryOperation
                          target:&fixOnStationary]) {
         return NO;
     }
@@ -204,37 +197,30 @@
 - (BOOL)configMotionModeEvents {
     __block BOOL success = NO;
     if (![self configEventWithCmd:@"0340"
-                          taskID:mk_sb_v2_taskConfigMotionModeStartEventOperation
                            value:self.notifyEventOnStart]) {
         return NO;
     }
     if (![self configEventWithCmd:@"0341"
-                          taskID:mk_sb_v2_taskConfigMotionModeFixOnStartOperation
                            value:self.fixOnStart]) {
         return NO;
     }
     if (![self configEventWithCmd:@"0350"
-                          taskID:mk_sb_v2_taskConfigMotionModeTripEventOperation
                            value:self.notifyEventInTrip]) {
         return NO;
     }
     if (![self configEventWithCmd:@"0351"
-                          taskID:mk_sb_v2_taskConfigMotionModeFixInTripOperation
                            value:self.fixInTrip]) {
         return NO;
     }
     if (![self configEventWithCmd:@"0360"
-                          taskID:mk_sb_v2_taskConfigMotionModeEndEventOperation
                            value:self.notifyEventOnEnd]) {
         return NO;
     }
     if (![self configEventWithCmd:@"0361"
-                          taskID:mk_sb_v2_taskConfigMotionModeFixOnEndOperation
                            value:self.fixOnEnd]) {
         return NO;
     }
     if (![self configEventWithCmd:@"0370"
-                          taskID:mk_sb_v2_taskConfigMotionModeFixOnStationaryOperation
                            value:self.fixOnStationaryState]) {
         return NO;
     }
@@ -244,7 +230,7 @@
 
 - (BOOL)readNumberOfFixOnStart {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0343" taskID:mk_sb_v2_taskReadMotionModeNumberOfFixOnStartOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModeNumberOfFixOnStartWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.numberOfFixOnStart = returnData[@"result"][@"number"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -257,8 +243,7 @@
 
 - (BOOL)configNumberOfFixOnStart {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.numberOfFixOnStart integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0343" data:value taskID:mk_sb_v2_taskConfigMotionModeNumberOfFixOnStartOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModeNumberOfFixOnStart:[self.numberOfFixOnStart integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -270,7 +255,7 @@
 
 - (BOOL)readPosStrategyOnStart {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0342" taskID:mk_sb_v2_taskReadMotionModePosStrategyOnStartOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModePosStrategyOnStartWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.posStrategyOnStart = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -283,8 +268,7 @@
 
 - (BOOL)configPosStrategyOnStart {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.posStrategyOnStart byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0342" data:value taskID:mk_sb_v2_taskConfigMotionModePosStrategyOnStartOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModePosStrategyOnStart:self.posStrategyOnStart sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -296,7 +280,7 @@
 
 - (BOOL)readReportIntervalInTrip {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0353" taskID:mk_sb_v2_taskReadMotionModeReportIntervalInTripOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModeReportIntervalInTripWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.reportIntervalInTrip = returnData[@"result"][@"interval"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -309,8 +293,7 @@
 
 - (BOOL)configReportIntervalInTrip {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.reportIntervalInTrip integerValue] byteLen:4];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0353" data:value taskID:mk_sb_v2_taskConfigMotionModeReportIntervalInTripOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModeReportIntervalInTrip:[self.reportIntervalInTrip integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -322,7 +305,7 @@
 
 - (BOOL)readPosStrategyInTrip {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0352" taskID:mk_sb_v2_taskReadMotionModePosStrategyInTripOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModePosStrategyInTripWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.posStrategyInTrip = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -335,8 +318,7 @@
 
 - (BOOL)configPosStrategyInTrip {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.posStrategyInTrip byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0352" data:value taskID:mk_sb_v2_taskConfigMotionModePosStrategyInTripOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModePosStrategyInTrip:self.posStrategyInTrip sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -348,7 +330,7 @@
 
 - (BOOL)readTripEndTimeout {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0365" taskID:mk_sb_v2_taskReadMotionModeTripEndTimeoutOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModeTripEndTimeoutWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.tripEndTimeout = returnData[@"result"][@"time"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -361,8 +343,7 @@
 
 - (BOOL)configTripEndTimeout {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.tripEndTimeout integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0365" data:value taskID:mk_sb_v2_taskConfigMotionModeTripEndTimeoutOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModeTripEndTimeout:[self.tripEndTimeout integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -374,7 +355,7 @@
 
 - (BOOL)readNumberOfFixOnEnd {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0364" taskID:mk_sb_v2_taskReadMotionModeNumberOfFixOnEndOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModeNumberOfFixOnEndWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.numberOfFixOnEnd = returnData[@"result"][@"number"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -387,8 +368,7 @@
 
 - (BOOL)configNumberOfFixOnEnd {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.numberOfFixOnEnd integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0364" data:value taskID:mk_sb_v2_taskConfigMotionModeNumberOfFixOnEndOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModeNumberOfFixOnEnd:[self.numberOfFixOnEnd integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -400,7 +380,7 @@
 
 - (BOOL)readReportIntervalOnEnd {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0363" taskID:mk_sb_v2_taskReadMotionModeReportIntervalOnEndOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModeReportIntervalOnEndWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.reportIntervalOnEnd = returnData[@"result"][@"interval"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -413,8 +393,7 @@
 
 - (BOOL)configReportIntervalOnEnd {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.reportIntervalOnEnd integerValue] byteLen:2];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0363" data:value taskID:mk_sb_v2_taskConfigMotionModeReportIntervalOnEndOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModeReportIntervalOnEnd:[self.reportIntervalOnEnd integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -426,7 +405,7 @@
 
 - (BOOL)readPosStrategyOnEnd {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0362" taskID:mk_sb_v2_taskReadMotionModePosStrategyOnEndOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModePosStrategyOnEndWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.posStrategyOnEnd = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -439,8 +418,7 @@
 
 - (BOOL)configPosStrategyOnEnd {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.posStrategyOnEnd byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0362" data:value taskID:mk_sb_v2_taskConfigMotionModePosStrategyOnEndOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModePosStrategyOnEnd:self.posStrategyOnEnd sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -452,7 +430,7 @@
 
 - (BOOL)readPosStrategyOnStationary {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0371" taskID:mk_sb_v2_taskReadMotionModePosStrategyOnStationaryOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModePosStrategyOnStationaryWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.posStrategyOnStationary = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -465,8 +443,7 @@
 
 - (BOOL)configPosStrategyOnStationary {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.posStrategyOnStationary byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0371" data:value taskID:mk_sb_v2_taskConfigMotionModePosStrategyOnStationaryOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModePosStrategyOnStationary:self.posStrategyOnStationary sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -478,7 +455,7 @@
 
 - (BOOL)readReportIntervalOnStationary {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0372" taskID:mk_sb_v2_taskReadMotionModeReportIntervalOnStationaryOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readMotionModeReportIntervalOnStationaryWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.reportIntervalOnStationary = returnData[@"result"][@"interval"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -491,8 +468,7 @@
 
 - (BOOL)configReportIntervalOnStationary {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.reportIntervalOnStationary integerValue] byteLen:2];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0372" data:value taskID:mk_sb_v2_taskConfigMotionModeReportIntervalOnStationaryOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configMotionModeReportIntervalOnStationary:[self.reportIntervalOnStationary integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -504,30 +480,60 @@
 
 #pragma mark - private method
 - (BOOL)readEventWithCmd:(NSString *)cmd
-                  taskID:(mk_sb_taskOperationID)taskID
                   target:(BOOL *)target {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:cmd taskID:taskID sucBlock:^(id  _Nonnull returnData) {
+    void (^sucHandler)(id) = ^(id _Nonnull returnData) {
         success = YES;
         *target = [returnData[@"result"][@"isOn"] boolValue];
         dispatch_semaphore_signal(self.v2Semaphore);
-    } failedBlock:^(NSError * _Nonnull error) {
+    };
+    void (^failedHandler)(NSError *) = ^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.v2Semaphore);
-    }];
+    };
+    if ([cmd isEqualToString:@"0340"]) {
+        [MKSBV2Interface sb_v2_readMotionModeStartEventWithSucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0341"]) {
+        [MKSBV2Interface sb_v2_readMotionModeFixOnStartWithSucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0350"]) {
+        [MKSBV2Interface sb_v2_readMotionModeTripEventWithSucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0351"]) {
+        [MKSBV2Interface sb_v2_readMotionModeFixInTripWithSucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0360"]) {
+        [MKSBV2Interface sb_v2_readMotionModeEndEventWithSucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0361"]) {
+        [MKSBV2Interface sb_v2_readMotionModeFixOnEndWithSucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0370"]) {
+        [MKSBV2Interface sb_v2_readMotionModeFixOnStationaryWithSucBlock:sucHandler failedBlock:failedHandler];
+    }
     dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
     return success;
 }
 
 - (BOOL)configEventWithCmd:(NSString *)cmd
-                    taskID:(mk_sb_taskOperationID)taskID
                      value:(BOOL)value {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:cmd data:(value ? @"01" : @"00") taskID:taskID sucBlock:^{
+    void (^sucHandler)(void) = ^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
-    } failedBlock:^(NSError * _Nonnull error) {
+    };
+    void (^failedHandler)(NSError *) = ^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.v2Semaphore);
-    }];
+    };
+    if ([cmd isEqualToString:@"0340"]) {
+        [MKSBV2Interface sb_v2_configMotionModeStartEvent:value sucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0341"]) {
+        [MKSBV2Interface sb_v2_configMotionModeFixOnStart:value sucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0350"]) {
+        [MKSBV2Interface sb_v2_configMotionModeTripEvent:value sucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0351"]) {
+        [MKSBV2Interface sb_v2_configMotionModeFixInTrip:value sucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0360"]) {
+        [MKSBV2Interface sb_v2_configMotionModeEndEvent:value sucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0361"]) {
+        [MKSBV2Interface sb_v2_configMotionModeFixOnEnd:value sucBlock:sucHandler failedBlock:failedHandler];
+    }else if ([cmd isEqualToString:@"0370"]) {
+        [MKSBV2Interface sb_v2_configMotionModeFixOnStationary:value sucBlock:sucHandler failedBlock:failedHandler];
+    }
     dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
     return success;
 }

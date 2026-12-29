@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBWifiFixV2Model ()
 
@@ -36,10 +36,6 @@
         }
         if (![self readNumberOfBSSID]) {
             [self operationFailedBlockWithMsg:@"Read number of BSSID error" block:failedBlock];
-            return;
-        }
-        if (![self readDataType]) {
-            [self operationFailedBlockWithMsg:@"Read Data Type error" block:failedBlock];
             return;
         }
         moko_dispatch_main_safe(^{
@@ -68,10 +64,6 @@
             [self operationFailedBlockWithMsg:@"Config number of BSSID error" block:failedBlock];
             return;
         }
-        if (![self configDataType]) {
-            [self operationFailedBlockWithMsg:@"Config Data Type error" block:failedBlock];
-            return;
-        }
         moko_dispatch_main_safe(^{
             if (sucBlock) {
                 sucBlock();
@@ -83,7 +75,7 @@
 #pragma mark - interface
 - (BOOL)readMechanism {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0810" taskID:mk_sb_v2_taskReadWifiFixMechanismOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readWifiFixMechanismWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.mechanism = [returnData[@"result"][@"mechanism"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -96,8 +88,7 @@
 
 - (BOOL)configMechanism {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.mechanism byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0810" data:value taskID:mk_sb_v2_taskConfigWifiFixMechanismOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configWifiFixMechanism:self.mechanism sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -109,7 +100,7 @@
 
 - (BOOL)readPositioningTimeout {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0811" taskID:mk_sb_v2_taskReadWifiPositioningTimeoutOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readWifiPositioningTimeoutWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.timeout = returnData[@"result"][@"timeout"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -122,8 +113,7 @@
 
 - (BOOL)configPositioningTimeout {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.timeout integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0811" data:value taskID:mk_sb_v2_taskConfigWifiPositioningTimeoutOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configWifiPositioningTimeout:[self.timeout integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -135,7 +125,7 @@
 
 - (BOOL)readNumberOfBSSID {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0812" taskID:mk_sb_v2_taskReadWifiNumberOfBSSIDOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readWifiNumberOfBSSIDWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.number = returnData[@"result"][@"number"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -148,34 +138,7 @@
 
 - (BOOL)configNumberOfBSSID {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.number integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0812" data:value taskID:mk_sb_v2_taskConfigWifiNumberOfBSSIDOperation sucBlock:^{
-        success = YES;
-        dispatch_semaphore_signal(self.v2Semaphore);
-    } failedBlock:^(NSError * _Nonnull error) {
-        dispatch_semaphore_signal(self.v2Semaphore);
-    }];
-    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
-    return success;
-}
-
-- (BOOL)readDataType {
-    __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0813" taskID:mk_sb_v2_taskReadWifiDataTypeOperation sucBlock:^(id  _Nonnull returnData) {
-        success = YES;
-        self.dataType = [returnData[@"result"][@"dataType"] integerValue];
-        dispatch_semaphore_signal(self.v2Semaphore);
-    } failedBlock:^(NSError * _Nonnull error) {
-        dispatch_semaphore_signal(self.v2Semaphore);
-    }];
-    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
-    return success;
-}
-
-- (BOOL)configDataType {
-    __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.dataType byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0813" data:value taskID:mk_sb_v2_taskConfigWifiDataTypeOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configWifiNumberOfBSSID:[self.number integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

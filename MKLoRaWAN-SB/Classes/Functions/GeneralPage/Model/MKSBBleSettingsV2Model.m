@@ -17,6 +17,7 @@
 #import "MKSBConnectModel.h"
 
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBBleSettingsV2Model ()
 

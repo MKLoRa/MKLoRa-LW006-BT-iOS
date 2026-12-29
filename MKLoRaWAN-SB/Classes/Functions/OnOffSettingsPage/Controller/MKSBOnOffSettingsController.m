@@ -23,6 +23,7 @@
 
 #import "MKSBConnectModel.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 #import "MKSBOnOffSettingsModel.h"
 #import "MKSBOnOffSettingsV2Model.h"

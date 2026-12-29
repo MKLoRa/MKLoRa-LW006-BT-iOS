@@ -66,6 +66,36 @@ NS_ASSUME_NONNULL_BEGIN
 
 + (NSString *)fetchBluetoothFixMechanismString:(mk_sb_bluetoothFixMechanism)priority;
 
++ (NSString *)fetchBeaconContentString:(id <mk_sb_beaconContentProtocol>)protocol;
+
++ (NSString *)fetchUIDContentString:(id <mk_sb_uidContentProtocol>)protocol;
+
++ (NSString *)fetchURLContentString:(id <mk_sb_urlContentProtocol>)protocol;
+
++ (NSString *)fetchTLMContentString:(id <mk_sb_tlmContentProtocol>)protocol;
+
++ (NSString *)fetchBXPBeaconContentString:(id <mk_sb_bxpBeaconContentProtocol>)protocol;
+
++ (NSString *)fetchBXPDeviceInfoContentString:(id <mk_sb_bxpDeviceInfoContentProtocol>)protocol;
+
++ (NSString *)fetchBXPACCContentString:(id <mk_sb_bxpACCContentProtocol>)protocol;
+
++ (NSString *)fetchBXPTHContentString:(id <mk_sb_bxpTHContentProtocol>)protocol;
+
++ (NSString *)fetchBXPButtonContentString:(id <mk_sb_bxpButtonContentProtocol>)protocol;
+
++ (NSString *)fetchNanoBeaconContentString:(id <mk_sb_nanoBeaconProtocol>)protocol;
+
++ (NSString *)fetchBXPTagContentString:(id <mk_sb_bxpTagContentProtocol>)protocol;
+
++ (NSString *)fetchBXPTofContentString:(id <mk_sb_bxpTofContentProtocol>)protocol;
+
++ (NSString *)fetchBXPPirContentString:(id <mk_sb_bxpPirContentProtocol>)protocol;
+
++ (BOOL)isConfirmOtherBlockProtocol:(id <mk_sb_otherTypeBlockDataProtocol>)protocol;
+
++ (NSArray *)parseOtherBlockOptionList:(NSString *)content;
+
 @end
 
 NS_ASSUME_NONNULL_END

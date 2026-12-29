@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBPeriodicModeV2Model ()
 
@@ -67,7 +67,7 @@
 #pragma mark - interface
 - (BOOL)readStrategy {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0320" taskID:mk_sb_v2_taskReadPeriodicModePosStrategyOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readPeriodicModePosStrategyWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.strategy = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -80,8 +80,7 @@
 
 - (BOOL)configStrategy {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.strategy byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0320" data:value taskID:mk_sb_v2_taskConfigPeriodicModePosStrategyOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configPeriodicModePosStrategy:self.strategy sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -93,7 +92,7 @@
 
 - (BOOL)readReportInterval {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0321" taskID:mk_sb_v2_taskReadPeriodicModeReportIntervalOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readPeriodicModeReportIntervalWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         //设备返回单位为秒，页面显示单位为分钟
         NSInteger interval = [returnData[@"result"][@"interval"] integerValue];
@@ -110,8 +109,7 @@
     __block BOOL success = NO;
     //页面单位为分钟，设备协议单位为秒
     NSInteger interval = [self.interval integerValue] * 60;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:interval byteLen:4];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0321" data:value taskID:mk_sb_v2_taskConfigPeriodicModeReportIntervalOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configPeriodicModeReportInterval:interval sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

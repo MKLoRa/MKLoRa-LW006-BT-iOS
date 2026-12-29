@@ -12,47 +12,45 @@
 #import <CoreBluetooth/CoreBluetooth.h>
 
 #import "MKBLEBaseSDKAdopter.h"
+
+#import "MKSBSDKDataAdopter.h"
 #import "MKBLEBaseSDKDefines.h"
 
 #import "MKSBOperationID.h"
+#import "MKSBTaskAdopter.h"
 
 @implementation MKSBV2TaskAdopter
 
 + (NSDictionary *)parseReadDataWithCharacteristic:(CBCharacteristic *)characteristic {
     NSData *readData = characteristic.value;
-    NSLog(@"+++++V2+++%@-----%@",characteristic.UUID.UUIDString,readData);
+    NSLog(@"+++++%@-----%@",characteristic.UUID.UUIDString,readData);
     if (!MKValidData(readData) || readData.length == 0) {
         return @{};
     }
     if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:@"2A24"]]) {
         //产品型号
         NSString *tempString = [[NSString alloc] initWithData:readData encoding:NSUTF8StringEncoding];
-        return [self dataParserGetDataSuccess:@{@"modeID":(tempString ? tempString : @"")}
-                                  operationID:mk_sb_v2_taskReadDeviceModelOperation];
+        return [self dataParserGetDataSuccess:@{@"modeID":tempString} operationID:mk_sb_v2_taskReadDeviceModelOperation];
     }
     if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:@"2A26"]]) {
         //固件版本
         NSString *tempString = [[NSString alloc] initWithData:readData encoding:NSUTF8StringEncoding];
-        return [self dataParserGetDataSuccess:@{@"firmware":(tempString ? tempString : @"")}
-                                  operationID:mk_sb_v2_taskReadFirmwareOperation];
+        return [self dataParserGetDataSuccess:@{@"firmware":tempString} operationID:mk_sb_v2_taskReadFirmwareOperation];
     }
     if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:@"2A27"]]) {
         //硬件版本
         NSString *tempString = [[NSString alloc] initWithData:readData encoding:NSUTF8StringEncoding];
-        return [self dataParserGetDataSuccess:@{@"hardware":(tempString ? tempString : @"")}
-                                  operationID:mk_sb_v2_taskReadHardwareOperation];
+        return [self dataParserGetDataSuccess:@{@"hardware":tempString} operationID:mk_sb_v2_taskReadHardwareOperation];
     }
     if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:@"2A28"]]) {
         //软件版本
         NSString *tempString = [[NSString alloc] initWithData:readData encoding:NSUTF8StringEncoding];
-        return [self dataParserGetDataSuccess:@{@"software":(tempString ? tempString : @"")}
-                                  operationID:mk_sb_v2_taskReadSoftwareOperation];
+        return [self dataParserGetDataSuccess:@{@"software":tempString} operationID:mk_sb_v2_taskReadSoftwareOperation];
     }
     if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:@"2A29"]]) {
         //厂商信息
         NSString *tempString = [[NSString alloc] initWithData:readData encoding:NSUTF8StringEncoding];
-        return [self dataParserGetDataSuccess:@{@"manufacturer":(tempString ? tempString : @"")}
-                                  operationID:mk_sb_v2_taskReadManufacturerOperation];
+        return [self dataParserGetDataSuccess:@{@"manufacturer":tempString} operationID:mk_sb_v2_taskReadManufacturerOperation];
     }
     if ([characteristic.UUID isEqual:[CBUUID UUIDWithString:@"AA00"]]) {
         //密码验证: ed 01 CMD(2字节) 01 01
@@ -74,9 +72,12 @@
 }
 
 #pragma mark - 数据解析
-
 + (NSDictionary *)parseCustomData:(NSData *)readData {
     NSString *readString = [MKBLEBaseSDKAdopter hexStringFromData:readData];
+    if ([readString hasPrefix:@"ee"]) {
+        //分包协议
+        return [self parsePacketData:readData];
+    }
     if (readString.length < 10 || ![readString hasPrefix:@"ed"]) {
         return @{};
     }
@@ -85,7 +86,8 @@
         return @{};
     }
     NSString *flag = [readString substringWithRange:NSMakeRange(2, 2)];
-    NSString *cmd = [readString substringWithRange:NSMakeRange(4, 4)];
+    //hexStringFromData 返回小写，cmd 统一转大写后再与协议命令字比较
+    NSString *cmd = [[readString substringWithRange:NSMakeRange(4, 4)] uppercaseString];
     NSString *content = [readString substringWithRange:NSMakeRange(10, dataLen * 2)];
     if ([flag isEqualToString:@"00"]) {
         //读取
@@ -98,9 +100,51 @@
     return @{};
 }
 
++ (NSDictionary *)parsePacketData:(NSData *)readData {
+    NSString *readString = [MKBLEBaseSDKAdopter hexStringFromData:readData];
+    NSString *flag = [readString substringWithRange:NSMakeRange(2, 2)];
+    //hexStringFromData 返回小写，cmd 统一转大写后再与协议命令字比较
+    NSString *cmd = [[readString substringWithRange:NSMakeRange(4, 4)] uppercaseString];
+    if ([flag isEqualToString:@"00"]) {
+        //读取
+        NSString *totalNum = [MKBLEBaseSDKAdopter getDecimalStringWithHex:readString range:NSMakeRange(8, 2)];
+        NSString *index = [MKBLEBaseSDKAdopter getDecimalStringWithHex:readString range:NSMakeRange(10, 2)];
+        NSInteger len = [MKBLEBaseSDKAdopter getDecimalWithHex:readString range:NSMakeRange(12, 2)];
+        if ([index integerValue] >= [totalNum integerValue]) {
+            return @{};
+        }
+        mk_sb_taskOperationID operationID = mk_sb_defaultTaskOperationID;
+        
+        NSData *subData = [readData subdataWithRange:NSMakeRange(7, len)];
+        NSDictionary *resultDic= @{
+            mk_sb_totalNumKey:totalNum,
+            mk_sb_totalIndexKey:index,
+            mk_sb_contentKey:(subData ? subData : [NSData data]),
+        };
+        if ([cmd isEqualToString:@"041A"]) {
+            //读取Adv Name过滤规则
+            operationID = mk_sb_v2_taskReadFilterAdvNameListOperation;
+        }
+        return [self dataParserGetDataSuccess:resultDic operationID:operationID];
+    }
+    if ([flag isEqualToString:@"01"]) {
+        //配置
+        mk_sb_taskOperationID operationID = mk_sb_defaultTaskOperationID;
+        NSString *content = [readString substringWithRange:NSMakeRange(10, 2)];
+        BOOL success = [content isEqualToString:@"01"];
+        
+        if ([cmd isEqualToString:@"041A"]) {
+            //配置Adv Name过滤规则
+            operationID = mk_sb_v2_taskConfigFilterAdvNameListOperation;
+        }
+        return [self dataParserGetDataSuccess:@{@"success":@(success)} operationID:operationID];
+    }
+    return @{};
+}
+
 + (NSDictionary *)parseCustomReadData:(NSString *)content cmd:(NSString *)cmd {
-    NSDictionary *resultDic = @{};
     mk_sb_taskOperationID operationID = mk_sb_defaultTaskOperationID;
+    NSDictionary *resultDic = @{};
     
     if ([cmd isEqualToString:@"0011"]) {
         //产品固件版本
@@ -459,6 +503,677 @@
         //广播内容过滤逻辑
         resultDic = @{@"relationship":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
         operationID = mk_sb_v2_taskReadFilterRelationshipOperation;
+    }else if ([cmd isEqualToString:@"0403"]) {
+        //读取过滤设备类型开关
+        BOOL other = ([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]);
+        BOOL iBeacon = ([[content substringWithRange:NSMakeRange(2, 2)] isEqualToString:@"01"]);
+        BOOL uid = ([[content substringWithRange:NSMakeRange(4, 2)] isEqualToString:@"01"]);
+        BOOL url = ([[content substringWithRange:NSMakeRange(6, 2)] isEqualToString:@"01"]);
+        BOOL tlm = ([[content substringWithRange:NSMakeRange(8, 2)] isEqualToString:@"01"]);
+        BOOL bxp_acc = ([[content substringWithRange:NSMakeRange(10, 2)] isEqualToString:@"01"]);
+        BOOL bxp_th = ([[content substringWithRange:NSMakeRange(12, 2)] isEqualToString:@"01"]);
+        BOOL bxp_ts = ([[content substringWithRange:NSMakeRange(14, 2)] isEqualToString:@"01"]);
+        BOOL bxp_deviceInfo = ([[content substringWithRange:NSMakeRange(16, 2)] isEqualToString:@"01"]);
+        BOOL bxp_button = ([[content substringWithRange:NSMakeRange(18, 2)] isEqualToString:@"01"]);
+        BOOL bxp_pir = ([[content substringWithRange:NSMakeRange(20, 2)] isEqualToString:@"01"]);
+        BOOL bxp_tof = ([[content substringWithRange:NSMakeRange(22, 2)] isEqualToString:@"01"]);
+        BOOL bxp_beacon = ([[content substringWithRange:NSMakeRange(24, 2)] isEqualToString:@"01"]);
+        BOOL nano_beacon = ([[content substringWithRange:NSMakeRange(26, 2)] isEqualToString:@"01"]);
+        
+        resultDic = @{
+            @"other":@(other),
+            @"iBeacon":@(iBeacon),
+            @"uid":@(uid),
+            @"url":@(url),
+            @"tlm":@(tlm),
+            @"bxp_acc":@(bxp_acc),
+            @"bxp_th":@(bxp_th),
+            @"bxp_ts":@(bxp_ts),
+            @"bxp_deviceInfo":@(bxp_deviceInfo),
+            @"bxp_button":@(bxp_button),
+            @"bxp_pir":@(bxp_pir),
+            @"bxp_tof":@(bxp_tof),
+            @"bxp_beacon":@(bxp_beacon),
+            @"nano_beacon":@(nano_beacon),
+        };
+        operationID = mk_sb_v2_taskReadFilterTypeStatusOperation;
+    }else if ([cmd isEqualToString:@"0410"]) {
+        //读取精准过滤MAC开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByMacPreciseMatchOperation;
+    }else if ([cmd isEqualToString:@"0411"]) {
+        //读取反向过滤MAC开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByMacReverseFilterOperation;
+    }else if ([cmd isEqualToString:@"0412"]) {
+        //读取MAC过滤列表
+        NSArray *macList = [MKSBSDKDataAdopter parseFilterMacList:content];
+        resultDic = @{
+            @"macList":(MKValidArray(macList) ? macList : @[]),
+        };
+        operationID = mk_sb_v2_taskReadFilterMACAddressListOperation;
+    }else if ([cmd isEqualToString:@"0418"]) {
+        //读取精准过滤Adv Name开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByAdvNamePreciseMatchOperation;
+    }else if ([cmd isEqualToString:@"0419"]) {
+        //读取反向过滤Adv Name开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByAdvNameReverseFilterOperation;
+    }else if ([cmd isEqualToString:@"0420"]) {
+        //读取iBeacon类型过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByBeaconStatusOperation;
+    }else if ([cmd isEqualToString:@"0421"]) {
+        //读取iBeacon类型过滤的Major范围
+        NSString *minValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, 4)];
+        NSString *maxValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(4, 4)];
+        resultDic = @{
+            @"maxValue":maxValue,
+            @"minValue":minValue,
+        };
+        operationID = mk_sb_v2_taskReadFilterByBeaconMajorRangeOperation;
+    }else if ([cmd isEqualToString:@"0422"]) {
+        //读取iBeacon类型过滤的Minor范围
+        NSString *minValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, 4)];
+        NSString *maxValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(4, 4)];
+        resultDic = @{
+            @"maxValue":maxValue,
+            @"minValue":minValue,
+        };
+        operationID = mk_sb_v2_taskReadFilterByBeaconMinorRangeOperation;
+    }else if ([cmd isEqualToString:@"0423"]) {
+        //读取iBeacon类型过滤的UUID
+        resultDic = @{
+            @"uuid":content,
+        };
+        operationID = mk_sb_v2_taskReadFilterByBeaconUUIDOperation;
+    }else if ([cmd isEqualToString:@"0428"]) {
+        //读取UID类型过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByUIDStatusOperation;
+    }else if ([cmd isEqualToString:@"0429"]) {
+        //读取UID类型过滤的Namespace ID
+        resultDic = @{
+            @"namespaceID":content,
+        };
+        operationID = mk_sb_v2_taskReadFilterByUIDNamespaceIDOperation;
+    }else if ([cmd isEqualToString:@"042a"]) {
+        //读取UID类型过滤的Instance ID
+        resultDic = @{
+            @"instanceID":content,
+        };
+        operationID = mk_sb_v2_taskReadFilterByUIDInstanceIDOperation;
+    }else if ([cmd isEqualToString:@"0430"]) {
+        //读取URL类型过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByURLStatusOperation;
+    }else if ([cmd isEqualToString:@"0431"]) {
+        //读取URL类型过滤内容
+        NSString *url = [self stringWithHex:content];
+        resultDic = @{
+            @"url":(MKValidStr(url) ? url : @""),
+        };
+        operationID = mk_sb_v2_taskReadFilterByURLContentOperation;
+    }else if ([cmd isEqualToString:@"0438"]) {
+        //读取TLM类型过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByTLMStatusOperation;
+    }else if ([cmd isEqualToString:@"0439"]) {
+        //读取TLM过滤数据类型
+        NSString *version = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"version":version
+        };
+        operationID = mk_sb_v2_taskReadFilterByTLMVersionOperation;
+    }else if ([cmd isEqualToString:@"0440"]) {
+        //读取BXP-iBeacon类型过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByBXPBeaconStatusOperation;
+    }else if ([cmd isEqualToString:@"0441"]) {
+        //读取BXP-iBeacon类型过滤的Major范围
+        NSString *minValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, 4)];
+        NSString *maxValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(4, 4)];
+        resultDic = @{
+            @"maxValue":maxValue,
+            @"minValue":minValue,
+        };
+        operationID = mk_sb_v2_taskReadFilterByBXPBeaconMajorRangeOperation;
+    }else if ([cmd isEqualToString:@"0442"]) {
+        //读取BXP-iBeacon类型过滤的Minor范围
+        NSString *minValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, 4)];
+        NSString *maxValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(4, 4)];
+        resultDic = @{
+            @"maxValue":maxValue,
+            @"minValue":minValue,
+        };
+        operationID = mk_sb_v2_taskReadFilterByBXPBeaconMinorRangeOperation;
+    }else if ([cmd isEqualToString:@"0443"]) {
+        //读取BXP-iBeacon类型过滤的UUID
+        resultDic = @{
+            @"uuid":content,
+        };
+        operationID = mk_sb_v2_taskReadFilterByBXPBeaconUUIDOperation;
+    }else if ([cmd isEqualToString:@"0450"]) {
+        //读取BeaconX Pro-ACC设备过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadBXPAccFilterStatusOperation;
+    }else if ([cmd isEqualToString:@"0458"]) {
+        //读取BeaconX Pro-T&H设备过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadBXPTHFilterStatusOperation;
+    }else if ([cmd isEqualToString:@"0460"]) {
+        //读取BXP-DeviceInfo类型过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadBXPDeviceInfoFilterStatusOperation;
+    }else if ([cmd isEqualToString:@"0468"]) {
+        //读取BXP-Button过滤条件开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadBXPButtonFilterStatusOperation;
+    }else if ([cmd isEqualToString:@"0469"]) {
+        //读取BXP-Button报警过滤开关
+        BOOL singlePresse = ([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]);
+        BOOL doublePresse = ([[content substringWithRange:NSMakeRange(2, 2)] isEqualToString:@"01"]);
+        BOOL longPresse = ([[content substringWithRange:NSMakeRange(4, 2)] isEqualToString:@"01"]);
+        BOOL abnormal = ([[content substringWithRange:NSMakeRange(6, 2)] isEqualToString:@"01"]);
+        resultDic = @{
+            @"singlePresse":@(singlePresse),
+            @"doublePresse":@(doublePresse),
+            @"longPresse":@(longPresse),
+            @"abnormal":@(abnormal),
+        };
+        operationID = mk_sb_v2_taskReadBXPButtonAlarmFilterStatusOperation;
+    }else if ([cmd isEqualToString:@"0470"]) {
+        //读取BXP-T&S TagID类型开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByBXPTagIDStatusOperation;
+    }else if ([cmd isEqualToString:@"0471"]) {
+        //读取BXP-T&S TagID类型精准过滤tagID开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadPreciseMatchTagIDStatusOperation;
+    }else if ([cmd isEqualToString:@"0472"]) {
+        //读取读取BXP-T&S TagID类型反向过滤tagID开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadReverseFilterTagIDStatusOperation;
+    }else if ([cmd isEqualToString:@"0473"]) {
+        //读取BXP-T&S TagID过滤规则
+        NSArray *tagIDList = [MKSBSDKDataAdopter parseFilterMacList:content];
+        resultDic = @{
+            @"tagIDList":(MKValidArray(tagIDList) ? tagIDList : @[]),
+        };
+        operationID = mk_sb_v2_taskReadFilterBXPTagIDListOperation;
+    }else if ([cmd isEqualToString:@"0478"]) {
+        //读取BXP-TOF设备过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterBXPTofStatusOperation;
+    }else if ([cmd isEqualToString:@"0479"]) {
+        //读取BXP-TOF设备过滤MFG code
+        NSArray *codeList = [MKSBSDKDataAdopter parseFilterMacList:content];
+        resultDic = @{
+            @"codeList":(MKValidArray(codeList) ? codeList : @[]),
+        };
+        operationID = mk_sb_v2_taskReadFilterBXPTofMfgCodeListOperation;
+    }else if ([cmd isEqualToString:@"0480"]) {
+        //读取PIR过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByPirStatusOperation;
+    }else if ([cmd isEqualToString:@"0481"]) {
+        //读取PIR设备过滤sensor_detection_status
+        NSString *status = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"status":status,
+        };
+        operationID = mk_sb_v2_taskReadFilterByPirDetectionStatusOperation;
+    }else if ([cmd isEqualToString:@"0482"]) {
+        //读取PIR设备过滤sensor_sensitivity
+        NSString *sensitivity = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"sensitivity":sensitivity,
+        };
+        operationID = mk_sb_v2_taskReadFilterByPirSensorSensitivityOperation;
+    }else if ([cmd isEqualToString:@"0483"]) {
+        //读取PIR设备过滤door_status
+        NSString *status = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"status":status,
+        };
+        operationID = mk_sb_v2_taskReadFilterByPirDoorStatusOperation;
+    }else if ([cmd isEqualToString:@"0484"]) {
+        //读取PIR设备过滤delay_response_status
+        NSString *status = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"status":status,
+        };
+        operationID = mk_sb_v2_taskReadFilterByPirDelayResponseStatusOperation;
+    }else if ([cmd isEqualToString:@"0485"]) {
+        //读取PIR设备Major过滤范围
+        NSString *minValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, 4)];
+        NSString *maxValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(4, 4)];
+        resultDic = @{
+            @"maxValue":maxValue,
+            @"minValue":minValue,
+        };
+        operationID = mk_sb_v2_taskReadFilterByPirMajorRangeOperation;
+    }else if ([cmd isEqualToString:@"0486"]) {
+        //读取PIR设备Minor过滤范围
+        NSString *minValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, 4)];
+        NSString *maxValue = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(4, 4)];
+        resultDic = @{
+            @"maxValue":maxValue,
+            @"minValue":minValue,
+        };
+        operationID = mk_sb_v2_taskReadFilterByPirMinorRangeOperation;
+    }else if ([cmd isEqualToString:@"0490"]) {
+        //读取NanoBeaconInfo类型过滤开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByNanoBeaconStatusOperation;
+    }else if ([cmd isEqualToString:@"0491"]) {
+        //读取NanoBeaconInfo类型过滤ADV TYPE
+        NSString *type = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"type":type,
+        };
+        operationID = mk_sb_v2_taskReadFilterByNanoBeaconAdvTypeOperation;
+    }else if ([cmd isEqualToString:@"0492"]) {
+        //读取NanoBeaconInfo类型过滤Trigger Status
+        NSString *status = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"status":status,
+        };
+        operationID = mk_sb_v2_taskReadFilterByNanoBeaconTriggerStatusOperation;
+    }else if ([cmd isEqualToString:@"04D0"]) {
+        //读取iBeacon上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL uuid = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL major = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL minor = [[binary substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL measured = [[binary substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"uuid":@(uuid),
+            @"major":@(major),
+            @"minor":@(minor),
+            @"measured":@(measured),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"04D1"]) {
+        //读取UID上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL measured = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL namespaceID = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL instanceID = [[binary substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"namespaceID":@(namespaceID),
+            @"instanceID":@(instanceID),
+            @"measured":@(measured),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadUIDContentOperation;
+    }else if ([cmd isEqualToString:@"04D2"]) {
+        //读取URL上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL measured = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL url = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"url":@(url),
+            @"measured":@(measured),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadURLContentOperation;
+    }else if ([cmd isEqualToString:@"04D3"]) {
+        //读取TLM上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL version = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL battery = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL temperature = [[binary substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL ADV_CNT = [[binary substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL SEC_CNT = [[binary substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"version":@(version),
+            @"battery":@(battery),
+            @"temperature":@(temperature),
+            @"ADV_CNT":@(ADV_CNT),
+            @"SEC_CNT":@(SEC_CNT),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadTLMContentOperation;
+    }else if ([cmd isEqualToString:@"04D4"]) {
+        //读取BXP-ACC上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL txPower = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL rangingData = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL advInterval = [[binary substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL battery = [[binary substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL sampleRate = [[binary substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        BOOL fullScale = [[binary substringWithRange:NSMakeRange(2, 1)] isEqualToString:@"1"];
+        BOOL motionThreshold = [[binary substringWithRange:NSMakeRange(1, 1)] isEqualToString:@"1"];
+        BOOL axisData = [[binary substringWithRange:NSMakeRange(0, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"txPower":@(txPower),
+            @"rangingData":@(rangingData),
+            @"advInterval":@(advInterval),
+            @"battery":@(battery),
+            @"sampleRate":@(sampleRate),
+            @"fullScale":@(fullScale),
+            @"motionThreshold":@(motionThreshold),
+            @"axisData":@(axisData),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadBXPACCContentOperation;
+    }else if ([cmd isEqualToString:@"04D5"]) {
+        //读取BXP-T&H上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL txPower = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL rangingData = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL advInterval = [[binary substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL battery = [[binary substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL temperature = [[binary substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        BOOL humidity = [[binary substringWithRange:NSMakeRange(2, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"txPower":@(txPower),
+            @"rangingData":@(rangingData),
+            @"advInterval":@(advInterval),
+            @"battery":@(battery),
+            @"temperature":@(temperature),
+            @"humidity":@(humidity),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadBXPTHContentOperation;
+    }else if ([cmd isEqualToString:@"04D6"]) {
+        //读取BXP-Device Info上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL txPower = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL rangingData = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL advInterval = [[binary substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL battery = [[binary substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL deviceProperty = [[binary substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        BOOL switchStatus = [[binary substringWithRange:NSMakeRange(2, 1)] isEqualToString:@"1"];
+        BOOL firmwareVersion = [[binary substringWithRange:NSMakeRange(1, 1)] isEqualToString:@"1"];
+        BOOL deviceName = [[binary substringWithRange:NSMakeRange(0, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"txPower":@(txPower),
+            @"rangingData":@(rangingData),
+            @"advInterval":@(advInterval),
+            @"battery":@(battery),
+            @"deviceProperty":@(deviceProperty),
+            @"switchStatus":@(switchStatus),
+            @"firmwareVersion":@(firmwareVersion),
+            @"deviceName":@(deviceName),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadBXPDeviceInfoContentOperation;
+    }else if ([cmd isEqualToString:@"04D7"]) {
+        //读取BXP-T&S上报内容
+        NSString *binaryHigh = [MKBLEBaseSDKAdopter binaryByhex:[content substringWithRange:NSMakeRange(0, 2)]];
+        NSString *binaryLow = [MKBLEBaseSDKAdopter binaryByhex:[content substringWithRange:NSMakeRange(2, 2)]];
+        
+        BOOL sensorStatus = [[binaryLow substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL hallCount = [[binaryLow substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL motionCount = [[binaryLow substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL axisData = [[binaryLow substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL temperature = [[binaryLow substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        BOOL humidity = [[binaryLow substringWithRange:NSMakeRange(2, 1)] isEqualToString:@"1"];
+        BOOL battery = [[binaryLow substringWithRange:NSMakeRange(1, 1)] isEqualToString:@"1"];
+        BOOL tagID = [[binaryLow substringWithRange:NSMakeRange(0, 1)] isEqualToString:@"1"];
+        
+        BOOL deviceName = [[binaryHigh substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"sensorStatus":@(sensorStatus),
+            @"hallCount":@(hallCount),
+            @"motionCount":@(motionCount),
+            @"axisData":@(axisData),
+            @"temperature":@(temperature),
+            @"humidity":@(humidity),
+            @"battery":@(battery),
+            @"tagID":@(tagID),
+            @"deviceName":@(deviceName),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadBXPTagContentOperation;
+    }else if ([cmd isEqualToString:@"04D9"]) {
+        //读取BXP-Tof上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL mfg = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL beacon = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL battery = [[binary substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL ranging = [[binary substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL user = [[binary substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        BOOL subType = [[binary substringWithRange:NSMakeRange(2, 1)] isEqualToString:@"1"];
+        BOOL deviceName = [[binary substringWithRange:NSMakeRange(1, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"mfg":@(mfg),
+            @"beacon":@(beacon),
+            @"battery":@(battery),
+            @"ranging":@(ranging),
+            @"user":@(user),
+            @"subType":@(subType),
+            @"deviceName":@(deviceName),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadBXPTofContentOperation;
+    }else if ([cmd isEqualToString:@"04DA"]) {
+        //读取BXP-Pir上报内容
+        NSString *binaryHigh = [MKBLEBaseSDKAdopter binaryByhex:[content substringWithRange:NSMakeRange(0, 2)]];
+        NSString *binaryLow = [MKBLEBaseSDKAdopter binaryByhex:[content substringWithRange:NSMakeRange(2, 2)]];
+        
+        BOOL pirDelayResponse = [[binaryLow substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL doorStatus = [[binaryLow substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL sensorSensitivity = [[binaryLow substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL sensorDetection = [[binaryLow substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL battery = [[binaryLow substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        BOOL major = [[binaryLow substringWithRange:NSMakeRange(2, 1)] isEqualToString:@"1"];
+        BOOL minor = [[binaryLow substringWithRange:NSMakeRange(1, 1)] isEqualToString:@"1"];
+        BOOL rssi1m = [[binaryLow substringWithRange:NSMakeRange(0, 1)] isEqualToString:@"1"];
+        
+        BOOL deviceName = [[binaryHigh substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"pirDelayResponse":@(pirDelayResponse),
+            @"doorStatus":@(doorStatus),
+            @"sensorSensitivity":@(sensorSensitivity),
+            @"sensorDetection":@(sensorDetection),
+            @"battery":@(battery),
+            @"major":@(major),
+            @"minor":@(minor),
+            @"rssi1m":@(rssi1m),
+            @"deviceName":@(deviceName),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadBXPPirContentOperation;
+    }else if ([cmd isEqualToString:@"04DB"]) {
+        //读取BXP-iBeacon上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL uuid = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL major = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL minor = [[binary substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL measured = [[binary substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL txPower = [[binary substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        BOOL advInterval = [[binary substringWithRange:NSMakeRange(2, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"uuid":@(uuid),
+            @"major":@(major),
+            @"minor":@(minor),
+            @"measured":@(measured),
+            @"txPower":@(txPower),
+            @"advInterval":@(advInterval),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadBXPBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"04DC"]) {
+        //读取BXP-Button上报内容
+        NSString *binaryHight = [MKBLEBaseSDKAdopter binaryByhex:[content substringWithRange:NSMakeRange(0, 2)]];
+        NSString *binaryLow = [MKBLEBaseSDKAdopter binaryByhex:[content substringWithRange:NSMakeRange(2, 2)]];
+        
+        BOOL frameType = [[binaryLow substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL statusFlag = [[binaryLow substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL triggerCount = [[binaryLow substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL deviceID = [[binaryLow substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL firmwareType = [[binaryLow substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        BOOL deviceName = [[binaryLow substringWithRange:NSMakeRange(2, 1)] isEqualToString:@"1"];
+        BOOL fullScale = [[binaryLow substringWithRange:NSMakeRange(1, 1)] isEqualToString:@"1"];
+        BOOL motionThreshold = [[binaryLow substringWithRange:NSMakeRange(0, 1)] isEqualToString:@"1"];
+        
+        BOOL axisData = [[binaryHight substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL temperature = [[binaryHight substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL rangingData = [[binaryHight substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL battery = [[binaryHight substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL txPower = [[binaryHight substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"firmwareType":@(firmwareType),
+            @"statusFlag":@(statusFlag),
+            @"triggerCount":@(triggerCount),
+            @"deviceID":@(deviceID),
+            @"frameType":@(frameType),
+            @"deviceName":@(deviceName),
+            @"fullScale":@(fullScale),
+            @"motionThreshold":@(motionThreshold),
+            @"axisData":@(axisData),
+            @"temperature":@(temperature),
+            @"rangingData":@(rangingData),
+            @"battery":@(battery),
+            @"txPower":@(txPower),
+            @"content":@(contentValue),
+        };
+        operationID = mk_sb_v2_taskReadBXPButtonContentOperation;
+    }else if ([cmd isEqualToString:@"04DD"]) {
+        //读取NanoBeacon上报内容
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        
+        BOOL mfgID = [[binary substringWithRange:NSMakeRange(7, 1)] isEqualToString:@"1"];
+        BOOL advType = [[binary substringWithRange:NSMakeRange(6, 1)] isEqualToString:@"1"];
+        BOOL voltage = [[binary substringWithRange:NSMakeRange(5, 1)] isEqualToString:@"1"];
+        BOOL temperature = [[binary substringWithRange:NSMakeRange(4, 1)] isEqualToString:@"1"];
+        BOOL secCnt = [[binary substringWithRange:NSMakeRange(3, 1)] isEqualToString:@"1"];
+        BOOL triggerStatus = [[binary substringWithRange:NSMakeRange(2, 1)] isEqualToString:@"1"];
+        
+        NSInteger contentValue = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(0, content.length)];
+        resultDic = @{
+            @"mfgID":@(mfgID),
+            @"advType":@(advType),
+            @"voltage":@(voltage),
+            @"temperature":@(temperature),
+            @"secCnt":@(secCnt),
+            @"triggerStatus":@(triggerStatus),
+        };
+        operationID = mk_sb_v2_taskReadNanoBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"04E1"]) {
+        //读取Other Type 数据块上报内容
+        NSArray *list = [MKSBSDKDataAdopter parseOtherBlockOptionList:content];
+        
+        resultDic = @{
+            @"optionList":list,
+        };
+        operationID = mk_sb_v2_taskReadOtherBlockOptionsOperation;
+    }else if ([cmd isEqualToString:@"04F8"]) {
+        //读取Other过滤条件开关
+        BOOL isOn = ([content isEqualToString:@"01"]);
+        resultDic = @{
+            @"isOn":@(isOn)
+        };
+        operationID = mk_sb_v2_taskReadFilterByOtherStatusOperation;
+    }else if ([cmd isEqualToString:@"04F9"]) {
+        //读取Other过滤条件的逻辑关系
+        NSString *relationship = [MKSBSDKDataAdopter parseOtherRelationship:content];
+        resultDic = @{
+            @"relationship":relationship,
+        };
+        operationID = mk_sb_v2_taskReadFilterByOtherRelationshipOperation;
+    }else if ([cmd isEqualToString:@"04FA"]) {
+        //读取Other的过滤条件列表
+        NSArray *conditionList = [MKSBSDKDataAdopter parseOtherFilterConditionList:content];
+        resultDic = @{
+            @"conditionList":conditionList,
+        };
+        operationID = mk_sb_v2_taskReadFilterByOtherConditionsOperation;
     }else if ([cmd isEqualToString:@"0820"]) {
         //蓝牙定位机制
         resultDic = @{@"priority":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
@@ -471,14 +1186,30 @@
         //蓝牙定位成功MAC数量
         resultDic = @{@"number":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
         operationID = mk_sb_v2_taskReadBlePositioningNumberOfMacOperation;
+    }else if ([cmd isEqualToString:@"0823"]) {
+        //蓝牙Beacon电压上报开关
+        resultDic = @{@"isOn":@([content isEqualToString:@"01"])};
+        operationID = mk_sb_v2_taskReadBeaconVoltageReportStatusOperation;
     }else if ([cmd isEqualToString:@"0831"]) {
         //GPS_L76K定位PDOP，单位0.1
         resultDic = @{@"pdop":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
         operationID = mk_sb_v2_taskReadLCPDOPOperation;
+    }else if ([cmd isEqualToString:@"0833"]) {
+        //GPS_L76K定位成功时上报卫星信号强度开关
+        resultDic = @{@"isOn":@([content isEqualToString:@"01"])};
+        operationID = mk_sb_v2_taskReadLCGNSSStatelliteDataReportStatusOperation;
+    }else if ([cmd isEqualToString:@"0834"]) {
+        //GPS_L76K上报海拔高度数据开关
+        resultDic = @{@"isOn":@([content isEqualToString:@"01"])};
+        operationID = mk_sb_v2_taskReadLCAltitudeReportStatusOperation;
     }else if ([cmd isEqualToString:@"0843"]) {
         //GPS_L76K粗定位超时时长，单位s
         resultDic = @{@"timeout":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
         operationID = mk_sb_v2_taskReadLCPositioningTimeoutOperation;
+    }else if ([cmd isEqualToString:@"0844"]) {
+        //GPS_L76K精定位超时时长，单位s
+        resultDic = @{@"timeout":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadLCFineFixTimeoutOperation;
     }else if ([cmd isEqualToString:@"0860"]) {
         //GPS_LR1110定位数据格式
         resultDic = @{@"dataType":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
@@ -508,7 +1239,7 @@
         NSNumber *longitude = [MKBLEBaseSDKAdopter signedHexTurnString:[content substringWithRange:NSMakeRange(8, 8)]];
         resultDic = @{
             @"latitude":[NSString stringWithFormat:@"%@",latitude],
-            @"longitude":[NSString stringWithFormat:@"%@",longitude]
+            @"longitude":[NSString stringWithFormat:@"%@",longitude],
         };
         operationID = mk_sb_v2_taskReadLRLatitudeLongitudeOperation;
     }else if ([cmd isEqualToString:@"0866"]) {
@@ -520,7 +1251,7 @@
         BOOL end = [[content substringWithRange:NSMakeRange(2, 2)] isEqualToString:@"01"];
         resultDic = @{
             @"start":@(start),
-            @"end":@(end)
+            @"end":@(end),
         };
         operationID = mk_sb_v2_taskReadLRNotifyOnEphemerisStatusOperation;
     }else if ([cmd isEqualToString:@"0380"]) {
@@ -628,8 +1359,8 @@
         //linkcheck间隔，单位小时
         resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
         operationID = mk_sb_v2_taskReadLorawanNetworkCheckIntervalOperation;
-    }else if ([self payloadConfigOperationIDWithCmd:cmd] != mk_sb_defaultTaskOperationID) {
-        //上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+    }else if ([cmd isEqualToString:@"0550"]) {
+        //读取设备信息包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
         if (content.length < 4) {
             return @{};
         }
@@ -637,7 +1368,107 @@
             @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
             @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
         };
-        operationID = [self payloadConfigOperationIDWithCmd:cmd];
+        operationID = mk_sb_v2_taskReadDeviceInfoPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0551"]) {
+        //读取心跳包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadHeartbeatPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0552"]) {
+        //读取低电状态包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadLowPowerPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0553"]) {
+        //读取关机信息包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadShutdownPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0554"]) {
+        //读取事件信息包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadEventPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0555"]) {
+        //读取定位数据包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadPositioningPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0556"]) {
+        //读取电池消耗包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadBatteryPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"055A"]) {
+        //读取本地存储包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadLocalStoragePayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"055B"]) {
+        //读取极限GPS定位包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadGPSLimitPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"055C"]) {
+        //读取蓝牙网关Beacon数据包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadGatewayPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"055D"]) {
+        //读取产品配置包上行配置，Byte0:确认帧开关，Byte1:确认帧传输次数
+        if (content.length < 4) {
+            return @{};
+        }
+        resultDic = @{
+            @"type":@([[content substringWithRange:NSMakeRange(0, 2)] isEqualToString:@"01"]),
+            @"retransmissionTimes":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(2, 2)],
+        };
+        operationID = mk_sb_v2_taskReadProductConfigPayloadConfigOperation;
     }else if ([cmd isEqualToString:@"0701"]) {
         //网关策略选择
         resultDic = @{@"strategy":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
@@ -738,17 +1569,66 @@
         }
         resultDic = @{@"statusList":statusList};
         operationID = mk_sb_v2_taskReadGatewayDeviceTypeFilterOperation;
-    }else if ([self gatewayContentOperationIDWithCmd:cmd] != mk_sb_defaultTaskOperationID) {
-        //网关各类型上报内容，按位返回
+    }else if ([cmd isEqualToString:@"0750"]) {
+        //读取网关Beacon上报内容，按位返回
         resultDic = @{@"bitList":[self bitListWithContent:content]};
-        operationID = [self gatewayContentOperationIDWithCmd:cmd];
+        operationID = mk_sb_v2_taskReadGatewayBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"0751"]) {
+        //读取网关UID上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayUIDContentOperation;
+    }else if ([cmd isEqualToString:@"0752"]) {
+        //读取网关URL上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayURLContentOperation;
+    }else if ([cmd isEqualToString:@"0753"]) {
+        //读取网关TLM上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayTLMContentOperation;
+    }else if ([cmd isEqualToString:@"0754"]) {
+        //读取网关BXP-Acc上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayBXPAccContentOperation;
+    }else if ([cmd isEqualToString:@"0755"]) {
+        //读取网关BXP-TH上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayBXPTHContentOperation;
+    }else if ([cmd isEqualToString:@"0756"]) {
+        //读取网关BXP-Info上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayBXPInfoContentOperation;
+    }else if ([cmd isEqualToString:@"0757"]) {
+        //读取网关BXP-Tag上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayBXPTagContentOperation;
+    }else if ([cmd isEqualToString:@"0759"]) {
+        //读取网关BXP-Tof上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayBXPTofContentOperation;
+    }else if ([cmd isEqualToString:@"075A"]) {
+        //读取网关BXP-Pir上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayBXPPirContentOperation;
+    }else if ([cmd isEqualToString:@"075B"]) {
+        //读取网关BXP-Beacon上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayBXPBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"075C"]) {
+        //读取网关BXP-Button上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayBXPButtonContentOperation;
+    }else if ([cmd isEqualToString:@"075D"]) {
+        //读取网关NanoBeacon上报内容，按位返回
+        resultDic = @{@"bitList":[self bitListWithContent:content]};
+        operationID = mk_sb_v2_taskReadGatewayNanoBeaconContentOperation;
     }
     return [self dataParserGetDataSuccess:resultDic operationID:operationID];
 }
 
 + (NSDictionary *)parseCustomConfigData:(NSString *)content cmd:(NSString *)cmd {
-    BOOL success = [content isEqualToString:@"01"];
     mk_sb_taskOperationID operationID = mk_sb_defaultTaskOperationID;
+    BOOL success = [content isEqualToString:@"01"];
+    
     if ([cmd isEqualToString:@"0000"]) {
         operationID = mk_sb_v2_taskPowerOffOperation;
     }else if ([cmd isEqualToString:@"0001"]) {
@@ -901,16 +1781,198 @@
         operationID = mk_sb_v2_taskConfigRssiFilterValueOperation;
     }else if ([cmd isEqualToString:@"0402"]) {
         operationID = mk_sb_v2_taskConfigFilterRelationshipOperation;
+    }else if ([cmd isEqualToString:@"0410"]) {
+        //配置精准过滤MAC开关
+        operationID = mk_sb_v2_taskConfigFilterByMacPreciseMatchOperation;
+    }else if ([cmd isEqualToString:@"0411"]) {
+        //配置反向过滤MAC开关
+        operationID = mk_sb_v2_taskConfigFilterByMacReverseFilterOperation;
+    }else if ([cmd isEqualToString:@"0412"]) {
+        //配置MAC过滤规则
+        operationID = mk_sb_v2_taskConfigFilterMACAddressListOperation;
+    }else if ([cmd isEqualToString:@"0418"]) {
+        //配置精准过滤Adv Name开关
+        operationID = mk_sb_v2_taskConfigFilterByAdvNamePreciseMatchOperation;
+    }else if ([cmd isEqualToString:@"0419"]) {
+        //配置反向过滤Adv Name开关
+        operationID = mk_sb_v2_taskConfigFilterByAdvNameReverseFilterOperation;
+    }else if ([cmd isEqualToString:@"0420"]) {
+        //配置iBeacon类型过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByBeaconStatusOperation;
+    }else if ([cmd isEqualToString:@"0421"]) {
+        //配置iBeacon类型过滤Major范围
+        operationID = mk_sb_v2_taskConfigFilterByBeaconMajorOperation;
+    }else if ([cmd isEqualToString:@"0422"]) {
+        //配置iBeacon类型过滤Minor范围
+        operationID = mk_sb_v2_taskConfigFilterByBeaconMinorOperation;
+    }else if ([cmd isEqualToString:@"0423"]) {
+        //配置iBeacon类型过滤UUID
+        operationID = mk_sb_v2_taskConfigFilterByBeaconUUIDOperation;
+    }else if ([cmd isEqualToString:@"0428"]) {
+        //配置UID类型过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByUIDStatusOperation;
+    }else if ([cmd isEqualToString:@"0429"]) {
+        //配置UID类型过滤Namespace ID.
+        operationID = mk_sb_v2_taskConfigFilterByUIDNamespaceIDOperation;
+    }else if ([cmd isEqualToString:@"042a"]) {
+        //配置UID类型过滤Instace ID.
+        operationID = mk_sb_v2_taskConfigFilterByUIDInstanceIDOperation;
+    }else if ([cmd isEqualToString:@"0430"]) {
+        //配置URL类型过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByURLStatusOperation;
+    }else if ([cmd isEqualToString:@"0431"]) {
+        //配置URL类型过滤的内容
+        operationID = mk_sb_v2_taskConfigFilterByURLContentOperation;
+    }else if ([cmd isEqualToString:@"0438"]) {
+        //配置TLM类型开关
+        operationID = mk_sb_v2_taskConfigFilterByTLMStatusOperation;
+    }else if ([cmd isEqualToString:@"0439"]) {
+        //配置TLM过滤数据类型
+        operationID = mk_sb_v2_taskConfigFilterByTLMVersionOperation;
+    }else if ([cmd isEqualToString:@"0440"]) {
+        //配置BXP-iBeacon类型过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByBXPBeaconStatusOperation;
+    }else if ([cmd isEqualToString:@"0441"]) {
+        //配置BXP-iBeacon类型过滤Major范围
+        operationID = mk_sb_v2_taskConfigFilterByBXPBeaconMajorOperation;
+    }else if ([cmd isEqualToString:@"0442"]) {
+        //配置BXP-iBeacon类型过滤Minor范围
+        operationID = mk_sb_v2_taskConfigFilterByBXPBeaconMinorOperation;
+    }else if ([cmd isEqualToString:@"0443"]) {
+        //配置BXP-iBeacon类型过滤UUID
+        operationID = mk_sb_v2_taskConfigFilterByBXPBeaconUUIDOperation;
+    }else if ([cmd isEqualToString:@"0450"]) {
+        //配置BeaconX Pro-ACC设备过滤开关
+        operationID = mk_sb_v2_taskConfigBXPAccFilterStatusOperation;
+    }else if ([cmd isEqualToString:@"0458"]) {
+        //配置BeaconX Pro-TH设备过滤开关
+        operationID = mk_sb_v2_taskConfigBXPTHFilterStatusOperation;
+    }else if ([cmd isEqualToString:@"0460"]) {
+        //配置BXP-DeviceInfo过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByBXPDeviceInfoStatusOperation;
+    }else if ([cmd isEqualToString:@"0468"]) {
+        //配置BXP-Button过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByBXPButtonStatusOperation;
+    }else if ([cmd isEqualToString:@"0469"]) {
+        //配置BXP-Button类型过滤内容
+        operationID = mk_sb_v2_taskConfigFilterByBXPButtonAlarmStatusOperation;
+    }else if ([cmd isEqualToString:@"0470"]) {
+        //配置BXP-T&S TagID类型过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByBXPTagIDStatusOperation;
+    }else if ([cmd isEqualToString:@"0471"]) {
+        //配置BXP-T&S TagID类型精准过滤Tag-ID开关
+        operationID = mk_sb_v2_taskConfigPreciseMatchTagIDStatusOperation;
+    }else if ([cmd isEqualToString:@"0472"]) {
+        //配置BXP-T&S TagID类型反向过滤Tag-ID开关
+        operationID = mk_sb_v2_taskConfigReverseFilterTagIDStatusOperation;
+    }else if ([cmd isEqualToString:@"0473"]) {
+        //配置BXP-T&S TagID过滤规则
+        operationID = mk_sb_v2_taskConfigFilterBXPTagIDListOperation;
+    }else if ([cmd isEqualToString:@"0478"]) {
+        //配置BXP-TOF设备过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByTofStatusOperation;
+    }else if ([cmd isEqualToString:@"0479"]) {
+        //配置BXP-TOF设备过滤开关
+        operationID = mk_sb_v2_taskConfigFilterBXPTofListOperation;
+    }else if ([cmd isEqualToString:@"0480"]) {
+        //配置PIR设备过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByPirStatusOperation;
+    }else if ([cmd isEqualToString:@"0481"]) {
+        //配置PIR设备过滤sensor_detection_status
+        operationID = mk_sb_v2_taskConfigFilterByPirDetectionStatusOperation;
+    }else if ([cmd isEqualToString:@"0482"]) {
+        //配置PIR设备过滤sensor_sensitivity
+        operationID = mk_sb_v2_taskConfigFilterByPirSensorSensitivityOperation;
+    }else if ([cmd isEqualToString:@"0483"]) {
+        //配置PIR设备过滤door_status
+        operationID = mk_sb_v2_taskConfigFilterByPirDoorStatusOperation;
+    }else if ([cmd isEqualToString:@"0484"]) {
+        //配置PIR设备过滤delay_response_status
+        operationID = mk_sb_v2_taskConfigFilterByPirDelayResponseStatusOperation;
+    }else if ([cmd isEqualToString:@"0485"]) {
+        //配置PIR设备Major过滤范围
+        operationID = mk_sb_v2_taskConfigFilterByPirMajorOperation;
+    }else if ([cmd isEqualToString:@"0486"]) {
+        //配置PIR设备Minor过滤范围
+        operationID = mk_sb_v2_taskConfigFilterByPirMinorOperation;
+    }else if ([cmd isEqualToString:@"0490"]) {
+        //配置NanoBeaconInfo类型过滤开关
+        operationID = mk_sb_v2_taskConfigFilterByNanoBeaconStatusOperation;
+    }else if ([cmd isEqualToString:@"0491"]) {
+        //配置NanoBeaconInfo类型过滤ADV TYPE
+        operationID = mk_sb_v2_taskConfigFilterByNanoBeaconAdvTypeOperation;
+    }else if ([cmd isEqualToString:@"0492"]) {
+        //配置NanoBeaconInfo类型过滤Trigger Status
+        operationID = mk_sb_v2_taskConfigFilterByNanoBeaconTriggerStatusOperation;
+    }else if ([cmd isEqualToString:@"04D0"]) {
+        //配置iBeacon上报内容
+        operationID = mk_sb_v2_taskConfigBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"04D1"]) {
+        //配置UID上报内容
+        operationID = mk_sb_v2_taskConfigUIDContentOperation;
+    }else if ([cmd isEqualToString:@"04D2"]) {
+        //配置URL上报内容
+        operationID = mk_sb_v2_taskConfigURLContentOperation;
+    }else if ([cmd isEqualToString:@"04D3"]) {
+        //配置TLM上报内容
+        operationID = mk_sb_v2_taskConfigTLMContentOperation;
+    }else if ([cmd isEqualToString:@"04D4"]) {
+        //配置BXP-ACC上报内容
+        operationID = mk_sb_v2_taskConfigBXPACCContentOperation;
+    }else if ([cmd isEqualToString:@"04D5"]) {
+        //配置BXP-TH上报内容
+        operationID = mk_sb_v2_taskConfigBXPTHContentOperation;
+    }else if ([cmd isEqualToString:@"04D6"]) {
+        //配置BXP-Device Info上报内容
+        operationID = mk_sb_v2_taskConfigBXPDeviceInfoContentOperation;
+    }else if ([cmd isEqualToString:@"04D7"]) {
+        //配置BXP-T&S上报内容
+        operationID = mk_sb_v2_taskConfigBXPTagContentOperation;
+    }else if ([cmd isEqualToString:@"04D9"]) {
+        //配置BXP-Tof上报内容
+        operationID = mk_sb_v2_taskConfigBXPTofContentOperation;
+    }else if ([cmd isEqualToString:@"04DA"]) {
+        //配置BXP-Pir上报内容
+        operationID = mk_sb_v2_taskConfigBXPPirContentOperation;
+    }else if ([cmd isEqualToString:@"04DB"]) {
+        //配置BXP-iBeacon上报内容
+        operationID = mk_sb_v2_taskConfigBXPBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"04DC"]) {
+        //配置BXP-Button上报内容
+        operationID = mk_sb_v2_taskConfigBXPButtonContentOperation;
+    }else if ([cmd isEqualToString:@"04DD"]) {
+        //配置NanoBeacon
+        operationID = mk_sb_v2_taskConfigNanoBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"04E1"]) {
+        //配置Other Block Data
+        operationID = mk_sb_v2_taskConfigOtherBlockOptionsOperation;
+    }else if ([cmd isEqualToString:@"04F8"]) {
+        //配置Other过滤关系开关
+        operationID = mk_sb_v2_taskConfigFilterByOtherStatusOperation;
+    }else if ([cmd isEqualToString:@"04F9"]) {
+        //配置Other过滤条件逻辑关系
+        operationID = mk_sb_v2_taskConfigFilterByOtherRelationshipOperation;
+    }else if ([cmd isEqualToString:@"04FA"]) {
+        //配置Other过滤条件列表
+        operationID = mk_sb_v2_taskConfigFilterByOtherConditionsOperation;
     }else if ([cmd isEqualToString:@"0820"]) {
         operationID = mk_sb_v2_taskConfigBluetoothFixMechanismOperation;
     }else if ([cmd isEqualToString:@"0821"]) {
         operationID = mk_sb_v2_taskConfigBlePositioningTimeoutOperation;
     }else if ([cmd isEqualToString:@"0822"]) {
         operationID = mk_sb_v2_taskConfigBlePositioningNumberOfMacOperation;
+    }else if ([cmd isEqualToString:@"0823"]) {
+        operationID = mk_sb_v2_taskConfigBeaconVoltageReportStatusOperation;
     }else if ([cmd isEqualToString:@"0831"]) {
         operationID = mk_sb_v2_taskConfigLCPDOPOperation;
+    }else if ([cmd isEqualToString:@"0833"]) {
+        operationID = mk_sb_v2_taskConfigLCGNSSStatelliteDataReportStatusOperation;
+    }else if ([cmd isEqualToString:@"0834"]) {
+        operationID = mk_sb_v2_taskConfigLCAltitudeReportStatusOperation;
     }else if ([cmd isEqualToString:@"0843"]) {
         operationID = mk_sb_v2_taskConfigLCPositioningTimeoutOperation;
+    }else if ([cmd isEqualToString:@"0844"]) {
+        operationID = mk_sb_v2_taskConfigLCFineFixTimeoutOperation;
     }else if ([cmd isEqualToString:@"0860"]) {
         operationID = mk_sb_v2_taskConfigLRGPSDataTypeOperation;
     }else if ([cmd isEqualToString:@"0861"]) {
@@ -963,8 +2025,39 @@
         operationID = mk_sb_v2_taskConfigLorawanTimeSyncIntervalOperation;
     }else if ([cmd isEqualToString:@"0541"]) {
         operationID = mk_sb_v2_taskConfigLorawanNetworkCheckIntervalOperation;
-    }else if ([self configPayloadOperationIDWithCmd:cmd] != mk_sb_defaultTaskOperationID) {
-        operationID = [self configPayloadOperationIDWithCmd:cmd];
+    }else if ([cmd isEqualToString:@"0550"]) {
+        //配置设备信息包上行配置
+        operationID = mk_sb_v2_taskConfigDeviceInfoPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0551"]) {
+        //配置心跳包上行配置
+        operationID = mk_sb_v2_taskConfigHeartbeatPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0552"]) {
+        //配置低电状态包上行配置
+        operationID = mk_sb_v2_taskConfigLowPowerPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0553"]) {
+        //配置关机信息包上行配置
+        operationID = mk_sb_v2_taskConfigShutdownPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0554"]) {
+        //配置事件信息包上行配置
+        operationID = mk_sb_v2_taskConfigEventPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0555"]) {
+        //配置定位数据包上行配置
+        operationID = mk_sb_v2_taskConfigPositioningPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"0556"]) {
+        //配置电池消耗包上行配置
+        operationID = mk_sb_v2_taskConfigBatteryPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"055A"]) {
+        //配置本地存储包上行配置
+        operationID = mk_sb_v2_taskConfigLocalStoragePayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"055B"]) {
+        //配置极限GPS定位包上行配置
+        operationID = mk_sb_v2_taskConfigGPSLimitPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"055C"]) {
+        //配置蓝牙网关Beacon数据包上行配置
+        operationID = mk_sb_v2_taskConfigGatewayPayloadConfigOperation;
+    }else if ([cmd isEqualToString:@"055D"]) {
+        //配置产品配置包上行配置
+        operationID = mk_sb_v2_taskConfigProductConfigPayloadConfigOperation;
     }else if ([cmd isEqualToString:@"0701"]) {
         operationID = mk_sb_v2_taskConfigGatewayStrategyOperation;
     }else if ([cmd isEqualToString:@"0702"]) {
@@ -1003,97 +2096,50 @@
         operationID = mk_sb_v2_taskConfigGatewayFilterRelationshipOperation;
     }else if ([cmd isEqualToString:@"0B03"]) {
         operationID = mk_sb_v2_taskConfigGatewayDeviceTypeFilterOperation;
-    }else if ([self configGatewayContentOperationIDWithCmd:cmd] != mk_sb_defaultTaskOperationID) {
-        operationID = [self configGatewayContentOperationIDWithCmd:cmd];
+    }else if ([cmd isEqualToString:@"0750"]) {
+        //配置网关Beacon上报内容
+        operationID = mk_sb_v2_taskConfigGatewayBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"0751"]) {
+        //配置网关UID上报内容
+        operationID = mk_sb_v2_taskConfigGatewayUIDContentOperation;
+    }else if ([cmd isEqualToString:@"0752"]) {
+        //配置网关URL上报内容
+        operationID = mk_sb_v2_taskConfigGatewayURLContentOperation;
+    }else if ([cmd isEqualToString:@"0753"]) {
+        //配置网关TLM上报内容
+        operationID = mk_sb_v2_taskConfigGatewayTLMContentOperation;
+    }else if ([cmd isEqualToString:@"0754"]) {
+        //配置网关BXP-Acc上报内容
+        operationID = mk_sb_v2_taskConfigGatewayBXPAccContentOperation;
+    }else if ([cmd isEqualToString:@"0755"]) {
+        //配置网关BXP-TH上报内容
+        operationID = mk_sb_v2_taskConfigGatewayBXPTHContentOperation;
+    }else if ([cmd isEqualToString:@"0756"]) {
+        //配置网关BXP-Info上报内容
+        operationID = mk_sb_v2_taskConfigGatewayBXPInfoContentOperation;
+    }else if ([cmd isEqualToString:@"0757"]) {
+        //配置网关BXP-Tag上报内容
+        operationID = mk_sb_v2_taskConfigGatewayBXPTagContentOperation;
+    }else if ([cmd isEqualToString:@"0759"]) {
+        //配置网关BXP-Tof上报内容
+        operationID = mk_sb_v2_taskConfigGatewayBXPTofContentOperation;
+    }else if ([cmd isEqualToString:@"075A"]) {
+        //配置网关BXP-Pir上报内容
+        operationID = mk_sb_v2_taskConfigGatewayBXPPirContentOperation;
+    }else if ([cmd isEqualToString:@"075B"]) {
+        //配置网关BXP-Beacon上报内容
+        operationID = mk_sb_v2_taskConfigGatewayBXPBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"075C"]) {
+        //配置网关BXP-Button上报内容
+        operationID = mk_sb_v2_taskConfigGatewayBXPButtonContentOperation;
+    }else if ([cmd isEqualToString:@"075D"]) {
+        //配置网关NanoBeacon上报内容
+        operationID = mk_sb_v2_taskConfigGatewayNanoBeaconContentOperation;
     }
     return [self dataParserGetDataSuccess:@{@"success":@(success)} operationID:operationID];
 }
 
-#pragma mark - private method
-
-+ (mk_sb_taskOperationID)payloadConfigOperationIDWithCmd:(NSString *)cmd {
-    NSDictionary *operationIDs = @{
-        @"0550":@(mk_sb_v2_taskReadDeviceInfoPayloadConfigOperation),
-        @"0551":@(mk_sb_v2_taskReadHeartbeatPayloadConfigOperation),
-        @"0552":@(mk_sb_v2_taskReadLowPowerPayloadConfigOperation),
-        @"0553":@(mk_sb_v2_taskReadShutdownPayloadConfigOperation),
-        @"0554":@(mk_sb_v2_taskReadEventPayloadConfigOperation),
-        @"0555":@(mk_sb_v2_taskReadPositioningPayloadConfigOperation),
-        @"0556":@(mk_sb_v2_taskReadBatteryPayloadConfigOperation),
-        @"055A":@(mk_sb_v2_taskReadLocalStoragePayloadConfigOperation),
-        @"055B":@(mk_sb_v2_taskReadGPSLimitPayloadConfigOperation),
-        @"055C":@(mk_sb_v2_taskReadGatewayPayloadConfigOperation),
-        @"055D":@(mk_sb_v2_taskReadProductConfigPayloadConfigOperation),
-    };
-    if (!operationIDs[cmd]) {
-        return mk_sb_defaultTaskOperationID;
-    }
-    return [operationIDs[cmd] integerValue];
-}
-
-+ (mk_sb_taskOperationID)configPayloadOperationIDWithCmd:(NSString *)cmd {
-    NSDictionary *operationIDs = @{
-        @"0550":@(mk_sb_v2_taskConfigDeviceInfoPayloadConfigOperation),
-        @"0551":@(mk_sb_v2_taskConfigHeartbeatPayloadConfigOperation),
-        @"0552":@(mk_sb_v2_taskConfigLowPowerPayloadConfigOperation),
-        @"0553":@(mk_sb_v2_taskConfigShutdownPayloadConfigOperation),
-        @"0554":@(mk_sb_v2_taskConfigEventPayloadConfigOperation),
-        @"0555":@(mk_sb_v2_taskConfigPositioningPayloadConfigOperation),
-        @"0556":@(mk_sb_v2_taskConfigBatteryPayloadConfigOperation),
-        @"055A":@(mk_sb_v2_taskConfigLocalStoragePayloadConfigOperation),
-        @"055B":@(mk_sb_v2_taskConfigGPSLimitPayloadConfigOperation),
-        @"055C":@(mk_sb_v2_taskConfigGatewayPayloadConfigOperation),
-        @"055D":@(mk_sb_v2_taskConfigProductConfigPayloadConfigOperation),
-    };
-    if (!operationIDs[cmd]) {
-        return mk_sb_defaultTaskOperationID;
-    }
-    return [operationIDs[cmd] integerValue];
-}
-
-+ (mk_sb_taskOperationID)gatewayContentOperationIDWithCmd:(NSString *)cmd {
-    NSDictionary *operationIDs = @{
-        @"0750":@(mk_sb_v2_taskReadGatewayBeaconContentOperation),
-        @"0751":@(mk_sb_v2_taskReadGatewayUIDContentOperation),
-        @"0752":@(mk_sb_v2_taskReadGatewayURLContentOperation),
-        @"0753":@(mk_sb_v2_taskReadGatewayTLMContentOperation),
-        @"0754":@(mk_sb_v2_taskReadGatewayBXPAccContentOperation),
-        @"0755":@(mk_sb_v2_taskReadGatewayBXPTHContentOperation),
-        @"0756":@(mk_sb_v2_taskReadGatewayBXPInfoContentOperation),
-        @"0757":@(mk_sb_v2_taskReadGatewayBXPTagContentOperation),
-        @"0759":@(mk_sb_v2_taskReadGatewayBXPTofContentOperation),
-        @"075A":@(mk_sb_v2_taskReadGatewayBXPPirContentOperation),
-        @"075B":@(mk_sb_v2_taskReadGatewayBXPBeaconContentOperation),
-        @"075C":@(mk_sb_v2_taskReadGatewayBXPButtonContentOperation),
-        @"075D":@(mk_sb_v2_taskReadGatewayNanoBeaconContentOperation),
-    };
-    if (!operationIDs[cmd]) {
-        return mk_sb_defaultTaskOperationID;
-    }
-    return [operationIDs[cmd] integerValue];
-}
-
-+ (mk_sb_taskOperationID)configGatewayContentOperationIDWithCmd:(NSString *)cmd {
-    NSDictionary *operationIDs = @{
-        @"0750":@(mk_sb_v2_taskConfigGatewayBeaconContentOperation),
-        @"0751":@(mk_sb_v2_taskConfigGatewayUIDContentOperation),
-        @"0752":@(mk_sb_v2_taskConfigGatewayURLContentOperation),
-        @"0753":@(mk_sb_v2_taskConfigGatewayTLMContentOperation),
-        @"0754":@(mk_sb_v2_taskConfigGatewayBXPAccContentOperation),
-        @"0755":@(mk_sb_v2_taskConfigGatewayBXPTHContentOperation),
-        @"0756":@(mk_sb_v2_taskConfigGatewayBXPInfoContentOperation),
-        @"0757":@(mk_sb_v2_taskConfigGatewayBXPTagContentOperation),
-        @"0759":@(mk_sb_v2_taskConfigGatewayBXPTofContentOperation),
-        @"075A":@(mk_sb_v2_taskConfigGatewayBXPPirContentOperation),
-        @"075B":@(mk_sb_v2_taskConfigGatewayBXPBeaconContentOperation),
-        @"075C":@(mk_sb_v2_taskConfigGatewayBXPButtonContentOperation),
-        @"075D":@(mk_sb_v2_taskConfigGatewayNanoBeaconContentOperation),
-    };
-    if (!operationIDs[cmd]) {
-        return mk_sb_defaultTaskOperationID;
-    }
-    return [operationIDs[cmd] integerValue];
-}
+#pragma mark -
 
 /// 时间点数组，每字节表示10分钟单位（1~144）
 + (NSArray <NSNumber *>*)timePointListWithContent:(NSString *)content {
@@ -1133,15 +2179,11 @@
     return (string ? string : @"");
 }
 
-+ (NSDictionary *)dataParserGetDataSuccess:(NSDictionary *)returnData
-                               operationID:(mk_sb_taskOperationID)operationID {
-    if (!MKValidDict(returnData)) {
++ (NSDictionary *)dataParserGetDataSuccess:(NSDictionary *)returnData operationID:(mk_sb_taskOperationID)operationID{
+    if (!returnData) {
         return @{};
     }
-    return @{
-        @"operationID":@(operationID),
-        @"returnData":returnData,
-    };
+    return @{@"returnData":returnData,@"operationID":@(operationID)};
 }
 
 @end

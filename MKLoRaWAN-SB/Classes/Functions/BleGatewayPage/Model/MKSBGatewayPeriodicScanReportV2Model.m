@@ -14,8 +14,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBGatewayPeriodicScanReportV2Model ()
 
@@ -62,7 +62,7 @@
 #pragma mark - interface
 - (BOOL)readScanReportParams {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0728" taskID:mk_sb_v2_taskReadGatewayPeriodicScanReportParamsOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayPeriodicScanReportParamsWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.scanDuration = returnData[@"result"][@"duration"];
         self.scanInterval = returnData[@"result"][@"interval"];
@@ -77,11 +77,10 @@
 
 - (BOOL)configScanReportParams {
     __block BOOL success = NO;
-    NSString *value = [NSString stringWithFormat:@"%@%@%@",
-                       [MKBLEBaseSDKAdopter fetchHexValue:[self.scanDuration integerValue] byteLen:2],
-                       [MKBLEBaseSDKAdopter fetchHexValue:[self.scanInterval integerValue] byteLen:2],
-                       [MKBLEBaseSDKAdopter fetchHexValue:[self.reportInterval integerValue] byteLen:2]];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0728" data:value taskID:mk_sb_v2_taskConfigGatewayPeriodicScanReportParamsOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayPeriodicScanReportParams:[self.scanDuration integerValue]
+                                                   scanInterval:[self.scanInterval integerValue]
+                                                 reportInterval:[self.reportInterval integerValue]
+                                                       sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

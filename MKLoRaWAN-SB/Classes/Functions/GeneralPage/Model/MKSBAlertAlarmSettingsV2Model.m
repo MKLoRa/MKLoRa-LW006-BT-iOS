@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBAlertAlarmSettingsV2Model ()
 
@@ -81,7 +81,7 @@
 #pragma mark - interface
 - (BOOL)readTriggerMode {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0680" taskID:mk_sb_v2_taskReadAlertTriggerModeOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readAlertTriggerModeWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.mode = [returnData[@"result"][@"mode"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -94,8 +94,7 @@
 
 - (BOOL)configTriggerMode {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.mode byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0680" data:value taskID:mk_sb_v2_taskConfigAlertTriggerModeOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configAlertTriggerMode:self.mode sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -107,7 +106,7 @@
 
 - (BOOL)readStrategy {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0682" taskID:mk_sb_v2_taskReadAlertPosStrategyOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readAlertPosStrategyWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.strategy = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -120,8 +119,7 @@
 
 - (BOOL)configStrategy {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.strategy byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0682" data:value taskID:mk_sb_v2_taskConfigAlertPosStrategyOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configAlertPosStrategy:self.strategy sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -133,7 +131,7 @@
 
 - (BOOL)readStartEvent {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0684" taskID:mk_sb_v2_taskReadAlertStartEventOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readAlertStartEventWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.start = [returnData[@"result"][@"isOn"] boolValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -146,7 +144,7 @@
 
 - (BOOL)configStartEvent {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0684" data:(self.start ? @"01" : @"00") taskID:mk_sb_v2_taskConfigAlertStartEventOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configAlertStartEvent:self.start sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -158,7 +156,7 @@
 
 - (BOOL)readEndEvent {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0685" taskID:mk_sb_v2_taskReadAlertEndEventOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readAlertEndEventWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.end = [returnData[@"result"][@"isOn"] boolValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -171,7 +169,7 @@
 
 - (BOOL)configEndEvent {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0685" data:(self.end ? @"01" : @"00") taskID:mk_sb_v2_taskConfigAlertEndEventOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configAlertEndEvent:self.end sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

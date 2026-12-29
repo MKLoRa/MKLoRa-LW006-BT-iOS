@@ -7,34 +7,51 @@
 
 #import <Foundation/Foundation.h>
 
-#import "MKSBOperationID.h"
-
 NS_ASSUME_NONNULL_BEGIN
-
-/// 各类载荷上行配置元素，页面按照该数组顺序渲染section
-@interface MKSBMessageTypeV2ItemModel : NSObject
-
-/// section标题，例如 Device Info Payload
-@property (nonatomic, copy)NSString *title;
-
-/// 该载荷对应的命令码，例如 0550
-@property (nonatomic, copy)NSString *cmd;
-
-@property (nonatomic, assign)mk_sb_taskOperationID readOperationID;
-
-@property (nonatomic, assign)mk_sb_taskOperationID configOperationID;
-
-/// 0:Unconfirmed(非确认帧)，1:Confirmed(确认帧)
-@property (nonatomic, assign)NSInteger type;
-
-/// 0~3，页面显示值，下发时+1
-@property (nonatomic, assign)NSInteger maxTimes;
-
-@end
 
 @interface MKSBMessageTypeV2Model : NSObject
 
-@property (nonatomic, strong, readonly)NSArray <MKSBMessageTypeV2ItemModel *>*dataList;
+/// 设备信息包上行类型 0:Unconfirmed 1:Confirmed
+@property (nonatomic, assign)NSInteger deviceType;
+
+/// 设备信息包最大重传次数，显示0~3，下发时+1
+@property (nonatomic, assign)NSInteger deviceMaxTimes;
+
+/// 心跳包上行类型 0:Unconfirmed 1:Confirmed
+@property (nonatomic, assign)NSInteger heartbeatType;
+
+/// 心跳包最大重传次数，显示0~3，下发时+1
+@property (nonatomic, assign)NSInteger heartbeatMaxTimes;
+
+/// 低电状态包上行类型 0:Unconfirmed 1:Confirmed
+@property (nonatomic, assign)NSInteger lowPowerType;
+
+/// 低电状态包最大重传次数，显示0~3，下发时+1
+@property (nonatomic, assign)NSInteger lowPowerMaxTimes;
+
+/// 事件信息包上行类型 0:Unconfirmed 1:Confirmed
+@property (nonatomic, assign)NSInteger eventType;
+
+/// 事件信息包最大重传次数，显示0~3，下发时+1
+@property (nonatomic, assign)NSInteger eventMaxTimes;
+
+/// 定位数据包上行类型 0:Unconfirmed 1:Confirmed
+@property (nonatomic, assign)NSInteger positioningType;
+
+/// 定位数据包最大重传次数，显示0~3，下发时+1
+@property (nonatomic, assign)NSInteger positioningMaxTimes;
+
+/// 极限GPS定位包上行类型 0:Unconfirmed 1:Confirmed
+@property (nonatomic, assign)NSInteger gpsLimitType;
+
+/// 极限GPS定位包最大重传次数，显示0~3，下发时+1
+@property (nonatomic, assign)NSInteger gpsLimitMaxTimes;
+
+/// 蓝牙网关Beacon数据包上行类型 0:Unconfirmed 1:Confirmed
+@property (nonatomic, assign)NSInteger beaconType;
+
+/// 蓝牙网关Beacon数据包最大重传次数，显示0~3，下发时+1
+@property (nonatomic, assign)NSInteger beaconMaxTimes;
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock;
 

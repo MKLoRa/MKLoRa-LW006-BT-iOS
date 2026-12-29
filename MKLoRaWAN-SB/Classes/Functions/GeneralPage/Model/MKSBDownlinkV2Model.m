@@ -11,13 +11,13 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @implementation MKSBDownlinkV2Model
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0600" taskID:mk_sb_v2_taskReadDownlinkPosStrategyOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readDownlinkPosStrategyWithSucBlock:^(id  _Nonnull returnData) {
         self.positioningStrategy = [returnData[@"result"][@"strategy"] integerValue];
         moko_dispatch_main_safe(^{
             if (sucBlock) {
@@ -32,8 +32,7 @@
 }
 
 - (void)configDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.positioningStrategy byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0600" data:value taskID:mk_sb_v2_taskConfigDownlinkPosStrategyOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configDownlinkPosStrategy:self.positioningStrategy sucBlock:^{
         moko_dispatch_main_safe(^{
             if (sucBlock) {
                 sucBlock();

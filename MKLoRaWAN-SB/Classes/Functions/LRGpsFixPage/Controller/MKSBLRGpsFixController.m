@@ -280,7 +280,7 @@ MKSBAutonomousValueCellDelegate>
     
     MKTextFieldCellModel *cellModel2 = [[MKTextFieldCellModel alloc] init];
     cellModel2.index = 1;
-    cellModel2.msg = @"Statellite Threshold";
+    cellModel2.msg = (([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) ? @"Satellite Threshold" : @"Statellite Threshold");
     cellModel2.textFieldValue = self.dataModel.threshold;
     cellModel2.textPlaceholder = @"4 ~ 10";
     cellModel2.textFieldType = mk_realNumberOnly;

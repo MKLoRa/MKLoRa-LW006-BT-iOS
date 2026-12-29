@@ -35,6 +35,21 @@ NS_ASSUME_NONNULL_BEGIN
 /// 电池电量百分比
 @property (nonatomic, copy)NSString *battery;
 
+/// 是否低电，YES:Low  NO:Full
+@property (nonatomic, assign)BOOL lowBattery;
+
+/// 充电状态 0:未充电  1:充电中  2:充满电
+@property (nonatomic, assign)NSInteger chargeStatus;
+
+/// 工作模式 0:待机 1:定期 2:定时 3:运动静止 4:运动开始 5:运动中 6:运动结束 7:定时+定期 8:自检失败
+@property (nonatomic, assign)NSInteger workMode;
+
+/// 辅助功能 0:无辅助功能 1:Man Down 2:下行请求定位 3:Alert报警 4:SOS报警
+@property (nonatomic, assign)NSInteger auxFunction;
+
+/// DEVEUI
+@property (nonatomic, copy)NSString *devEUI;
+
 /// 电压，0.001v
 @property (nonatomic, copy)NSString *voltage;
 

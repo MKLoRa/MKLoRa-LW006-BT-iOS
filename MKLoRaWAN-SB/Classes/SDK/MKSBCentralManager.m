@@ -436,7 +436,8 @@ static dispatch_once_t onceToken;
         commandData = [commandData stringByAppendingString:[NSString stringWithFormat:@"%1lx",(unsigned long)asciiCode]];
     }
     __weak typeof(self) weakSelf = self;
-    MKSBOperation *operation = [[MKSBOperation alloc] initOperationWithID:mk_sb_connectPasswordOperation commandBlock:^{
+    mk_sb_taskOperationID operationID = (self.protocolVersion == mk_sb_protocolVersion_v2) ? mk_sb_v2_connectPasswordOperation : mk_sb_connectPasswordOperation;
+    MKSBOperation *operation = [[MKSBOperation alloc] initOperationWithID:operationID commandBlock:^{
         __strong typeof(self) sself = weakSelf;
         [sself saveToLogData:commandData appToDevice:YES];
         [[MKBLEBaseCentralManager shared] sendDataToPeripheral:commandData characteristic:[MKBLEBaseCentralManager shared].peripheral.sb_password type:CBCharacteristicWriteWithResponse];
@@ -561,7 +562,7 @@ static dispatch_once_t onceToken;
     if ([rssi integerValue] == 127 || !MKValidDict(advDic) || !peripheral) {
         return @{};
     }
-    //AA0D/AA20:V1  AA22:V2，广播内容一致
+    //AA0D/AA20:V1广播14字节  AA22:LW006-N，V2广播23字节
     NSDictionary *serviceData = advDic[@"kCBAdvDataServiceData"];
     if (!MKValidDict(serviceData)) {
         return @{};
@@ -570,7 +571,7 @@ static dispatch_once_t onceToken;
     NSData *manufacturerData = nil;
     for (CBUUID *uuid in @[[CBUUID UUIDWithString:@"AA0D"],[CBUUID UUIDWithString:@"AA20"],[CBUUID UUIDWithString:@"AA22"]]) {
         NSData *tempData = serviceData[uuid];
-        if (MKValidData(tempData) && tempData.length == 14) {
+        if (MKValidData(tempData) && (tempData.length == 14 || tempData.length == 23)) {
             matchedUUID = uuid;
             manufacturerData = tempData;
             break;
@@ -580,6 +581,10 @@ static dispatch_once_t onceToken;
         return @{};
     }
     NSString *content = [MKBLEBaseSDKAdopter hexStringFromData:manufacturerData];
+    if (manufacturerData.length == 23) {
+        //LW006-N，V2协议广播内容
+        return [self parseV2ModelWithRssi:rssi advDic:advDic peripheral:peripheral content:content];
+    }
     
     NSString *deviceType = [content substringWithRange:NSMakeRange(0, 2)];
     BOOL hardModule = [[content substringWithRange:NSMakeRange(2, 2)] isEqualToString:@"01"];
@@ -618,6 +623,62 @@ static dispatch_once_t onceToken;
         @"voltage":voltage,
         @"battery":battery,
         @"protocolVersion":@(protocolVersion),
+        @"connectable":advDic[CBAdvertisementDataIsConnectable],
+    };
+}
+
+/**
+ 解析LW006-N的V2广播内容，共23字节
+
+ 设备类型(1)+MAC(6)+电池电压(2)+低电状态(1)+充电状态(1)+电池电量(1)+密码开关(1)+工作模式(1)+辅助功能(1)+DEVEUI(8)
+ */
+- (NSDictionary *)parseV2ModelWithRssi:(NSNumber *)rssi
+                                advDic:(NSDictionary *)advDic
+                            peripheral:(CBPeripheral *)peripheral
+                               content:(NSString *)content {
+    NSString *deviceType = [content substringWithRange:NSMakeRange(0, 2)];
+    NSString *tempMac = [[content substringWithRange:NSMakeRange(2, 12)] uppercaseString];
+    NSString *macAddress = [NSString stringWithFormat:@"%@:%@:%@:%@:%@:%@",
+    [tempMac substringWithRange:NSMakeRange(0, 2)],
+    [tempMac substringWithRange:NSMakeRange(2, 2)],
+    [tempMac substringWithRange:NSMakeRange(4, 2)],
+    [tempMac substringWithRange:NSMakeRange(6, 2)],
+    [tempMac substringWithRange:NSMakeRange(8, 2)],
+    [tempMac substringWithRange:NSMakeRange(10, 2)]];
+    
+    NSString *voltage = [NSString stringWithFormat:@"%.3f",([MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(14, 4)] * 0.001)];
+    BOOL lowBattery = [[content substringWithRange:NSMakeRange(18, 2)] isEqualToString:@"01"];
+    NSInteger chargeStatus = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(20, 2)];
+    NSString *battery = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(22, 2)];
+    BOOL needPassword = [[content substringWithRange:NSMakeRange(24, 2)] isEqualToString:@"01"];
+    NSInteger workMode = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(26, 2)];
+    NSInteger auxFunction = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(28, 2)];
+    NSString *devEUI = [[content substringWithRange:NSMakeRange(30, 16)] uppercaseString];
+    
+    //0X20:LW006-N硬件无独立GPS  0X30:LW006-N硬件有独立GPS
+    NSInteger type = [MKBLEBaseSDKAdopter getDecimalWithHex:deviceType range:NSMakeRange(0, 2)];
+    BOOL hardModule = (type == 0x30);
+    NSNumber *txPower = (advDic[CBAdvertisementDataTxPowerLevelKey] ? advDic[CBAdvertisementDataTxPowerLevelKey] : @(0));
+    
+    [self logToLocal:[@"扫描到设备:" stringByAppendingString:content]];
+    
+    return @{
+        @"rssi":rssi,
+        @"peripheral":peripheral,
+        @"deviceName":(advDic[CBAdvertisementDataLocalNameKey] ? advDic[CBAdvertisementDataLocalNameKey] : @""),
+        @"deviceType":deviceType,
+        @"txPower":txPower,
+        @"hardModule":@(hardModule),
+        @"needPassword":@(needPassword),
+        @"macAddress":macAddress,
+        @"voltage":voltage,
+        @"battery":battery,
+        @"lowBattery":@(lowBattery),
+        @"chargeStatus":@(chargeStatus),
+        @"workMode":@(workMode),
+        @"auxFunction":@(auxFunction),
+        @"devEUI":devEUI,
+        @"protocolVersion":@(mk_sb_protocolVersion_v2),
         @"connectable":advDic[CBAdvertisementDataIsConnectable],
     };
 }

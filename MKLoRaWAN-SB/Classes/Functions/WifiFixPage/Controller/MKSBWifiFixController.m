@@ -124,6 +124,13 @@ MKTextButtonCellDelegate>
 - (void)mk_loraTextButtonCellSelected:(NSInteger)index
                         dataListIndex:(NSInteger)dataListIndex
                                 value:(NSString *)value {
+    if ([self isV2Protocol]) {
+        //WIFI Fix Mechanism
+        self.dataModel.mechanism = dataListIndex;
+        MKTextButtonCellModel *cellModel = self.section1List[0];
+        cellModel.dataListIndex = dataListIndex;
+        return;
+    }
     if (index == 0) {
         //WIFI Data Type
         self.dataModel.dataType = dataListIndex;
@@ -169,6 +176,10 @@ MKTextButtonCellDelegate>
     }];
 }
 
+- (BOOL)isV2Protocol {
+    return [self.dataModel isKindOfClass:[MKSBWifiFixV2Model class]];
+}
+
 #pragma mark - loadSections
 - (void)loadSectionDatas {
     [self loadSection0Datas];
@@ -191,15 +202,32 @@ MKTextButtonCellDelegate>
     MKTextFieldCellModel *cellModel2 = [[MKTextFieldCellModel alloc] init];
     cellModel2.index = 1;
     cellModel2.msg = @"Number Of BSSID";
-    cellModel2.textPlaceholder = @"1~15";
-    cellModel2.textFieldType = mk_realNumberOnly;
-    cellModel2.maxLength = 2;
+    if ([self isV2Protocol]) {
+        cellModel2.textPlaceholder = @"1~5";
+        cellModel2.textFieldType = mk_realNumberOnly;
+        cellModel2.maxLength = 1;
+    }else {
+        cellModel2.textPlaceholder = @"1~15";
+        cellModel2.textFieldType = mk_realNumberOnly;
+        cellModel2.maxLength = 2;
+    }
     cellModel2.unit = @"  ";
     cellModel2.textFieldValue = self.dataModel.number;
     [self.section0List addObject:cellModel2];
 }
 
 - (void)loadSection1Datas {
+    if ([self isV2Protocol]) {
+        //V2无WIFI Data Type
+        MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
+        cellModel.index = 0;
+        cellModel.msg = @"WIFI Fix Mechanism";
+        cellModel.dataList = @[@"Time Priority",@"RSSI Priority"];
+        cellModel.dataListIndex = self.dataModel.mechanism;
+        [self.section1List addObject:cellModel];
+        return;
+    }
+    
     MKTextButtonCellModel *cellModel1 = [[MKTextButtonCellModel alloc] init];
     cellModel1.index = 0;
     cellModel1.msg = @"WIFI Data Type";

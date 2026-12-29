@@ -12,7 +12,6 @@
 
 #import "MKMacroDefines.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
 
 @interface MKSBDeviceSettingV2Model ()

@@ -26,6 +26,13 @@ MKTextButtonCellDelegate>
 
 @property (nonatomic, strong)MKBaseTableView *tableView;
 
+@property (nonatomic, strong)NSMutableArray *section0List;
+@property (nonatomic, strong)NSMutableArray *section1List;
+@property (nonatomic, strong)NSMutableArray *section2List;
+@property (nonatomic, strong)NSMutableArray *section3List;
+@property (nonatomic, strong)NSMutableArray *section4List;
+@property (nonatomic, strong)NSMutableArray *section5List;
+@property (nonatomic, strong)NSMutableArray *section6List;
 @property (nonatomic, strong)NSMutableArray *headerList;
 
 @property (nonatomic, strong)MKSBMessageTypeV2Model *dataModel;
@@ -51,7 +58,31 @@ MKTextButtonCellDelegate>
 
 #pragma mark - UITableViewDelegate
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
-    MKTextButtonCellModel *cellModel = [self cellModelWithIndexPath:indexPath];
+    if (indexPath.section == 0) {
+        MKTextButtonCellModel *cellModel = self.section0List[indexPath.row];
+        return [cellModel cellHeightWithContentWidth:kViewWidth];
+    }
+    if (indexPath.section == 1) {
+        MKTextButtonCellModel *cellModel = self.section1List[indexPath.row];
+        return [cellModel cellHeightWithContentWidth:kViewWidth];
+    }
+    if (indexPath.section == 2) {
+        MKTextButtonCellModel *cellModel = self.section2List[indexPath.row];
+        return [cellModel cellHeightWithContentWidth:kViewWidth];
+    }
+    if (indexPath.section == 3) {
+        MKTextButtonCellModel *cellModel = self.section3List[indexPath.row];
+        return [cellModel cellHeightWithContentWidth:kViewWidth];
+    }
+    if (indexPath.section == 4) {
+        MKTextButtonCellModel *cellModel = self.section4List[indexPath.row];
+        return [cellModel cellHeightWithContentWidth:kViewWidth];
+    }
+    if (indexPath.section == 5) {
+        MKTextButtonCellModel *cellModel = self.section5List[indexPath.row];
+        return [cellModel cellHeightWithContentWidth:kViewWidth];
+    }
+    MKTextButtonCellModel *cellModel = self.section6List[indexPath.row];
     return [cellModel cellHeightWithContentWidth:kViewWidth];
 }
 
@@ -71,14 +102,67 @@ MKTextButtonCellDelegate>
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
-    MKSBMessageTypeV2ItemModel *item = self.dataModel.dataList[section];
-    //只有确认帧时才显示最大重传次数
-    return (item.type == 1 ? 2 : 1);
+    //确认帧时才显示Max Retransmission Times
+    if (section == 0) {
+        return (self.dataModel.deviceType == 1 ? self.section0List.count : 1);
+    }
+    if (section == 1) {
+        return (self.dataModel.heartbeatType == 1 ? self.section1List.count : 1);
+    }
+    if (section == 2) {
+        return (self.dataModel.lowPowerType == 1 ? self.section2List.count : 1);
+    }
+    if (section == 3) {
+        return (self.dataModel.eventType == 1 ? self.section3List.count : 1);
+    }
+    if (section == 4) {
+        return (self.dataModel.positioningType == 1 ? self.section4List.count : 1);
+    }
+    if (section == 5) {
+        return (self.dataModel.gpsLimitType == 1 ? self.section5List.count : 1);
+    }
+    return (self.dataModel.beaconType == 1 ? self.section6List.count : 1);
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (indexPath.section == 0) {
+        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        cell.dataModel = self.section0List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
+    if (indexPath.section == 1) {
+        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        cell.dataModel = self.section1List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
+    if (indexPath.section == 2) {
+        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        cell.dataModel = self.section2List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
+    if (indexPath.section == 3) {
+        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        cell.dataModel = self.section3List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
+    if (indexPath.section == 4) {
+        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        cell.dataModel = self.section4List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
+    if (indexPath.section == 5) {
+        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        cell.dataModel = self.section5List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
     MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
-    cell.dataModel = [self cellModelWithIndexPath:indexPath];
+    cell.dataModel = self.section6List[indexPath.row];
     cell.delegate = self;
     return cell;
 }
@@ -91,20 +175,118 @@ MKTextButtonCellDelegate>
 - (void)mk_loraTextButtonCellSelected:(NSInteger)index
                         dataListIndex:(NSInteger)dataListIndex
                                 value:(NSString *)value {
-    NSInteger section = index / 2;
-    NSInteger row = index % 2;
-    if (section >= self.dataModel.dataList.count) {
+    if (index == 0) {
+        //Device Information Payload Type
+        MKTextButtonCellModel *cellModel = self.section0List[0];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.deviceType = dataListIndex;
+        
+        [self.tableView mk_reloadSection:0 withRowAnimation:UITableViewRowAnimationNone];
         return;
     }
-    MKSBMessageTypeV2ItemModel *item = self.dataModel.dataList[section];
-    if (row == 0) {
-        //Payload Type
-        item.type = dataListIndex;
-        [self.tableView mk_reloadSection:section withRowAnimation:UITableViewRowAnimationNone];
+    if (index == 1) {
+        //Max Retransmission Times
+        MKTextButtonCellModel *cellModel = self.section0List[1];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.deviceMaxTimes = dataListIndex;
         return;
     }
-    //Max Retransmission Times
-    item.maxTimes = dataListIndex;
+    if (index == 2) {
+        //Heartbeat Payload Type
+        MKTextButtonCellModel *cellModel = self.section1List[0];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.heartbeatType = dataListIndex;
+        
+        [self.tableView mk_reloadSection:1 withRowAnimation:UITableViewRowAnimationNone];
+        return;
+    }
+    if (index == 3) {
+        //Max Retransmission Times
+        MKTextButtonCellModel *cellModel = self.section1List[1];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.heartbeatMaxTimes = dataListIndex;
+        return;
+    }
+    if (index == 4) {
+        //Low-Power Payload Type
+        MKTextButtonCellModel *cellModel = self.section2List[0];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.lowPowerType = dataListIndex;
+        
+        [self.tableView mk_reloadSection:2 withRowAnimation:UITableViewRowAnimationNone];
+        return;
+    }
+    if (index == 5) {
+        //Max Retransmission Times
+        MKTextButtonCellModel *cellModel = self.section2List[1];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.lowPowerMaxTimes = dataListIndex;
+        return;
+    }
+    if (index == 6) {
+        //Event Payload Type
+        MKTextButtonCellModel *cellModel = self.section3List[0];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.eventType = dataListIndex;
+        
+        [self.tableView mk_reloadSection:3 withRowAnimation:UITableViewRowAnimationNone];
+        return;
+    }
+    if (index == 7) {
+        //Max Retransmission Times
+        MKTextButtonCellModel *cellModel = self.section3List[1];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.eventMaxTimes = dataListIndex;
+        return;
+    }
+    if (index == 8) {
+        //Positioning Payload Type
+        MKTextButtonCellModel *cellModel = self.section4List[0];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.positioningType = dataListIndex;
+        
+        [self.tableView mk_reloadSection:4 withRowAnimation:UITableViewRowAnimationNone];
+        return;
+    }
+    if (index == 9) {
+        //Max Retransmission Times
+        MKTextButtonCellModel *cellModel = self.section4List[1];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.positioningMaxTimes = dataListIndex;
+        return;
+    }
+    if (index == 10) {
+        //GPS Limit Payload Type
+        MKTextButtonCellModel *cellModel = self.section5List[0];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.gpsLimitType = dataListIndex;
+        
+        [self.tableView mk_reloadSection:5 withRowAnimation:UITableViewRowAnimationNone];
+        return;
+    }
+    if (index == 11) {
+        //Max Retransmission Times
+        MKTextButtonCellModel *cellModel = self.section5List[1];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.gpsLimitMaxTimes = dataListIndex;
+        return;
+    }
+    if (index == 12) {
+        //Beacon Payload Type
+        MKTextButtonCellModel *cellModel = self.section6List[0];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.beaconType = dataListIndex;
+        
+        [self.tableView mk_reloadSection:6 withRowAnimation:UITableViewRowAnimationNone];
+        return;
+    }
+    if (index == 13) {
+        //Max Retransmission Times
+        MKTextButtonCellModel *cellModel = self.section6List[1];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.beaconMaxTimes = dataListIndex;
+        return;
+    }
 }
 
 #pragma mark - interface
@@ -136,35 +318,154 @@ MKTextButtonCellDelegate>
     }];
 }
 
-#pragma mark - loadSections
+#pragma mark - loadSectionDatas
 - (void)loadSectionDatas {
-    [self.headerList removeAllObjects];
-    for (NSInteger i = 0; i < self.dataModel.dataList.count; i ++) {
+    [self loadSection0Datas];
+    [self loadSection1Datas];
+    [self loadSection2Datas];
+    [self loadSection3Datas];
+    [self loadSection4Datas];
+    [self loadSection5Datas];
+    [self loadSection6Datas];
+
+    for (NSInteger i = 0; i < 7; i ++) {
         MKTableSectionLineHeaderModel *headerModel = [[MKTableSectionLineHeaderModel alloc] init];
         [self.headerList addObject:headerModel];
     }
+    
     [self.tableView reloadData];
 }
 
-- (MKTextButtonCellModel *)cellModelWithIndexPath:(NSIndexPath *)indexPath {
-    MKSBMessageTypeV2ItemModel *item = self.dataModel.dataList[indexPath.section];
-    MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
-    cellModel.index = indexPath.section * 2 + indexPath.row;
-    if (indexPath.row == 0) {
-        cellModel.msg = [NSString stringWithFormat:@"%@ Type",item.title];
-        cellModel.dataList = @[@"Unconfirmed",@"Confirmed"];
-        cellModel.dataListIndex = item.type;
-        return cellModel;
-    }
-    cellModel.msg = @"Max Retransmission Times";
-    cellModel.dataList = @[@"0",@"1",@"2",@"3"];
-    cellModel.dataListIndex = item.maxTimes;
-    return cellModel;
+
+- (void)loadSection0Datas {
+    MKTextButtonCellModel *cellModel1 = [[MKTextButtonCellModel alloc] init];
+    cellModel1.index = 0;
+    cellModel1.msg = @"Device Information Payload Type";
+    cellModel1.dataList = @[@"Unconfirmed",@"Confirmed"];
+    cellModel1.dataListIndex = self.dataModel.deviceType;
+    [self.section0List addObject:cellModel1];
+    
+    MKTextButtonCellModel *cellModel2 = [[MKTextButtonCellModel alloc] init];
+    cellModel2.index = 1;
+    cellModel2.msg = @"Max Retransmission Times";
+    //显示0~3，下发时+1
+    cellModel2.dataList = @[@"0",@"1",@"2",@"3"];
+    cellModel2.dataListIndex = self.dataModel.deviceMaxTimes;
+    [self.section0List addObject:cellModel2];
 }
+
+
+- (void)loadSection1Datas {
+    MKTextButtonCellModel *cellModel1 = [[MKTextButtonCellModel alloc] init];
+    cellModel1.index = 2;
+    cellModel1.msg = @"Heartbeat Payload Type";
+    cellModel1.dataList = @[@"Unconfirmed",@"Confirmed"];
+    cellModel1.dataListIndex = self.dataModel.heartbeatType;
+    [self.section1List addObject:cellModel1];
+    
+    MKTextButtonCellModel *cellModel2 = [[MKTextButtonCellModel alloc] init];
+    cellModel2.index = 3;
+    cellModel2.msg = @"Max Retransmission Times";
+    //显示0~3，下发时+1
+    cellModel2.dataList = @[@"0",@"1",@"2",@"3"];
+    cellModel2.dataListIndex = self.dataModel.heartbeatMaxTimes;
+    [self.section1List addObject:cellModel2];
+}
+
+
+- (void)loadSection2Datas {
+    MKTextButtonCellModel *cellModel1 = [[MKTextButtonCellModel alloc] init];
+    cellModel1.index = 4;
+    cellModel1.msg = @"Low-Power Payload Type";
+    cellModel1.dataList = @[@"Unconfirmed",@"Confirmed"];
+    cellModel1.dataListIndex = self.dataModel.lowPowerType;
+    [self.section2List addObject:cellModel1];
+    
+    MKTextButtonCellModel *cellModel2 = [[MKTextButtonCellModel alloc] init];
+    cellModel2.index = 5;
+    cellModel2.msg = @"Max Retransmission Times";
+    //显示0~3，下发时+1
+    cellModel2.dataList = @[@"0",@"1",@"2",@"3"];
+    cellModel2.dataListIndex = self.dataModel.lowPowerMaxTimes;
+    [self.section2List addObject:cellModel2];
+}
+
+
+- (void)loadSection3Datas {
+    MKTextButtonCellModel *cellModel1 = [[MKTextButtonCellModel alloc] init];
+    cellModel1.index = 6;
+    cellModel1.msg = @"Event Payload Type";
+    cellModel1.dataList = @[@"Unconfirmed",@"Confirmed"];
+    cellModel1.dataListIndex = self.dataModel.eventType;
+    [self.section3List addObject:cellModel1];
+    
+    MKTextButtonCellModel *cellModel2 = [[MKTextButtonCellModel alloc] init];
+    cellModel2.index = 7;
+    cellModel2.msg = @"Max Retransmission Times";
+    //显示0~3，下发时+1
+    cellModel2.dataList = @[@"0",@"1",@"2",@"3"];
+    cellModel2.dataListIndex = self.dataModel.eventMaxTimes;
+    [self.section3List addObject:cellModel2];
+}
+
+
+- (void)loadSection4Datas {
+    MKTextButtonCellModel *cellModel1 = [[MKTextButtonCellModel alloc] init];
+    cellModel1.index = 8;
+    cellModel1.msg = @"Positioning Payload Type";
+    cellModel1.dataList = @[@"Unconfirmed",@"Confirmed"];
+    cellModel1.dataListIndex = self.dataModel.positioningType;
+    [self.section4List addObject:cellModel1];
+    
+    MKTextButtonCellModel *cellModel2 = [[MKTextButtonCellModel alloc] init];
+    cellModel2.index = 9;
+    cellModel2.msg = @"Max Retransmission Times";
+    //显示0~3，下发时+1
+    cellModel2.dataList = @[@"0",@"1",@"2",@"3"];
+    cellModel2.dataListIndex = self.dataModel.positioningMaxTimes;
+    [self.section4List addObject:cellModel2];
+}
+
+
+- (void)loadSection5Datas {
+    MKTextButtonCellModel *cellModel1 = [[MKTextButtonCellModel alloc] init];
+    cellModel1.index = 10;
+    cellModel1.msg = @"GPS Limit Payload Type";
+    cellModel1.dataList = @[@"Unconfirmed",@"Confirmed"];
+    cellModel1.dataListIndex = self.dataModel.gpsLimitType;
+    [self.section5List addObject:cellModel1];
+    
+    MKTextButtonCellModel *cellModel2 = [[MKTextButtonCellModel alloc] init];
+    cellModel2.index = 11;
+    cellModel2.msg = @"Max Retransmission Times";
+    //显示0~3，下发时+1
+    cellModel2.dataList = @[@"0",@"1",@"2",@"3"];
+    cellModel2.dataListIndex = self.dataModel.gpsLimitMaxTimes;
+    [self.section5List addObject:cellModel2];
+}
+
+
+- (void)loadSection6Datas {
+    MKTextButtonCellModel *cellModel1 = [[MKTextButtonCellModel alloc] init];
+    cellModel1.index = 12;
+    cellModel1.msg = @"Beacon Payload Type";
+    cellModel1.dataList = @[@"Unconfirmed",@"Confirmed"];
+    cellModel1.dataListIndex = self.dataModel.beaconType;
+    [self.section6List addObject:cellModel1];
+    
+    MKTextButtonCellModel *cellModel2 = [[MKTextButtonCellModel alloc] init];
+    cellModel2.index = 13;
+    cellModel2.msg = @"Max Retransmission Times";
+    //显示0~3，下发时+1
+    cellModel2.dataList = @[@"0",@"1",@"2",@"3"];
+    cellModel2.dataListIndex = self.dataModel.beaconMaxTimes;
+    [self.section6List addObject:cellModel2];
+}
+
 
 #pragma mark - UI
 - (void)loadSubViews {
-    self.defaultTitle = @"Message Type Settings";
+    self.defaultTitle = @"Message Type";
     [self.rightButton setImage:LOADICON(@"MKLoRaWAN-SB", @"MKSBMessageTypeController", @"sb_slotSaveIcon@2x.png") forState:UIControlStateNormal];
     [self.view addSubview:self.tableView];
     [self.tableView mas_makeConstraints:^(MASConstraintMaker *make) {
@@ -192,6 +493,63 @@ MKTextButtonCellDelegate>
     }
     return _headerList;
 }
+
+
+- (NSMutableArray *)section0List {
+    if (!_section0List) {
+        _section0List = [NSMutableArray array];
+    }
+    return _section0List;
+}
+
+
+- (NSMutableArray *)section1List {
+    if (!_section1List) {
+        _section1List = [NSMutableArray array];
+    }
+    return _section1List;
+}
+
+
+- (NSMutableArray *)section2List {
+    if (!_section2List) {
+        _section2List = [NSMutableArray array];
+    }
+    return _section2List;
+}
+
+
+- (NSMutableArray *)section3List {
+    if (!_section3List) {
+        _section3List = [NSMutableArray array];
+    }
+    return _section3List;
+}
+
+
+- (NSMutableArray *)section4List {
+    if (!_section4List) {
+        _section4List = [NSMutableArray array];
+    }
+    return _section4List;
+}
+
+
+- (NSMutableArray *)section5List {
+    if (!_section5List) {
+        _section5List = [NSMutableArray array];
+    }
+    return _section5List;
+}
+
+
+- (NSMutableArray *)section6List {
+    if (!_section6List) {
+        _section6List = [NSMutableArray array];
+    }
+    return _section6List;
+}
+
 
 - (MKSBMessageTypeV2Model *)dataModel {
     if (!_dataModel) {

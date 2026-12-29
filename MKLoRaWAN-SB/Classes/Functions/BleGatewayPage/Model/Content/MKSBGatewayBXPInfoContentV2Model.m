@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBGatewayBXPInfoContentV2Model ()
 
@@ -55,7 +55,7 @@
 #pragma mark - interface
 - (BOOL)readBXPInfoContent {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0756" taskID:mk_sb_v2_taskReadGatewayBXPInfoContentOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayBXPInfoContentWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         NSArray *bitList = returnData[@"result"][@"bitList"];
         if (bitList.count >= 13) {
@@ -88,8 +88,7 @@
                          @(self.battery),@(self.deviceProperty),@(self.switchStatus),
                          @(self.firmwareVersion),@(self.deviceName),@(self.advertising),
                          @(self.response)];
-    NSString *value = [self hexStringWithBitList:bitList byteLen:2];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0756" data:value taskID:mk_sb_v2_taskConfigGatewayBXPInfoContentOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayBXPInfoContent:bitList sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -107,22 +106,6 @@
                                                 userInfo:@{@"errorInfo":msg}];
         block(error);
     })
-}
-
-/// 按Bit0开始拼接下发数据，每个字节的最低位为Bit0
-- (NSString *)hexStringWithBitList:(NSArray <NSNumber *>*)bitList byteLen:(NSInteger)byteLen {
-    NSMutableString *value = [NSMutableString string];
-    for (NSInteger i = 0; i < byteLen; i ++) {
-        NSInteger byteValue = 0;
-        for (NSInteger bit = 0; bit < 8; bit ++) {
-            NSInteger index = i * 8 + bit;
-            if (index < bitList.count && [bitList[index] boolValue]) {
-                byteValue |= (1 << bit);
-            }
-        }
-        [value appendString:[NSString stringWithFormat:@"%02x",(int)byteValue]];
-    }
-    return value;
 }
 
 #pragma mark - getter

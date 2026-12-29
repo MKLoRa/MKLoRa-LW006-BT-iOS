@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 #import "MKSBAlertAlarmSettingsV2Model.h"
 #import "MKSBSosAlarmSettingsV2Model.h"
@@ -81,7 +81,7 @@
 #pragma mark - interface
 - (BOOL)readAlarmType {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0660" taskID:mk_sb_v2_taskReadAlarmTypeOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readAlarmTypeWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.alarmType = [returnData[@"result"][@"type"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -94,8 +94,7 @@
 
 - (BOOL)configAlarmType {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.alarmType byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0660" data:value taskID:mk_sb_v2_taskConfigAlarmTypeOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configAlarmType:self.alarmType sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -109,15 +108,19 @@
     //SOS报警读取0x0691，其余情况读取Alert报警的0x0681
     BOOL isSos = (self.alarmType == 2);
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:(isSos ? @"0691" : @"0681")
-                                    taskID:(isSos ? mk_sb_v2_taskReadSosExitTimeOperation : mk_sb_v2_taskReadAlertExitTimeOperation)
-                                  sucBlock:^(id  _Nonnull returnData) {
+    void (^sucHandler)(id) = ^(id _Nonnull returnData) {
         success = YES;
         self.exitTime = returnData[@"result"][@"exitTime"];
         dispatch_semaphore_signal(self.v2Semaphore);
-    } failedBlock:^(NSError * _Nonnull error) {
+    };
+    void (^failedHandler)(NSError *) = ^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.v2Semaphore);
-    }];
+    };
+    if (isSos) {
+        [MKSBV2Interface sb_v2_readSosExitTimeWithSucBlock:sucHandler failedBlock:failedHandler];
+    }else {
+        [MKSBV2Interface sb_v2_readAlertExitTimeWithSucBlock:sucHandler failedBlock:failedHandler];
+    }
     dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
     return success;
 }
@@ -126,16 +129,18 @@
     //SOS报警配置0x0691，其余情况配置Alert报警的0x0681
     BOOL isSos = (self.alarmType == 2);
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.exitTime integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:(isSos ? @"0691" : @"0681")
-                                        data:value
-                                      taskID:(isSos ? mk_sb_v2_taskConfigSosExitTimeOperation : mk_sb_v2_taskConfigAlertExitTimeOperation)
-                                    sucBlock:^{
+    void (^sucHandler)(void) = ^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
-    } failedBlock:^(NSError * _Nonnull error) {
+    };
+    void (^failedHandler)(NSError *) = ^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.v2Semaphore);
-    }];
+    };
+    if (isSos) {
+        [MKSBV2Interface sb_v2_configSosExitTime:[self.exitTime integerValue] sucBlock:sucHandler failedBlock:failedHandler];
+    }else {
+        [MKSBV2Interface sb_v2_configAlertExitTime:[self.exitTime integerValue] sucBlock:sucHandler failedBlock:failedHandler];
+    }
     dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
     return success;
 }

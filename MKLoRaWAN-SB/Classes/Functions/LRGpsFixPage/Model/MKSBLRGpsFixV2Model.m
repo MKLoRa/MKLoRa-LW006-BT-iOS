@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBLRGpsFixV2Model ()
 
@@ -109,7 +109,7 @@
 #pragma mark - interface
 - (BOOL)readPositioningTimeout {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0861" taskID:mk_sb_v2_taskReadLRPositioningTimeoutOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLRPositioningTimeoutWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.timeout = returnData[@"result"][@"timeout"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -122,8 +122,7 @@
 
 - (BOOL)configPositioningTimeout {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.timeout integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0861" data:value taskID:mk_sb_v2_taskConfigLRPositioningTimeoutOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLRPositioningTimeout:[self.timeout integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -135,7 +134,7 @@
 
 - (BOOL)readStatelliteThreshold {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0862" taskID:mk_sb_v2_taskReadLRStatelliteThresholdOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLRStatelliteThresholdWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.threshold = returnData[@"result"][@"number"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -148,8 +147,7 @@
 
 - (BOOL)configStatelliteThreshold {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.threshold integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0862" data:value taskID:mk_sb_v2_taskConfigLRStatelliteThresholdOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLRStatelliteThreshold:[self.threshold integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -161,7 +159,7 @@
 
 - (BOOL)readGPSDataType {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0860" taskID:mk_sb_v2_taskReadLRGPSDataTypeOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLRGPSDataTypeWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.dataType = [returnData[@"result"][@"dataType"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -174,8 +172,7 @@
 
 - (BOOL)configGPSDataType {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.dataType byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0860" data:value taskID:mk_sb_v2_taskConfigLRGPSDataTypeOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLRGPSDataType:self.dataType sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -187,7 +184,7 @@
 
 - (BOOL)readPositioningSystem {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0863" taskID:mk_sb_v2_taskReadLRPositioningSystemOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLRPositioningSystemWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.postionSystem = [returnData[@"result"][@"type"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -200,8 +197,7 @@
 
 - (BOOL)configPositioningSystem {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.postionSystem byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0863" data:value taskID:mk_sb_v2_taskConfigLRPositioningSystemOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLRPositioningSystem:self.postionSystem sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -213,7 +209,7 @@
 
 - (BOOL)readAiding {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0864" taskID:mk_sb_v2_taskReadLRAutonomousAidingOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLRAutonomousAidingWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.aiding = [returnData[@"result"][@"isOn"] boolValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -226,9 +222,7 @@
 
 - (BOOL)configAiding {
     __block BOOL success = NO;
-    //0:辅助定位 1:自动扫描定位
-    NSString *value = (self.aiding ? @"00" : @"01");
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0864" data:value taskID:mk_sb_v2_taskConfigLRAutonomousAidingOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLRAutonomousAiding:self.aiding sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -240,7 +234,7 @@
 
 - (BOOL)readLatitudeLongitude {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0865" taskID:mk_sb_v2_taskReadLRLatitudeLongitudeOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLRLatitudeLongitudeWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.longitude = returnData[@"result"][@"longitude"];
         self.latitude = returnData[@"result"][@"latitude"];
@@ -254,10 +248,9 @@
 
 - (BOOL)configLatitudeLongitude {
     __block BOOL success = NO;
-    NSString *latitudeString = [NSString stringWithFormat:@"%08x", (unsigned int)[self.latitude integerValue]];
-    NSString *longitudeString = [NSString stringWithFormat:@"%08x", (unsigned int)[self.longitude integerValue]];
-    NSString *value = [NSString stringWithFormat:@"%@%@",latitudeString,longitudeString];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0865" data:value taskID:mk_sb_v2_taskConfigLRLatitudeLongitudeOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLRLatitudeLongitude:[self.latitude integerValue]
+                                           longitude:[self.longitude integerValue]
+                                            sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -269,7 +262,7 @@
 
 - (BOOL)readEphemeris {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0866" taskID:mk_sb_v2_taskReadLRNotifyOnEphemerisStatusOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLRNotifyOnEphemerisStatusWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.start = [returnData[@"result"][@"start"] boolValue];
         self.end = [returnData[@"result"][@"end"] boolValue];
@@ -283,8 +276,9 @@
 
 - (BOOL)configEphemeris {
     __block BOOL success = NO;
-    NSString *value = [NSString stringWithFormat:@"%@%@",(self.start ? @"01" : @"00"),(self.end ? @"01" : @"00")];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0866" data:value taskID:mk_sb_v2_taskConfigLRNotifyOnEphemerisStatusOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLRNotifyOnEphemerisStatus:self.start
+                                                       end:self.end
+                                                  sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

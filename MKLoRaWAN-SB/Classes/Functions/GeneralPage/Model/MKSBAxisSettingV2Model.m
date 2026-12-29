@@ -10,6 +10,7 @@
 #import "MKMacroDefines.h"
 
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBAxisSettingV2Model ()
 

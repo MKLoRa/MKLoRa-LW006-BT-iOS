@@ -9,34 +9,48 @@
 
 #import "MKMacroDefines.h"
 
-#import "MKBLEBaseSDKAdopter.h"
-
 #import "MKSBV2Interface.h"
-
-@implementation MKSBMessageTypeV2ItemModel
-
-@end
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBMessageTypeV2Model ()
 
-@property (nonatomic, strong)NSMutableArray <MKSBMessageTypeV2ItemModel *>*itemList;
+@property (nonatomic, strong)dispatch_queue_t readQueue;
 
-@property (nonatomic, strong)dispatch_queue_t v2ReadQueue;
-
-@property (nonatomic, strong)dispatch_semaphore_t v2Semaphore;
+@property (nonatomic, strong)dispatch_semaphore_t semaphore;
 
 @end
 
 @implementation MKSBMessageTypeV2Model
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
-    dispatch_async(self.v2ReadQueue, ^{
-        for (MKSBMessageTypeV2ItemModel *item in self.dataList) {
-            if (![self readPayloadWithItem:item]) {
-                NSString *msg = [NSString stringWithFormat:@"Read %@ Error",item.title];
-                [self operationFailedBlockWithMsg:msg block:failedBlock];
-                return;
-            }
+    dispatch_async(self.readQueue, ^{
+        if (![self readDevicePayload]) {
+            [self operationFailedBlockWithMsg:@"Read Device Information Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self readHeartbeatPayload]) {
+            [self operationFailedBlockWithMsg:@"Read Heartbeat Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self readLowPowerPayload]) {
+            [self operationFailedBlockWithMsg:@"Read Low-Power Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self readEventPayload]) {
+            [self operationFailedBlockWithMsg:@"Read Event Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self readPositioningPayload]) {
+            [self operationFailedBlockWithMsg:@"Read Positioning Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self readGpsLimitPayload]) {
+            [self operationFailedBlockWithMsg:@"Read GPS Limit Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self readBeaconPayload]) {
+            [self operationFailedBlockWithMsg:@"Read Beacon Payload Error" block:failedBlock];
+            return;
         }
         moko_dispatch_main_safe(^{
             if (sucBlock) {
@@ -47,17 +61,34 @@
 }
 
 - (void)configDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
-    dispatch_async(self.v2ReadQueue, ^{
-        if (![self validParams]) {
-            [self operationFailedBlockWithMsg:@"Opps！Save failed. Please check the input characters and try again." block:failedBlock];
+    dispatch_async(self.readQueue, ^{
+        if (![self configDevicePayload]) {
+            [self operationFailedBlockWithMsg:@"Config Device Information Payload Error" block:failedBlock];
             return;
         }
-        for (MKSBMessageTypeV2ItemModel *item in self.dataList) {
-            if (![self configPayloadWithItem:item]) {
-                NSString *msg = [NSString stringWithFormat:@"Config %@ Error",item.title];
-                [self operationFailedBlockWithMsg:msg block:failedBlock];
-                return;
-            }
+        if (![self configHeartbeatPayload]) {
+            [self operationFailedBlockWithMsg:@"Config Heartbeat Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self configLowPowerPayload]) {
+            [self operationFailedBlockWithMsg:@"Config Low-Power Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self configEventPayload]) {
+            [self operationFailedBlockWithMsg:@"Config Event Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self configPositioningPayload]) {
+            [self operationFailedBlockWithMsg:@"Config Positioning Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self configGpsLimitPayload]) {
+            [self operationFailedBlockWithMsg:@"Config GPS Limit Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self configBeaconPayload]) {
+            [self operationFailedBlockWithMsg:@"Config Beacon Payload Error" block:failedBlock];
+            return;
         }
         moko_dispatch_main_safe(^{
             if (sucBlock) {
@@ -68,34 +99,185 @@
 }
 
 #pragma mark - interface
-- (BOOL)readPayloadWithItem:(MKSBMessageTypeV2ItemModel *)item {
+- (BOOL)readDevicePayload {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:item.cmd taskID:item.readOperationID sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readDeviceInfoPayloadDataWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
-        //Byte0:确认帧开关，Byte1:确认帧传输次数(1~4)
-        item.type = ([returnData[@"result"][@"type"] boolValue] ? 1 : 0);
-        item.maxTimes = [returnData[@"result"][@"retransmissionTimes"] integerValue] - 1;
-        dispatch_semaphore_signal(self.v2Semaphore);
+        self.deviceType = [returnData[@"result"][@"type"] integerValue];
+        self.deviceMaxTimes = [returnData[@"result"][@"retransmissionTimes"] integerValue] - 1;
+        dispatch_semaphore_signal(self.semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
-        dispatch_semaphore_signal(self.v2Semaphore);
+        dispatch_semaphore_signal(self.semaphore);
     }];
-    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
     return success;
 }
 
-- (BOOL)configPayloadWithItem:(MKSBMessageTypeV2ItemModel *)item {
+- (BOOL)configDevicePayload {
     __block BOOL success = NO;
-    //页面次数为从0开始的索引，下发时+1
-    NSString *value = [NSString stringWithFormat:@"%@%@",
-                       [MKBLEBaseSDKAdopter fetchHexValue:item.type byteLen:1],
-                       [MKBLEBaseSDKAdopter fetchHexValue:(item.maxTimes + 1) byteLen:1]];
-    [MKSBV2Interface sb_v2_configDataWithCmd:item.cmd data:value taskID:item.configOperationID sucBlock:^{
+    [MKSBV2Interface sb_v2_configDeviceInfoPayloadWithMessageType:self.deviceType retransmissionTimes:(self.deviceMaxTimes + 1) sucBlock:^{
         success = YES;
-        dispatch_semaphore_signal(self.v2Semaphore);
+        dispatch_semaphore_signal(self.semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
-        dispatch_semaphore_signal(self.v2Semaphore);
+        dispatch_semaphore_signal(self.semaphore);
     }];
-    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readHeartbeatPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readHeartbeatPayloadDataWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.heartbeatType = [returnData[@"result"][@"type"] integerValue];
+        self.heartbeatMaxTimes = [returnData[@"result"][@"retransmissionTimes"] integerValue] - 1;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configHeartbeatPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configHeartbeatPayloadWithMessageType:self.heartbeatType retransmissionTimes:(self.heartbeatMaxTimes + 1) sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readLowPowerPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readLowPowerPayloadDataWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.lowPowerType = [returnData[@"result"][@"type"] integerValue];
+        self.lowPowerMaxTimes = [returnData[@"result"][@"retransmissionTimes"] integerValue] - 1;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configLowPowerPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configLowPowerPayloadWithMessageType:self.lowPowerType retransmissionTimes:(self.lowPowerMaxTimes + 1) sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readEventPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readEventPayloadDataWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.eventType = [returnData[@"result"][@"type"] integerValue];
+        self.eventMaxTimes = [returnData[@"result"][@"retransmissionTimes"] integerValue] - 1;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configEventPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configEventPayloadWithMessageType:self.eventType retransmissionTimes:(self.eventMaxTimes + 1) sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readPositioningPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readPositioningPayloadDataWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.positioningType = [returnData[@"result"][@"type"] integerValue];
+        self.positioningMaxTimes = [returnData[@"result"][@"retransmissionTimes"] integerValue] - 1;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configPositioningPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configPositioningPayloadWithMessageType:self.positioningType retransmissionTimes:(self.positioningMaxTimes + 1) sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readGpsLimitPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readGPSLimitPayloadDataWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.gpsLimitType = [returnData[@"result"][@"type"] integerValue];
+        self.gpsLimitMaxTimes = [returnData[@"result"][@"retransmissionTimes"] integerValue] - 1;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configGpsLimitPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configGPSLimitPayloadWithMessageType:self.gpsLimitType retransmissionTimes:(self.gpsLimitMaxTimes + 1) sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readBeaconPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readGatewayPayloadDataWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.beaconType = [returnData[@"result"][@"type"] integerValue];
+        self.beaconMaxTimes = [returnData[@"result"][@"retransmissionTimes"] integerValue] - 1;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configBeaconPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configGatewayPayloadWithMessageType:self.beaconType retransmissionTimes:(self.beaconMaxTimes + 1) sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
     return success;
 }
 
@@ -109,94 +291,19 @@
     })
 }
 
-- (BOOL)validParams {
-    for (MKSBMessageTypeV2ItemModel *item in self.dataList) {
-        if (item.type != 0 && item.type != 1) {
-            return NO;
-        }
-        if (item.maxTimes < 0 || item.maxTimes > 3) {
-            return NO;
-        }
-    }
-    return YES;
-}
-
-- (MKSBMessageTypeV2ItemModel *)itemWithTitle:(NSString *)title
-                                          cmd:(NSString *)cmd
-                                readOperation:(mk_sb_taskOperationID)readOperation
-                              configOperation:(mk_sb_taskOperationID)configOperation {
-    MKSBMessageTypeV2ItemModel *item = [[MKSBMessageTypeV2ItemModel alloc] init];
-    item.title = title;
-    item.cmd = cmd;
-    item.readOperationID = readOperation;
-    item.configOperationID = configOperation;
-    return item;
-}
-
 #pragma mark - getter
-- (dispatch_semaphore_t)v2Semaphore {
-    if (!_v2Semaphore) {
-        _v2Semaphore = dispatch_semaphore_create(0);
+- (dispatch_semaphore_t)semaphore {
+    if (!_semaphore) {
+        _semaphore = dispatch_semaphore_create(0);
     }
-    return _v2Semaphore;
+    return _semaphore;
 }
 
-- (dispatch_queue_t)v2ReadQueue {
-    if (!_v2ReadQueue) {
-        _v2ReadQueue = dispatch_queue_create("MessageTypeV2Queue", DISPATCH_QUEUE_SERIAL);
+- (dispatch_queue_t)readQueue {
+    if (!_readQueue) {
+        _readQueue = dispatch_queue_create("MessageTypeV2Queue", DISPATCH_QUEUE_SERIAL);
     }
-    return _v2ReadQueue;
-}
-
-- (NSArray <MKSBMessageTypeV2ItemModel *>*)dataList {
-    if (!_itemList) {
-        _itemList = [NSMutableArray array];
-        [_itemList addObject:[self itemWithTitle:@"Device Info Payload"
-                                             cmd:@"0550"
-                                   readOperation:mk_sb_v2_taskReadDeviceInfoPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigDeviceInfoPayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"Heartbeat Payload"
-                                             cmd:@"0551"
-                                   readOperation:mk_sb_v2_taskReadHeartbeatPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigHeartbeatPayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"Low Power Payload"
-                                             cmd:@"0552"
-                                   readOperation:mk_sb_v2_taskReadLowPowerPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigLowPowerPayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"Shutdown Payload"
-                                             cmd:@"0553"
-                                   readOperation:mk_sb_v2_taskReadShutdownPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigShutdownPayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"Event Payload"
-                                             cmd:@"0554"
-                                   readOperation:mk_sb_v2_taskReadEventPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigEventPayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"Positioning Payload"
-                                             cmd:@"0555"
-                                   readOperation:mk_sb_v2_taskReadPositioningPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigPositioningPayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"Battery Consumption Payload"
-                                             cmd:@"0556"
-                                   readOperation:mk_sb_v2_taskReadBatteryPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigBatteryPayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"Local Storage Payload"
-                                             cmd:@"055A"
-                                   readOperation:mk_sb_v2_taskReadLocalStoragePayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigLocalStoragePayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"GPS Limit Payload"
-                                             cmd:@"055B"
-                                   readOperation:mk_sb_v2_taskReadGPSLimitPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigGPSLimitPayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"BLE Gateway Payload"
-                                             cmd:@"055C"
-                                   readOperation:mk_sb_v2_taskReadGatewayPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigGatewayPayloadConfigOperation]];
-        [_itemList addObject:[self itemWithTitle:@"Product Config Payload"
-                                             cmd:@"055D"
-                                   readOperation:mk_sb_v2_taskReadProductConfigPayloadConfigOperation
-                                 configOperation:mk_sb_v2_taskConfigProductConfigPayloadConfigOperation]];
-    }
-    return _itemList;
+    return _readQueue;
 }
 
 @end

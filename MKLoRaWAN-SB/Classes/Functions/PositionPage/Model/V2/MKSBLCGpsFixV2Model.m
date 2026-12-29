@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBLCGpsFixV2Model ()
 
@@ -31,16 +31,24 @@
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.v2ReadQueue, ^{
-        if (![self readPositioningTimeout]) {
-            [self operationFailedBlockWithMsg:@"Read Positioning Timeout Error" block:failedBlock];
-            return;
-        }
         if (![self readPDOP]) {
             [self operationFailedBlockWithMsg:@"Read PDOP Error" block:failedBlock];
             return;
         }
-        if (![self readExtrmeMode]) {
-            [self operationFailedBlockWithMsg:@"Read Extrme Mode Error" block:failedBlock];
+        if (![self readGNSSStatelliteDataReportStatus]) {
+            [self operationFailedBlockWithMsg:@"Read GNSS Statellite Data Report Status Error" block:failedBlock];
+            return;
+        }
+        if (![self readAltitudeReportStatus]) {
+            [self operationFailedBlockWithMsg:@"Read Altitude Report Status Error" block:failedBlock];
+            return;
+        }
+        if (![self readPositioningTimeout]) {
+            [self operationFailedBlockWithMsg:@"Read Coarse Positioning Timeout Error" block:failedBlock];
+            return;
+        }
+        if (![self readFineFixTimeout]) {
+            [self operationFailedBlockWithMsg:@"Read Fine Fix Timeout Error" block:failedBlock];
             return;
         }
         moko_dispatch_main_safe(^{
@@ -57,16 +65,24 @@
             [self operationFailedBlockWithMsg:@"Opps！Save failed. Please check the input characters and try again." block:failedBlock];
             return;
         }
-        if (![self configPositioningTimeout]) {
-            [self operationFailedBlockWithMsg:@"Config Positioning Timeout Error" block:failedBlock];
-            return;
-        }
         if (![self configPDOP]) {
             [self operationFailedBlockWithMsg:@"Config PDOP Error" block:failedBlock];
             return;
         }
-        if (![self configExtrmeMode]) {
-            [self operationFailedBlockWithMsg:@"Config Extrme Mode Error" block:failedBlock];
+        if (![self configGNSSStatelliteDataReportStatus]) {
+            [self operationFailedBlockWithMsg:@"Config GNSS Statellite Data Report Status Error" block:failedBlock];
+            return;
+        }
+        if (![self configAltitudeReportStatus]) {
+            [self operationFailedBlockWithMsg:@"Config Altitude Report Status Error" block:failedBlock];
+            return;
+        }
+        if (![self configPositioningTimeout]) {
+            [self operationFailedBlockWithMsg:@"Config Coarse Positioning Timeout Error" block:failedBlock];
+            return;
+        }
+        if (![self configFineFixTimeout]) {
+            [self operationFailedBlockWithMsg:@"Config Fine Fix Timeout Error" block:failedBlock];
             return;
         }
         moko_dispatch_main_safe(^{
@@ -80,7 +96,7 @@
 #pragma mark - interface
 - (BOOL)readPositioningTimeout {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0843" taskID:mk_sb_v2_taskReadLCPositioningTimeoutOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLCPositioningTimeoutWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.timeout = returnData[@"result"][@"timeout"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -93,8 +109,7 @@
 
 - (BOOL)configPositioningTimeout {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.timeout integerValue] byteLen:2];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0843" data:value taskID:mk_sb_v2_taskConfigLCPositioningTimeoutOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLCPositioningTimeout:[self.timeout integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -106,7 +121,7 @@
 
 - (BOOL)readPDOP {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0831" taskID:mk_sb_v2_taskReadLCPDOPOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLCPDOPWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.pdop = returnData[@"result"][@"pdop"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -119,8 +134,7 @@
 
 - (BOOL)configPDOP {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.pdop integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0831" data:value taskID:mk_sb_v2_taskConfigLCPDOPOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLCPDOP:[self.pdop integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -130,11 +144,11 @@
     return success;
 }
 
-- (BOOL)readExtrmeMode {
+- (BOOL)readGNSSStatelliteDataReportStatus {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0801" taskID:mk_sb_v2_taskReadLCGpsExtrmeModeStatusOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLCGNSSStatelliteDataReportStatusWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
-        self.extrmeMode = [returnData[@"result"][@"isOn"] boolValue];
+        self.gnss = [returnData[@"result"][@"isOn"] boolValue];
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -143,9 +157,59 @@
     return success;
 }
 
-- (BOOL)configExtrmeMode {
+- (BOOL)configGNSSStatelliteDataReportStatus {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0801" data:(self.extrmeMode ? @"01" : @"00") taskID:mk_sb_v2_taskConfigLCGpsExtrmeModeStatusOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLCGNSSStatelliteDataReportStatus:self.gnss sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readAltitudeReportStatus {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readLCAltitudeReportStatusWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.altitude = [returnData[@"result"][@"isOn"] boolValue];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configAltitudeReportStatus {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configLCAltitudeReportStatus:self.altitude sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)readFineFixTimeout {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_readLCFineFixTimeoutWithSucBlock:^(id  _Nonnull returnData) {
+        success = YES;
+        self.fineTimeout = returnData[@"result"][@"timeout"];
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configFineFixTimeout {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configLCFineFixTimeout:[self.fineTimeout integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -166,10 +230,13 @@
 }
 
 - (BOOL)validParams {
+    if (!ValidStr(self.pdop) || [self.pdop integerValue] < 5 || [self.pdop integerValue] > 100) {
+        return NO;
+    }
     if (!ValidStr(self.timeout) || [self.timeout integerValue] < 60 || [self.timeout integerValue] > 600) {
         return NO;
     }
-    if (!ValidStr(self.pdop) || [self.pdop integerValue] < 5 || [self.pdop integerValue] > 100) {
+    if (!ValidStr(self.fineTimeout) || [self.fineTimeout integerValue] < 5 || [self.fineTimeout integerValue] > 30) {
         return NO;
     }
     return YES;

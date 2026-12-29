@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBGatewayFilterV2Model ()
 
@@ -85,7 +85,7 @@
 #pragma mark - interface
 - (BOOL)readRssiFilter {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0B01" taskID:mk_sb_v2_taskReadGatewayRssiFilterOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayRssiFilterWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         //设备返回的是有符号数字，页面按字符串显示
         self.rssi = [NSString stringWithFormat:@"%ld",(long)[returnData[@"result"][@"rssi"] integerValue]];
@@ -100,8 +100,7 @@
 - (BOOL)configRssiFilter {
     __block BOOL success = NO;
     //RSSI为有符号数，按单字节补码下发
-    NSString *value = [MKBLEBaseSDKAdopter hexStringFromSignedNumber:[self.rssi integerValue]];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0B01" data:value taskID:mk_sb_v2_taskConfigGatewayRssiFilterOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayRssiFilter:[self.rssi integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -113,7 +112,7 @@
 
 - (BOOL)readFilterRelationship {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0B02" taskID:mk_sb_v2_taskReadGatewayFilterRelationshipOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayFilterRelationshipWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.relationship = [returnData[@"result"][@"relationship"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -126,8 +125,7 @@
 
 - (BOOL)configFilterRelationship {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.relationship byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0B02" data:value taskID:mk_sb_v2_taskConfigGatewayFilterRelationshipOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayFilterRelationship:self.relationship sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -139,7 +137,7 @@
 
 - (BOOL)readDeviceTypeFilter {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0B03" taskID:mk_sb_v2_taskReadGatewayDeviceTypeFilterOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayDeviceTypeFilterWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         NSArray *statusList = returnData[@"result"][@"statusList"];
         if (statusList.count >= 14) {
@@ -156,11 +154,7 @@
 
 - (BOOL)configDeviceTypeFilter {
     __block BOOL success = NO;
-    NSMutableString *value = [NSMutableString string];
-    for (NSNumber *status in self.deviceTypeList) {
-        [value appendString:([status boolValue] ? @"01" : @"00")];
-    }
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0B03" data:value taskID:mk_sb_v2_taskConfigGatewayDeviceTypeFilterOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayDeviceTypeFilter:self.deviceTypeList sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

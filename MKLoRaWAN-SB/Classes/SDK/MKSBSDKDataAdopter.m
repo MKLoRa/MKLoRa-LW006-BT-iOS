@@ -502,4 +502,170 @@
     }
 }
 
++ (NSString *)fetchBeaconContentString:(id <mk_sb_beaconContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_beaconContentProtocol)]) {
+        return @"";
+    }
+    NSString *string = [NSString stringWithFormat:@"%@%@%@%@%@",@"0000",(protocol.measured ? @"1" : @"0"),(protocol.minor ? @"1" : @"0"),(protocol.major ? @"1" : @"0"),(protocol.uuid ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:string];
+}
+
++ (NSString *)fetchUIDContentString:(id <mk_sb_uidContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_uidContentProtocol)]) {
+        return @"";
+    }
+    NSString *binary = [NSString stringWithFormat:@"%@%@%@%@",@"00000",(protocol.instanceID ? @"1" : @"0"),(protocol.namespaceID ? @"1" : @"0"),(protocol.measured ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:binary];
+}
+
++ (NSString *)fetchURLContentString:(id <mk_sb_urlContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_urlContentProtocol)]) {
+        return @"";
+    }
+    NSString *binary = [NSString stringWithFormat:@"%@%@%@",@"000000",(protocol.url ? @"1" : @"0"),(protocol.measured ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:binary];
+}
+
++ (NSString *)fetchTLMContentString:(id <mk_sb_tlmContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_tlmContentProtocol)]) {
+        return @"";
+    }
+    NSString *string = [NSString stringWithFormat:@"%@%@%@%@%@%@",@"000",(protocol.SEC_CNT ? @"1" : @"0"),(protocol.ADV_CNT ? @"1" : @"0"),(protocol.temperature ? @"1" : @"0"),(protocol.battery ? @"1" : @"0"),(protocol.version ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:string];
+}
+
++ (NSString *)fetchBXPBeaconContentString:(id <mk_sb_bxpBeaconContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_bxpBeaconContentProtocol)]) {
+        return @"";
+    }
+    //T004按位定义：Bit0 UUID / Bit1 Major / Bit2 Minor / Bit3 RSSI@1M / Bit4 TX Power / Bit5 ADV Interval
+    NSString *binary = [NSString stringWithFormat:@"%@%@%@%@%@%@%@%@",@"0",@"0",(protocol.advInterval ? @"1" : @"0"),(protocol.txPower ? @"1" : @"0"),(protocol.measured ? @"1" : @"0"),(protocol.minor ? @"1" : @"0"),(protocol.major ? @"1" : @"0"),(protocol.uuid ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:binary];
+}
+
++ (NSString *)fetchBXPDeviceInfoContentString:(id <mk_sb_bxpDeviceInfoContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_bxpDeviceInfoContentProtocol)]) {
+        return @"";
+    }
+    NSString *string = [NSString stringWithFormat:@"%@%@%@%@%@%@%@%@",(protocol.deviceName ? @"1" : @"0"),(protocol.firmwareVersion ? @"1" : @"0"),(protocol.switchStatus ? @"1" : @"0"),(protocol.deviceProperty ? @"1" : @"0"),(protocol.battery ? @"1" : @"0"),(protocol.advInterval ? @"1" : @"0"),(protocol.rangingData ? @"1" : @"0"),(protocol.txPower ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:string];
+}
+
++ (NSString *)fetchBXPACCContentString:(id <mk_sb_bxpACCContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_bxpACCContentProtocol)]) {
+        return @"";
+    }
+    NSString *string = [NSString stringWithFormat:@"%@%@%@%@%@%@%@%@",(protocol.axisData ? @"1" : @"0"),(protocol.motionThreshold ? @"1" : @"0"),(protocol.fullScale ? @"1" : @"0"),(protocol.sampleRate ? @"1" : @"0"),(protocol.battery ? @"1" : @"0"),(protocol.advInterval ? @"1" : @"0"),(protocol.rangingData ? @"1" : @"0"),(protocol.txPower ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:string];
+}
+
++ (NSString *)fetchBXPTHContentString:(id <mk_sb_bxpTHContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_bxpTHContentProtocol)]) {
+        return @"";
+    }
+    NSString *string = [NSString stringWithFormat:@"%@%@%@%@%@%@%@",@"00",(protocol.humidity ? @"1" : @"0"),(protocol.temperature ? @"1" : @"0"),(protocol.battery ? @"1" : @"0"),(protocol.advInterval ? @"1" : @"0"),(protocol.rangingData ? @"1" : @"0"),(protocol.txPower ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:string];
+}
+
++ (NSString *)fetchBXPButtonContentString:(id <mk_sb_bxpButtonContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_bxpButtonContentProtocol)]) {
+        return @"";
+    }
+    //T004按位定义(共2字节)：
+    //Bit0 FrameType / Bit1 StatusFlag / Bit2 TriggerCount / Bit3 DeviceID / Bit4 FirmwareType
+    //Bit5 DeviceName / Bit6 FullScale / Bit7 MotionThreshold / Bit8 三轴数据 / Bit9 Temperature
+    //Bit10 Ranging Data / Bit11 Battery Voltage / Bit12 TX Power
+    NSString *binary = [NSString stringWithFormat:@"%@%@%@%@%@%@%@%@%@%@%@%@%@%@%@%@",@"0",@"0",@"0",(protocol.txPower ? @"1" : @"0"),(protocol.battery ? @"1" : @"0"),(protocol.rangingData ? @"1" : @"0"),(protocol.temperature ? @"1" : @"0"),(protocol.axisData ? @"1" : @"0"),(protocol.motionThreshold ? @"1" : @"0"),(protocol.fullScale ? @"1" : @"0"),(protocol.deviceName ? @"1" : @"0"),(protocol.firmwareType ? @"1" : @"0"),(protocol.deviceID ? @"1" : @"0"),(protocol.triggerCount ? @"1" : @"0"),(protocol.statusFlag ? @"1" : @"0"),(protocol.frameType ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:binary];
+}
+
++ (NSString *)fetchNanoBeaconContentString:(id <mk_sb_nanoBeaconProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_nanoBeaconProtocol)]) {
+        return @"";
+    }
+    NSString *string = [NSString stringWithFormat:@"%@%@%@%@%@%@%@",@"00",(protocol.triggerStatus ? @"1" : @"0"),(protocol.secCnt ? @"1" : @"0"),(protocol.temperature ? @"1" : @"0"),(protocol.voltage ? @"1" : @"0"),(protocol.advType ? @"1" : @"0"),(protocol.mfgID ? @"1" : @"0")];
+    
+    return [MKBLEBaseSDKAdopter getHexByBinary:string];
+}
+
++ (NSString *)fetchBXPTagContentString:(id <mk_sb_bxpTagContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_bxpTagContentProtocol)]) {
+        return @"";
+    }
+    NSString *lowString = [NSString stringWithFormat:@"%@%@%@%@%@%@%@%@",(protocol.tagID ? @"1" : @"0"),(protocol.battery ? @"1" : @"0"),(protocol.humidity ? @"1" : @"0"),(protocol.temperature ? @"1" : @"0"),(protocol.axisData ? @"1" : @"0"),(protocol.motionCount ? @"1" : @"0"),(protocol.hallCount ? @"1" : @"0"),(protocol.sensorStatus ? @"1" : @"0")];
+    NSString *highString = [NSString stringWithFormat:@"%@%@",@"0000000",(protocol.deviceName ? @"1" : @"0")];
+    NSString *hexLow = [MKBLEBaseSDKAdopter getHexByBinary:lowString];
+    NSString *hexHigh = [MKBLEBaseSDKAdopter getHexByBinary:highString];
+    return [hexHigh stringByAppendingString:hexLow];
+}
+
++ (NSString *)fetchBXPTofContentString:(id <mk_sb_bxpTofContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_bxpTofContentProtocol)]) {
+        return @"";
+    }
+    NSString *string = [NSString stringWithFormat:@"%@%@%@%@%@%@%@%@",@"0",(protocol.deviceName ? @"1" : @"0"),(protocol.subType ? @"1" : @"0"),(protocol.user ? @"1" : @"0"),(protocol.ranging ? @"1" : @"0"),(protocol.battery ? @"1" : @"0"),(protocol.beacon ? @"1" : @"0"),(protocol.mfg ? @"1" : @"0")];
+    return [MKBLEBaseSDKAdopter getHexByBinary:string];
+}
+
++ (NSString *)fetchBXPPirContentString:(id <mk_sb_bxpPirContentProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_bxpPirContentProtocol)]) {
+        return @"";
+    }
+    NSString *lowString = [NSString stringWithFormat:@"%@%@%@%@%@%@%@%@",(protocol.rssi1m ? @"1" : @"0"),(protocol.minor ? @"1" : @"0"),(protocol.major ? @"1" : @"0"),(protocol.battery ? @"1" : @"0"),(protocol.sensorDetection ? @"1" : @"0"),(protocol.sensorSensitivity ? @"1" : @"0"),(protocol.doorStatus ? @"1" : @"0"),(protocol.pirDelayResponse ? @"1" : @"0")];
+    NSString *highString = [NSString stringWithFormat:@"%@%@",@"0000000",(protocol.deviceName ? @"1" : @"0")];
+    NSString *hexLow = [MKBLEBaseSDKAdopter getHexByBinary:lowString];
+    NSString *hexHigh = [MKBLEBaseSDKAdopter getHexByBinary:highString];
+    return [hexHigh stringByAppendingString:hexLow];
+}
+
++ (BOOL)isConfirmOtherBlockProtocol:(id <mk_sb_otherTypeBlockDataProtocol>)protocol {
+    if (![protocol conformsToProtocol:@protocol(mk_sb_otherTypeBlockDataProtocol)]) {
+        return NO;
+    }
+    if (!MKValidStr(protocol.dataType)) {
+        //新需求，DataType为空等同于00，
+        protocol.dataType = @"00";
+    }
+    if (!MKValidStr(protocol.dataType) || protocol.dataType.length != 2 || ![MKBLEBaseSDKAdopter checkHexCharacter:protocol.dataType]) {
+        return NO;
+    }
+    
+    if (protocol.minIndex < 1 || protocol.minIndex > 29 || protocol.maxIndex < 1 || protocol.maxIndex > 29) {
+        return NO;
+    }
+    if (protocol.maxIndex < protocol.minIndex) {
+        return NO;
+    }
+    
+    return YES;
+}
+
++ (NSArray *)parseOtherBlockOptionList:(NSString *)content {
+    if (!MKValidStr(content) || content.length < 6) {
+        return @[];
+    }
+    NSInteger totalNumber = (content.length / 6);
+    if (content.length % 6 != 0) {
+        totalNumber ++;
+    }
+    NSMutableArray *dataList = [NSMutableArray array];
+    for (NSInteger i = 0; i < totalNumber; i ++) {
+        
+        NSString *subContent = [content substringWithRange:NSMakeRange(i * 6, 6)];
+        
+        NSString *type = [subContent substringWithRange:NSMakeRange(0, 2)];
+        NSString *start = [MKBLEBaseSDKAdopter getDecimalStringWithHex:subContent range:NSMakeRange(2, 2)];
+        NSString *end = [MKBLEBaseSDKAdopter getDecimalStringWithHex:subContent range:NSMakeRange(4, 2)];
+        
+        NSDictionary *dataDic = @{
+            @"type":type,
+            @"start":start,
+            @"end":end,
+        };
+        
+        [dataList addObject:dataDic];
+    }
+    return dataList;
+}
+
 @end

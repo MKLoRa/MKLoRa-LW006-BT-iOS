@@ -9,8 +9,8 @@
 
 #import "MKMacroDefines.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBIndicatorSettingsV2Model ()
 

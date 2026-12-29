@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBGatewaySettingV2Model ()
 
@@ -84,7 +84,7 @@
 #pragma mark - interface
 - (BOOL)readStrategy {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0701" taskID:mk_sb_v2_taskReadGatewayStrategyOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayStrategyWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.strategy = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -97,7 +97,7 @@
 
 - (BOOL)readFilter {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0702" taskID:mk_sb_v2_taskReadGatewayDuplicateFilterOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayDuplicateFilterWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.filter = [returnData[@"result"][@"filter"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -110,8 +110,7 @@
 
 - (BOOL)configFilter {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.filter byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0702" data:value taskID:mk_sb_v2_taskConfigGatewayDuplicateFilterOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayDuplicateFilter:self.filter sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -123,7 +122,7 @@
 
 - (BOOL)readRetainStrategy {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0703" taskID:mk_sb_v2_taskReadGatewayRetainStrategyOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayRetainStrategyWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.retainStrategy = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -136,8 +135,7 @@
 
 - (BOOL)configRetainStrategy {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.retainStrategy byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0703" data:value taskID:mk_sb_v2_taskConfigGatewayRetainStrategyOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayRetainStrategy:self.retainStrategy sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -149,7 +147,7 @@
 
 - (BOOL)readMaxReportLength {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0704" taskID:mk_sb_v2_taskReadGatewayMaxReportLengthOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayMaxReportLengthWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.maxLength = [returnData[@"result"][@"length"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -162,8 +160,7 @@
 
 - (BOOL)configMaxReportLength {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.maxLength byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0704" data:value taskID:mk_sb_v2_taskConfigGatewayMaxReportLengthOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayMaxReportLength:self.maxLength sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -175,7 +172,7 @@
 
 - (BOOL)readBXPSeparateReport {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0705" taskID:mk_sb_v2_taskReadGatewayBXPSeparateReportOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayBXPSeparateReportWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.bxpSeparateReport = [returnData[@"result"][@"isOn"] boolValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -188,8 +185,7 @@
 
 - (BOOL)configBXPSeparateReport {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:(self.bxpSeparateReport ? 1 : 0) byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0705" data:value taskID:mk_sb_v2_taskConfigGatewayBXPSeparateReportOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayBXPSeparateReport:(self.bxpSeparateReport ? 1 : 0) sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

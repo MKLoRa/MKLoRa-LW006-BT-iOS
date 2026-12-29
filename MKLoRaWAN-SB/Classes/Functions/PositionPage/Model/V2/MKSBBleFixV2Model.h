@@ -11,6 +11,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSBBleFixV2Model : MKSBBleFixDataModel
 
+/// Scanning Type/PHY
+@property (nonatomic, assign)NSInteger phy;
+
 @end
 
 NS_ASSUME_NONNULL_END

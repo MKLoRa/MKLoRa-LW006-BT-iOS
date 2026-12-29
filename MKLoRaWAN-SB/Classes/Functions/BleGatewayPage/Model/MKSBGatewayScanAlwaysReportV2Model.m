@@ -13,8 +13,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBGatewayScanAlwaysReportV2Model ()
 
@@ -23,6 +23,7 @@
 @property (nonatomic, strong)dispatch_semaphore_t v2Semaphore;
 
 @end
+
 
 @implementation MKSBGatewayScanAlwaysReportV2Model
 
@@ -63,7 +64,7 @@
 #pragma mark - interface
 - (BOOL)readReportTimePoint {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0730" taskID:mk_sb_v2_taskReadGatewayScanAlwaysReportTimePointOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayScanAlwaysReportTimePointWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.pointList = [self timePointListWithPointList:returnData[@"result"][@"pointList"]];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -76,8 +77,7 @@
 
 - (BOOL)configReportTimePoint:(NSArray <MKLoRaScanTimePointModel *>*)pointList {
     __block BOOL success = NO;
-    NSString *value = [self timePointHexStringWithPointList:pointList];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0730" data:value taskID:mk_sb_v2_taskConfigGatewayScanAlwaysReportTimePointOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayScanAlwaysReportTimePoint:(NSArray <mk_sb_gatewayTimePointProtocol> *)pointList sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -122,24 +122,6 @@
         [tempList addObject:pointModel];
     }
     return [NSArray arrayWithArray:tempList];
-}
-
-/// 页面上的时间点转换成设备需要的hex字符串，无时间点时下发空数据
-- (NSString *)timePointHexStringWithPointList:(NSArray <MKLoRaScanTimePointModel *>*)pointList {
-    if (!pointList.count) {
-        return @"";
-    }
-    NSMutableString *dataString = [NSMutableString string];
-    for (NSInteger i = 0; i < pointList.count; i ++) {
-        MKLoRaScanTimePointModel *pointModel = pointList[i];
-        NSInteger value = ((pointModel.hour % 24) * 60 + pointModel.minuteGear * 10) / 10;
-        if (pointModel.hour == 24 || value == 0) {
-            //0点0分按照协议用144表示当天24:00
-            value = 144;
-        }
-        [dataString appendString:[MKBLEBaseSDKAdopter fetchHexValue:value byteLen:1]];
-    }
-    return dataString;
 }
 
 - (void)operationFailedBlockWithMsg:(NSString *)msg block:(void (^)(NSError *error))block {

@@ -13,8 +13,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBGatewayScanAlwaysV2Model ()
 
@@ -61,7 +61,7 @@
 #pragma mark - interface
 - (BOOL)readReportInterval {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0720" taskID:mk_sb_v2_taskReadGatewayScanAlwaysReportIntervalOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readGatewayScanAlwaysReportIntervalWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.interval = returnData[@"result"][@"interval"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -74,8 +74,7 @@
 
 - (BOOL)configReportInterval {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.interval integerValue] byteLen:2];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0720" data:value taskID:mk_sb_v2_taskConfigGatewayScanAlwaysReportIntervalOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayScanAlwaysReportInterval:[self.interval integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

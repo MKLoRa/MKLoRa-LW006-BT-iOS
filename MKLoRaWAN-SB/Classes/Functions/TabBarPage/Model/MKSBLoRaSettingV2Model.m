@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBLoRaSettingV2Model ()
 
@@ -66,24 +66,23 @@
             });
             return;
         }
-        if (self.currentRegion == 1 || self.currentRegion == 2 || self.currentRegion == 8) {
-            //AU915、CN470、US915
+        if (self.currentRegion == 1 || self.currentRegion == 8) {
+            //AU915、US915
             if (![self readCHValue]) {
                 [self operationFailedBlockWithMsg:@"Read CH Error" block:failedBlock];
                 return;
             }
         }
-        if (self.currentRegion == 3 || self.currentRegion == 4 || self.currentRegion == 5 || self.currentRegion == 9) {
-            //CN779、EU433、EU868、RU864
+        if (self.currentRegion == 5 || self.currentRegion == 9) {
+            //EU868、RU864
             if (![self readDutyStatus]) {
                 [self operationFailedBlockWithMsg:@"Read Duty Cycle Error" block:failedBlock];
                 return;
             }
         }
-        if (self.currentRegion == 2 || self.currentRegion == 3
-            || self.currentRegion == 4 || self.currentRegion == 5 || self.currentRegion == 6
+        if (self.currentRegion == 5 || self.currentRegion == 6
             || self.currentRegion == 7 || self.currentRegion == 9) {
-            //CN470、CN779、EU433、EU868、KR920、IN865、RU864
+            //EU868、KR920、IN865、RU864
             if (![self readJoinValue]) {
                 [self operationFailedBlockWithMsg:@"Read DR For Join Error" block:failedBlock];
                 return;
@@ -164,24 +163,23 @@
             });
             return;
         }
-        if (self.currentRegion == 1 || self.currentRegion == 2 || self.currentRegion == 8) {
-            //AU915、CN470、US915
+        if (self.currentRegion == 1 || self.currentRegion == 8) {
+            //AU915、US915
             if (![self configCHValue]) {
                 [self operationFailedBlockWithMsg:@"Config CH Error" block:failedBlock];
                 return;
             }
         }
-        if (self.currentRegion == 3 || self.currentRegion == 4 || self.currentRegion == 5 || self.currentRegion == 9) {
-            //CN779、EU433、EU868、RU864
+        if (self.currentRegion == 5 || self.currentRegion == 9) {
+            //EU868、RU864
             if (![self configDutyStatus]) {
                 [self operationFailedBlockWithMsg:@"Config Duty Cycle Error" block:failedBlock];
                 return;
             }
         }
-        if (self.currentRegion == 2 || self.currentRegion == 3
-            || self.currentRegion == 4 || self.currentRegion == 5 || self.currentRegion == 6
+        if (self.currentRegion == 5 || self.currentRegion == 6
             || self.currentRegion == 7 || self.currentRegion == 9) {
-            //CN470、CN779、EU433、EU868、KR920、IN865、RU864
+            //EU868、KR920、IN865、RU864
             if (![self configJoinValue]) {
                 [self operationFailedBlockWithMsg:@"Config DR For Join Error" block:failedBlock];
                 return;
@@ -214,7 +212,7 @@
 #pragma mark - interface
 - (BOOL)readModem {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0502" taskID:mk_sb_v2_taskReadLorawanModemOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanModemWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         //协议原值：1:ABP，2:OTAA
         self.modem = [returnData[@"result"][@"modem"] integerValue];
@@ -228,8 +226,7 @@
 
 - (BOOL)configModem {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.modem byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0502" data:value taskID:mk_sb_v2_taskConfigLorawanModemOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanModem:self.modem sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -241,9 +238,10 @@
 
 - (BOOL)readRegion {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0501" taskID:mk_sb_v2_taskReadLorawanRegionOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanRegionWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
-        self.region = [returnData[@"result"][@"region"] integerValue];
+        //设备返回的是协议region值，需要换算成列表下标（CN470、CN779、EU433已不支持）
+        self.region = [self regionIndexWithRegionValue:[returnData[@"result"][@"region"] integerValue]];
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -254,8 +252,7 @@
 
 - (BOOL)configRegion {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.currentRegion byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0501" data:value taskID:mk_sb_v2_taskConfigLorawanRegionOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanRegion:self.currentRegion sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -267,7 +264,7 @@
 
 - (BOOL)readDevEUI {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0503" taskID:mk_sb_v2_taskReadLorawanDEVEUIOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanDEVEUIWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.devEUI = returnData[@"result"][@"devEUI"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -280,7 +277,7 @@
 
 - (BOOL)configDevEUI {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0503" data:self.devEUI taskID:mk_sb_v2_taskConfigLorawanDEVEUIOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanDEVEUI:self.devEUI sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -292,7 +289,7 @@
 
 - (BOOL)readAppEUI {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0504" taskID:mk_sb_v2_taskReadLorawanAPPEUIOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanAPPEUIWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.appEUI = returnData[@"result"][@"appEUI"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -305,7 +302,7 @@
 
 - (BOOL)configAppEUI {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0504" data:self.appEUI taskID:mk_sb_v2_taskConfigLorawanAPPEUIOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanAPPEUI:self.appEUI sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -317,7 +314,7 @@
 
 - (BOOL)readAppKey {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0505" taskID:mk_sb_v2_taskReadLorawanAPPKEYOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanAPPKEYWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.appKey = returnData[@"result"][@"appKey"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -330,7 +327,7 @@
 
 - (BOOL)configAppKey {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0505" data:self.appKey taskID:mk_sb_v2_taskConfigLorawanAPPKEYOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanAPPKEY:self.appKey sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -342,7 +339,7 @@
 
 - (BOOL)readDevAddr {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0506" taskID:mk_sb_v2_taskReadLorawanDEVADDROperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanDEVADDRWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.devAddr = returnData[@"result"][@"devAddr"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -355,7 +352,7 @@
 
 - (BOOL)configDevAddr {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0506" data:self.devAddr taskID:mk_sb_v2_taskConfigLorawanDEVADDROperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanDEVADDR:self.devAddr sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -367,7 +364,7 @@
 
 - (BOOL)readAppSkey {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0507" taskID:mk_sb_v2_taskReadLorawanAPPSKEYOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanAPPSKEYWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.appSKey = returnData[@"result"][@"appSkey"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -380,7 +377,7 @@
 
 - (BOOL)configAppSkey {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0507" data:self.appSKey taskID:mk_sb_v2_taskConfigLorawanAPPSKEYOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanAPPSKEY:self.appSKey sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -392,7 +389,7 @@
 
 - (BOOL)readNwkSkey {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0508" taskID:mk_sb_v2_taskReadLorawanNWKSKEYOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanNWKSKEYWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.nwkSKey = returnData[@"result"][@"nwkSkey"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -405,7 +402,7 @@
 
 - (BOOL)configNwkSkey {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0508" data:self.nwkSKey taskID:mk_sb_v2_taskConfigLorawanNWKSKEYOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanNWKSKEY:self.nwkSKey sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -417,7 +414,7 @@
 
 - (BOOL)readCHValue {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0520" taskID:mk_sb_v2_taskReadLorawanCHOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanCHWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.CHL = [returnData[@"result"][@"CHL"] integerValue];
         self.CHH = [returnData[@"result"][@"CHH"] integerValue];
@@ -431,11 +428,7 @@
 
 - (BOOL)configCHValue {
     __block BOOL success = NO;
-    //第一字节为范围低值，第二字节为范围高值
-    NSString *value = [NSString stringWithFormat:@"%@%@",
-                       [MKBLEBaseSDKAdopter fetchHexValue:self.CHL byteLen:1],
-                       [MKBLEBaseSDKAdopter fetchHexValue:self.CHH byteLen:1]];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0520" data:value taskID:mk_sb_v2_taskConfigLorawanCHOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanCH:self.CHL chh:self.CHH sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -447,7 +440,7 @@
 
 - (BOOL)readDutyStatus {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0523" taskID:mk_sb_v2_taskReadLorawanDutyCycleOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanDutyCycleWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.dutyIsOn = [returnData[@"result"][@"isOn"] boolValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -460,7 +453,7 @@
 
 - (BOOL)configDutyStatus {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0523" data:(self.dutyIsOn ? @"01" : @"00") taskID:mk_sb_v2_taskConfigLorawanDutyCycleOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanDutyCycle:self.dutyIsOn sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -472,7 +465,7 @@
 
 - (BOOL)readJoinValue {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0521" taskID:mk_sb_v2_taskReadLorawanJoinDROperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanJoinDRWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.join = [returnData[@"result"][@"DR"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -485,8 +478,7 @@
 
 - (BOOL)configJoinValue {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.join byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0521" data:value taskID:mk_sb_v2_taskConfigLorawanJoinDROperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanJoinDR:self.join sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -498,7 +490,7 @@
 
 - (BOOL)readUplinkStrategy {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0522" taskID:mk_sb_v2_taskReadLorawanUplinkStrategyOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanUplinkStrategyWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.adrIsOn = [returnData[@"result"][@"isOn"] boolValue];
         self.DRL = [returnData[@"result"][@"DRL"] integerValue];
@@ -515,13 +507,11 @@
 
 - (BOOL)configUplinkStrategy {
     __block BOOL success = NO;
-    //BYTE1:ADR开关，BYTE2:发送次数(1/2)，BYTE3~BYTE4:DR范围(BYTE3为小值)
-    NSString *value = [NSString stringWithFormat:@"%@%@%@%@",
-                       [MKBLEBaseSDKAdopter fetchHexValue:(self.adrIsOn ? 1 : 0) byteLen:1],
-                       [MKBLEBaseSDKAdopter fetchHexValue:(self.transmissions + 1) byteLen:1],
-                       [MKBLEBaseSDKAdopter fetchHexValue:self.DRL byteLen:1],
-                       [MKBLEBaseSDKAdopter fetchHexValue:self.DRH byteLen:1]];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0522" data:value taskID:mk_sb_v2_taskConfigLorawanUplinkStrategyOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanUplinkStrategy:self.adrIsOn
+                                         transmissions:self.transmissions
+                                                   DRL:self.DRL
+                                                   DRH:self.DRH
+                                              sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -533,7 +523,7 @@
 
 - (BOOL)readACKLimit {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"050A" taskID:mk_sb_v2_taskReadLorawanADRACKLimitOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanADRACKLimitWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.ackLimit = returnData[@"result"][@"value"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -546,8 +536,7 @@
 
 - (BOOL)configACKLimit {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.ackLimit integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"050A" data:value taskID:mk_sb_v2_taskConfigLorawanADRACKLimitOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanADRACKLimit:[self.ackLimit integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -559,7 +548,7 @@
 
 - (BOOL)readACKDelay {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"050B" taskID:mk_sb_v2_taskReadLorawanADRACKDelayOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanADRACKDelayWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.ackDelay = returnData[@"result"][@"value"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -572,8 +561,7 @@
 
 - (BOOL)configACKDelay {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.ackDelay integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"050B" data:value taskID:mk_sb_v2_taskConfigLorawanADRACKDelayOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanADRACKDelay:[self.ackDelay integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -635,17 +623,20 @@
     if (self.currentRegion < 0 || self.currentRegion > 13) {
         return NO;
     }
+    if (self.currentRegion == 2 || self.currentRegion == 3 || self.currentRegion == 4) {
+        //CN470、CN779、EU433不再支持
+        return NO;
+    }
     if (self.needAdvanceSetting) {
-        if (self.currentRegion == 1 || self.currentRegion == 2 || self.currentRegion == 8) {
-            if (self.CHL < 0 || self.CHL > 95 || self.CHH < self.CHL || self.CHH > 95) {
+        if (self.currentRegion == 1 || self.currentRegion == 8) {
+            //AU915、US915
+            if (self.CHL < 0 || self.CHL > 63 || self.CHH < self.CHL || self.CHH > 63) {
                 return NO;
             }
         }
-        if (self.currentRegion == 0 || self.currentRegion == 2 || self.currentRegion == 3
-            || self.currentRegion == 4 || self.currentRegion == 5 || self.currentRegion == 6 || self.currentRegion == 7
-            || self.currentRegion == 10
-            || self.currentRegion == 11 || self.currentRegion == 12 || self.currentRegion == 13) {
-            //AS923、CN470、CN779、EU433、EU868、KR920、IN865、RU864、AS923-1~4
+        if (self.currentRegion == 5 || self.currentRegion == 6
+            || self.currentRegion == 7 || self.currentRegion == 9) {
+            //EU868、KR920、IN865、RU864
             if (self.join < 0 || self.join > 5) {
                 return NO;
             }
@@ -664,6 +655,98 @@
         }
     }
     return YES;
+}
+
+#pragma mark - private method
+- (NSInteger)regionIndexWithRegionValue:(NSInteger)regionValue {
+    //协议region值 0:AS923 1:AU915 5:EU868 6:KR920 7:IN865 8:US915 9:RU864 10~13:AS923-1~4
+    switch (regionValue) {
+        case 0:
+            return 0;
+        case 1:
+            return 1;
+        case 5:
+            return 2;
+        case 6:
+            return 3;
+        case 7:
+            return 4;
+        case 8:
+            return 5;
+        case 9:
+            return 6;
+        case 10:
+            return 7;
+        case 11:
+            return 8;
+        case 12:
+            return 9;
+        case 13:
+            return 10;
+        default:
+            //CN470、CN779、EU433已不支持，按AS923处理
+            return 0;
+    }
+}
+
+#pragma mark - override
+- (void)configAdvanceSettingDefaultParams {
+    //协议region值：0:AS923 1:AU915 5:EU868 6:KR920 7:IN865 8:US915 9:RU864 10~13:AS923-1~4
+    self.CHL = 0;
+    if (self.currentRegion == 1 || self.currentRegion == 8) {
+        //AU915、US915
+        self.CHL = 8;
+        self.CHH = 15;
+    }else if (self.currentRegion == 5 || self.currentRegion == 6 || self.currentRegion == 7) {
+        //EU868、KR920、IN865
+        self.CHH = 2;
+    }else if (self.currentRegion == 0 || self.currentRegion == 9
+              || self.currentRegion == 10 || self.currentRegion == 11
+              || self.currentRegion == 12 || self.currentRegion == 13) {
+        //AS923、RU864、AS923-1、AS923-2、AS923-3、AS923-4
+        self.CHH = 1;
+    }
+    self.dutyIsOn = NO;
+    self.adrIsOn = YES;
+    if (self.currentRegion == 0 || self.currentRegion == 1
+        || self.currentRegion == 10 || self.currentRegion == 11
+        || self.currentRegion == 12 || self.currentRegion == 13) {
+        //AS923、AU915、AS923-1、AS923-2、AS923-3、AS923-4
+        self.join = 2;
+        self.DRL = 2;
+        self.DRH = 2;
+    }else {
+        self.join = 0;
+        self.DRL = 0;
+        self.DRH = 0;
+    }
+}
+
+- (NSArray <NSString *>*)RegionList {
+    if (self.platform != 0) {
+        //MOKO IoT DM
+        return [super RegionList];
+    }
+    //LW006-N仅支持以下11个频段，CN470、CN779、EU433已不支持
+    return @[@"AS923",@"AU915",@"EU868",@"KR920",@"IN865",@"US915",@"RU864",@"AS923-1",@"AS923-2",@"AS923-3",@"AS923-4"];
+}
+
+- (NSInteger)currentRegion {
+    if (self.platform != 0) {
+        //MOKO IoT DM
+        return [super currentRegion];
+    }
+    //region为列表下标，需要换算成协议region值
+    NSArray <NSNumber *>*valueList = @[@(0),@(1),@(5),@(6),@(7),@(8),@(9),@(10),@(11),@(12),@(13)];
+    if (self.region < 0 || self.region >= valueList.count) {
+        return self.region;
+    }
+    return [valueList[self.region] integerValue];
+}
+
+- (NSInteger)canonicalRegion {
+    //页面按标准region值控制CH、Duty-cycle、DR For Join的显示
+    return self.currentRegion;
 }
 
 #pragma mark - getter

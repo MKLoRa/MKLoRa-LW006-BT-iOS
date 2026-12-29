@@ -11,8 +11,19 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
+
+#import "MKLoRaPayloadContentController.h"
+
+#import "MKFilterByMacController.h"
+#import "MKFilterByAdvNameController.h"
+#import "MKFilterByRawDataController.h"
+
+#import "MKSBPayloadContentV2Model.h"
+#import "MKSBFilterByMacV2Model.h"
+#import "MKSBFilterByAdvNameV2Model.h"
+#import "MKSBFilterByRawDataV2Model.h"
 
 @interface MKSBBleFixV2Model ()
 
@@ -23,6 +34,8 @@
 @end
 
 @implementation MKSBBleFixV2Model
+
+@synthesize phy = _phy;
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.v2ReadQueue, ^{
@@ -96,10 +109,50 @@
     });
 }
 
+#pragma mark - section5: Report Contents
+
+- (BOOL)hasPayloadContentsSection {
+    return YES;
+}
+
+- (NSString *)payloadContentsTitle {
+    return @"Report Contents Selection";
+}
+
+- (void)pushPayloadContentsControllerWithNav:(UINavigationController *)nav {
+    MKLoRaPayloadContentController *vc = [[MKLoRaPayloadContentController alloc] init];
+    vc.protocol = [[MKSBPayloadContentV2Model alloc] init];
+    [nav pushViewController:vc animated:YES];
+}
+
+#pragma mark - section2~4: filters
+
+- (void)pushFilterByMACControllerWithNav:(UINavigationController *)nav {
+    MKFilterByMacController *vc = [[MKFilterByMacController alloc] init];
+    MKSBFilterByMacV2Model *model = [[MKSBFilterByMacV2Model alloc] init];
+    model.pageTitle = @"Filter by MAC";
+    vc.protocol = model;
+    [nav pushViewController:vc animated:YES];
+}
+
+- (void)pushFilterByAdvNameControllerWithNav:(UINavigationController *)nav {
+    MKFilterByAdvNameController *vc = [[MKFilterByAdvNameController alloc] init];
+    MKSBFilterByAdvNameV2Model *model = [[MKSBFilterByAdvNameV2Model alloc] init];
+    model.pageTitle = @"Filter by ADV Name";
+    vc.protocol = model;
+    [nav pushViewController:vc animated:YES];
+}
+
+- (void)pushFilterByRawDataControllerWithNav:(UINavigationController *)nav {
+    MKSBFilterByRawDataV2Model *model = [[MKSBFilterByRawDataV2Model alloc] init];
+    MKFilterByRawDataController *vc = [[MKFilterByRawDataController alloc] initWithProtocol:model];
+    [nav pushViewController:vc animated:YES];
+}
+
 #pragma mark - interface
 - (BOOL)readBlePositioningTimeout {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0821" taskID:mk_sb_v2_taskReadBlePositioningTimeoutOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readBlePositioningTimeoutWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.timeout = returnData[@"result"][@"timeout"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -112,8 +165,7 @@
 
 - (BOOL)configBlePositioningTimeout {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.timeout integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0821" data:value taskID:mk_sb_v2_taskConfigBlePositioningTimeoutOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configBlePositioningTimeout:[self.timeout integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -125,7 +177,7 @@
 
 - (BOOL)readBlePositioningMac {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0822" taskID:mk_sb_v2_taskReadBlePositioningNumberOfMacOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readBlePositioningNumberOfMacWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.number = returnData[@"result"][@"number"];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -138,8 +190,7 @@
 
 - (BOOL)configBlePositioningMac {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.number integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0822" data:value taskID:mk_sb_v2_taskConfigBlePositioningNumberOfMacOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configBlePositioningNumberOfMac:[self.number integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -151,7 +202,7 @@
 
 - (BOOL)readBlePriority {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0820" taskID:mk_sb_v2_taskReadBluetoothFixMechanismOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readBluetoothFixMechanismWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.priority = [returnData[@"result"][@"priority"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -164,8 +215,7 @@
 
 - (BOOL)configBlePriority {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.priority byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0820" data:value taskID:mk_sb_v2_taskConfigBluetoothFixMechanismOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configBluetoothFixMechanism:self.priority sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -177,7 +227,7 @@
 
 - (BOOL)readFilterRssi {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0401" taskID:mk_sb_v2_taskReadRssiFilterValueOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readRssiFilterValueWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.rssi = [returnData[@"result"][@"rssi"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -190,8 +240,7 @@
 
 - (BOOL)configFilterRssi {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter hexStringFromSignedNumber:self.rssi];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0401" data:value taskID:mk_sb_v2_taskConfigRssiFilterValueOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configRssiFilterValue:self.rssi sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -203,7 +252,7 @@
 
 - (BOOL)readPHYMode {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0400" taskID:mk_sb_v2_taskReadScanningPHYTypeOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readScanningPHYTypeWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.phy = [returnData[@"result"][@"phyType"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -216,8 +265,7 @@
 
 - (BOOL)configPHYMode {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.phy byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0400" data:value taskID:mk_sb_v2_taskConfigScanningPHYTypeOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configScanningPHYType:self.phy sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -229,7 +277,7 @@
 
 - (BOOL)readFilterRelationship {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0402" taskID:mk_sb_v2_taskReadFilterRelationshipOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readFilterRelationshipWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.relationship = [returnData[@"result"][@"relationship"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -242,8 +290,7 @@
 
 - (BOOL)configFilterRelationship {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.relationship byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0402" data:value taskID:mk_sb_v2_taskConfigFilterRelationshipOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configFilterRelationship:self.relationship sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

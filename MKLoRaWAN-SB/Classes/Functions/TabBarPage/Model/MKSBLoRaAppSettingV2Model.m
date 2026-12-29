@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 #import "MKSBMessageTypeV2Controller.h"
 
@@ -69,7 +69,7 @@
 #pragma mark - interface
 - (BOOL)readTimeSyncInterval {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0540" taskID:mk_sb_v2_taskReadLorawanTimeSyncIntervalOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanTimeSyncIntervalWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         //单位：小时，0为不启用
         self.timeSyncInterval = returnData[@"result"][@"interval"];
@@ -83,8 +83,7 @@
 
 - (BOOL)configTimeSyncInterval {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.timeSyncInterval integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0540" data:value taskID:mk_sb_v2_taskConfigLorawanTimeSyncIntervalOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanTimeSyncInterval:[self.timeSyncInterval integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -96,7 +95,7 @@
 
 - (BOOL)readNetworkCheckInterval {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0541" taskID:mk_sb_v2_taskReadLorawanNetworkCheckIntervalOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readLorawanNetworkCheckIntervalWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         //单位：小时，0为不启用
         self.checkInterval = returnData[@"result"][@"interval"];
@@ -110,8 +109,7 @@
 
 - (BOOL)configNetworkCheckInterval {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:[self.checkInterval integerValue] byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0541" data:value taskID:mk_sb_v2_taskConfigLorawanNetworkCheckIntervalOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configLorawanNetworkCheckInterval:[self.checkInterval integerValue] sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

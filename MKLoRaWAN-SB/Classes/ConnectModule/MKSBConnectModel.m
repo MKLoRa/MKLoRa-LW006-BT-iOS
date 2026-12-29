@@ -12,6 +12,9 @@
 
 #import "MKMacroDefines.h"
 
+#import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
+
 #import "MKSBSDK.h"
 
 @interface MKSBConnectModel ()

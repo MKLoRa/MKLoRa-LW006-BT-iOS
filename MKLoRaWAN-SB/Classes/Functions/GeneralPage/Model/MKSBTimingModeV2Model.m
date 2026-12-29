@@ -11,8 +11,8 @@
 
 #import "MKBLEBaseSDKAdopter.h"
 
-#import "MKSBOperationID.h"
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBTimingModeV2Model ()
 
@@ -21,6 +21,7 @@
 @property (nonatomic, strong)dispatch_semaphore_t v2Semaphore;
 
 @end
+
 
 @implementation MKSBTimingModeV2Model
 
@@ -69,7 +70,7 @@
 #pragma mark - interface
 - (BOOL)readStrategy {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0330" taskID:mk_sb_v2_taskReadTimingModePosStrategyOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readTimingModePosStrategyWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         self.strategy = [returnData[@"result"][@"strategy"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -82,8 +83,7 @@
 
 - (BOOL)configStrategy {
     __block BOOL success = NO;
-    NSString *value = [MKBLEBaseSDKAdopter fetchHexValue:self.strategy byteLen:1];
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0330" data:value taskID:mk_sb_v2_taskConfigTimingModePosStrategyOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configTimingModePosStrategy:self.strategy sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -95,7 +95,7 @@
 
 - (BOOL)readReportingTimePoint {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readDataWithCmd:@"0331" taskID:mk_sb_v2_taskReadTimingModeTimePointOperation sucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readTimingModeTimePointWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         NSArray *pointList = returnData[@"result"][@"pointList"];
         NSMutableArray *tempList = [NSMutableArray array];
@@ -118,17 +118,7 @@
 
 - (BOOL)configReportingTimePoint:(NSArray <MKLoRaTimingModeTimePointModel *>*)pointList {
     __block BOOL success = NO;
-    NSMutableString *dataString = [NSMutableString string];
-    for (NSInteger i = 0; i < pointList.count; i ++) {
-        MKLoRaTimingModeTimePointModel *pointModel = pointList[i];
-        NSInteger minuteOfDay = pointModel.hour * 60 + pointModel.minuteGear * 15;
-        if (minuteOfDay <= 0) {
-            //0点0分按照协议用1440表示当天24:00:00
-            minuteOfDay = 1440;
-        }
-        [dataString appendString:[MKBLEBaseSDKAdopter fetchHexValue:minuteOfDay byteLen:2]];
-    }
-    [MKSBV2Interface sb_v2_configDataWithCmd:@"0331" data:dataString taskID:mk_sb_v2_taskConfigTimingModeTimePointOperation sucBlock:^{
+    [MKSBV2Interface sb_v2_configTimingModeTimePoint:(NSArray <mk_sb_timingModeReportingTimePointProtocol> *)pointList sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

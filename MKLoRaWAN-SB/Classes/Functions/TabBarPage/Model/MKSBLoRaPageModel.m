@@ -63,7 +63,7 @@
     if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
         //V2协议：1:ABP，2:OTAA
         __block BOOL success = NO;
-        [MKSBV2Interface sb_v2_readDataWithCmd:@"0502" taskID:mk_sb_v2_taskReadLorawanModemOperation sucBlock:^(id  _Nonnull returnData) {
+        [MKSBV2Interface sb_v2_readLorawanModemWithSucBlock:^(id  _Nonnull returnData) {
             success = YES;
             self.modem = ([returnData[@"result"][@"modem"] integerValue] == 1) ? @"ABP" : @"OTAA";
             dispatch_semaphore_signal(self.semaphore);
@@ -88,7 +88,7 @@
 - (BOOL)readRegion {
     if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
         __block BOOL success = NO;
-        [MKSBV2Interface sb_v2_readDataWithCmd:@"0501" taskID:mk_sb_v2_taskReadLorawanRegionOperation sucBlock:^(id  _Nonnull returnData) {
+        [MKSBV2Interface sb_v2_readLorawanRegionWithSucBlock:^(id  _Nonnull returnData) {
             success = YES;
             NSDictionary *regionDic = [self RegionDic];
             self.region = regionDic[returnData[@"result"][@"region"]];
@@ -120,7 +120,7 @@
 - (BOOL)readNetworkStatus {
     if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
         __block BOOL success = NO;
-        [MKSBV2Interface sb_v2_readDataWithCmd:@"0500" taskID:mk_sb_v2_taskReadLorawanNetworkStatusOperation sucBlock:^(id  _Nonnull returnData) {
+        [MKSBV2Interface sb_v2_readLorawanNetworkStatusWithSucBlock:^(id  _Nonnull returnData) {
             success = YES;
             NSInteger type = [returnData[@"result"][@"status"] integerValue];
             if (type == 0) {

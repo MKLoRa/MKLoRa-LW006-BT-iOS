@@ -1,0 +1,42 @@
+//
+//  MKSBBXPTagContentV2Model.h
+//  MKLoRaWAN-AL_Example
+//
+//  Created by aa on 2026/8/18.
+//  Copyright © 2026 aadyx2007@163.com. All rights reserved.
+//
+
+#import <Foundation/Foundation.h>
+
+#import "MKSBSDKNormalDefines.h"
+#import "MKLoRaBXPTagContentPageProtocol.h"
+
+NS_ASSUME_NONNULL_BEGIN
+
+@interface MKSBBXPTagContentV2Model : NSObject <mk_sb_bxpTagContentProtocol, MKLoRaBXPTagContentPageProtocol>
+
+@property (nonatomic, assign)BOOL sensorStatus;
+
+@property (nonatomic, assign)BOOL hallCount;
+
+@property (nonatomic, assign)BOOL motionCount;
+
+@property (nonatomic, assign)BOOL axisData;
+
+@property (nonatomic, assign)BOOL battery;
+
+@property (nonatomic, assign)BOOL tagID;
+
+@property (nonatomic, assign)BOOL deviceName;
+
+@property (nonatomic, assign)BOOL temperature;
+
+@property (nonatomic, assign)BOOL humidity;
+
+- (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock;
+
+- (void)configDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock;
+
+@end
+
+NS_ASSUME_NONNULL_END
