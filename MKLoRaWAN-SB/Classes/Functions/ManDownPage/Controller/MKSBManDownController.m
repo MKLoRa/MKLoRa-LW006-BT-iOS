@@ -270,7 +270,7 @@ MKTextButtonCellDelegate>
     MKTextButtonCellModel *cellModel = [[MKTextButtonCellModel alloc] init];
     cellModel.index = 0;
     cellModel.msg = @"Positioning Strategy";
-    cellModel.dataList = @[@"WIFI",@"BLE",@"GPS",@"WIFI+GPS",@"BLE+GPS",@"WIFI+BLE",@"WIFI+BLE+GPS"];
+    cellModel.dataList = [self.dataModel posStrategyDataList];
     cellModel.dataListIndex = self.dataModel.strategy;
     [self.section2List addObject:cellModel];
 }

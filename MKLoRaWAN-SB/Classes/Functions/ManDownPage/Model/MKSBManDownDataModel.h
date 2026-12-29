@@ -37,6 +37,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)configWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock;
 
+/// Positioning Strategy下拉列表
+- (NSArray<NSString *> *)posStrategyDataList;
+
 @end
 
 NS_ASSUME_NONNULL_END

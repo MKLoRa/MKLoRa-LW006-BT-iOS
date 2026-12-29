@@ -216,4 +216,9 @@
     return _readQueue;
 }
 
+#pragma mark - Positioning Strategy
+- (NSArray<NSString *> *)posStrategyDataList {
+    return @[@"WIFI",@"BLE",@"GPS",@"WIFI+GPS",@"BLE+GPS",@"WIFI+BLE",@"WIFI+BLE+GPS"];
+}
+
 @end

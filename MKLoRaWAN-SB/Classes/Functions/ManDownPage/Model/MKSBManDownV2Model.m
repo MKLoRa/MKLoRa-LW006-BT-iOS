@@ -284,4 +284,10 @@
     return _v2ReadQueue;
 }
 
+#pragma mark - Positioning Strategy
+/// cmd 0x0672：0 WiFi, 1 BLE, 2 GPS, 3 WiFi+BLE, 4 WiFi+GPS, 5 BLE+GPS, 6 WiFi+BLE+GPS, 7 BLE*GPS
+- (NSArray<NSString *> *)posStrategyDataList {
+    return @[@"WIFI",@"BLE",@"GPS",@"WIFI+BLE",@"WIFI+GPS",@"BLE+GPS",@"WIFI+BLE+GPS",@"BLE*GPS"];
+}
+
 @end
