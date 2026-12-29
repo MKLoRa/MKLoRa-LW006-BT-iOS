@@ -103,8 +103,7 @@
             NSInteger minuteOfDay = [pointList[i] integerValue];
             MKSBTimingModeTimePointModel *pointModel = [[MKSBTimingModeTimePointModel alloc] init];
             pointModel.hour = minuteOfDay / 60;
-            NSInteger gear = (minuteOfDay % 60) / 15;
-            pointModel.minuteGear = (gear > 3) ? 3 : gear;
+            pointModel.minuteGear = minuteOfDay % 60;
             [tempList addObject:pointModel];
         }
         self.pointList = [NSArray arrayWithArray:tempList];
@@ -154,6 +153,14 @@
 }
 
 #pragma mark - MKLoRaTimingModePageProtocol optional
+- (NSArray<NSString *> *)timePointMinuteGearList {
+    NSMutableArray *minuteList = [NSMutableArray array];
+    for (NSInteger i = 0; i < 60; i ++) {
+        [minuteList addObject:[NSString stringWithFormat:@"%02ld",(long)i]];
+    }
+    return [NSArray arrayWithArray:minuteList];
+}
+
 - (NSArray<NSString *> *)strategyDataList {
     return @[@"WIFI",@"BLE",@"GPS",@"WIFI+BLE",@"WIFI+GPS",@"BLE+GPS",@"WIFI+BLE+GPS",@"BLE*GPS"];
 }

@@ -377,7 +377,7 @@ static NSInteger const maxDataLen = 100;
     NSMutableString *dataString = [NSMutableString string];
     for (NSInteger i = 0; i < pointList.count; i ++) {
         id <mk_sb_timingModeReportingTimePointProtocol> pointModel = pointList[i];
-        NSInteger minuteOfDay = pointModel.hour * 60 + pointModel.minuteGear * 15;
+        NSInteger minuteOfDay = pointModel.hour * 60 + pointModel.minuteGear;
         if (minuteOfDay <= 0) {
             //0点0分按照协议用1440表示当天24:00:00
             minuteOfDay = 1440;
