@@ -204,7 +204,12 @@
 }
 
 - (NSArray<NSString *> *)priorityDataList {
-    return @[@"SOS Alarm First",@"Subsequent Alarm First",@"Current Alarm First"];
+    return @[@"SOS Priority",@"Current Alarm Priority",@"New Alarm Priority"];
+}
+
+/// V2页面不展示Exit Alarm Type
+- (BOOL)alarmFunctionPageHideExitTime {
+    return YES;
 }
 
 #pragma mark - getter
