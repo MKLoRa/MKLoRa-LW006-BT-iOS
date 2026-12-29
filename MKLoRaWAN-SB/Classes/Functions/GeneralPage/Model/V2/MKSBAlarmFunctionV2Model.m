@@ -79,10 +79,7 @@
             [self operationFailedBlockWithMsg:@"Config Alarm Priority Error" block:failedBlock];
             return;
         }
-        if (![self configExitTime]) {
-            [self operationFailedBlockWithMsg:@"Config Exit Alarm Type Error" block:failedBlock];
-            return;
-        }
+        //V2的退出报警按键时长在Alert/SOS Alarm Settings页面配置，此处不再下发，避免覆盖
         
         moko_dispatch_main_safe(^{
             if (sucBlock) {
