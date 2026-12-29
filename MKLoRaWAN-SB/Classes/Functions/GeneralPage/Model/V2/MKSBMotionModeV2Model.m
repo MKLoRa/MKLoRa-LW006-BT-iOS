@@ -24,12 +24,15 @@
 
 @implementation MKSBMotionModeV2Model
 
-- (instancetype)init {
-    if (self = [super init]) {
-        self.posStrategyDataList = @[@"WIFI",@"BLE",@"GPS",@"WIFI+BLE",@"WIFI+GPS",@"BLE+GPS",@"WIFI+BLE+GPS",@"BLE*GPS"];
-        self.posStrategyInTripDataList = @[@"WIFI",@"BLE",@"GPS",@"WIFI+BLE",@"WIFI+GPS",@"BLE+GPS",@"WIFI+BLE+GPS",@"BLE*GPS",@"BLE&GPS"];
-    }
-    return self;
+#pragma mark - MKLoRaMotionModePageProtocol optional
+/// cmd 0x0342/0x0362/0x0371：0 WiFi, 1 BLE, 2 GPS, 3 WiFi+BLE, 4 WiFi+GPS, 5 BLE+GPS, 6 WiFi+BLE+GPS, 7 BLE*GPS
+- (NSArray<NSString *> *)posStrategyDataList {
+    return @[@"WIFI",@"BLE",@"GPS",@"WIFI+BLE",@"WIFI+GPS",@"BLE+GPS",@"WIFI+BLE+GPS",@"BLE*GPS"];
+}
+
+/// cmd 0x0352：0 WiFi, 1 BLE, 2 GPS, 3 WiFi+BLE, 4 WiFi+GPS, 5 BLE+GPS, 6 WiFi+BLE+GPS, 7 BLE*GPS, 8 BLE&GPS
+- (NSArray<NSString *> *)posStrategyInTripDataList {
+    return @[@"WIFI",@"BLE",@"GPS",@"WIFI+BLE",@"WIFI+GPS",@"BLE+GPS",@"WIFI+BLE+GPS",@"BLE*GPS",@"BLE&GPS"];
 }
 
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
