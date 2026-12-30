@@ -169,6 +169,27 @@
 
 #pragma mark ****************************************电池管理************************************************
 
++ (void)sb_v2_readBatteryInformationWithSucBlock:(void (^)(id returnData))sucBlock
+                                     failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadBatteryInformationOperation
+                         cmdFlag:@"0101"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readLastCycleBatteryInformationWithSucBlock:(void (^)(id returnData))sucBlock
+                                              failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadLastCycleBatteryInformationOperation
+                         cmdFlag:@"0102"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readAllCycleBatteryInformationWithSucBlock:(void (^)(id returnData))sucBlock
+                                             failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadAllCycleBatteryInformationOperation
+                         cmdFlag:@"0103"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
 + (void)sb_v2_readLowPowerPromptWithSucBlock:(void (^)(id returnData))sucBlock
                                  failedBlock:(void (^)(NSError *error))failedBlock {
     [self readDataWithTaskID:mk_sb_v2_taskReadLowPowerPromptOperation

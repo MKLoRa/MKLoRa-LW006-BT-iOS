@@ -19,6 +19,7 @@
 #import "MKSBSelftestController.h"
 #import "MKLoRaDebuggerController.h"
 #import "MKSBDebuggerModel.h"
+#import "MKSBBatteryConsumptionController.h"
 
 @interface MKSBDeviceInfoController ()<UITableViewDelegate>
 
@@ -37,8 +38,8 @@
             self.protocol = [[MKSBDeviceInfoV2Model alloc] init];
         }else {
             self.protocol = [[MKSBDeviceInfoModel alloc] init];
+            self.hideBatteryConsumption = YES;
         }
-        self.hideBatteryConsumption = YES;
     }
     return self;
 }
@@ -50,6 +51,12 @@
         MKLoRaUpdateController *vc = [[MKLoRaUpdateController alloc] init];
         MKSBUpdateModel *updateModel = [[MKSBUpdateModel alloc] init];
         vc.protocol = updateModel;
+        [self.navigationController pushViewController:vc animated:YES];
+        return;
+    }
+    if (indexPath.section == 5 && indexPath.row == 0) {
+        //Battery Consumption Information
+        MKSBBatteryConsumptionController *vc = [[MKSBBatteryConsumptionController alloc] init];
         [self.navigationController pushViewController:vc animated:YES];
         return;
     }

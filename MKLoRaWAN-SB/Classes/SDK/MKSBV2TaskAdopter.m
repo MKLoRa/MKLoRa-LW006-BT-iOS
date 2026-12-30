@@ -252,6 +252,273 @@
         //自检状态
         resultDic = @{@"status":content};
         operationID = mk_sb_v2_taskReadSelftestStatusOperation;
+    }else if ([cmd isEqualToString:@"0101"]) {
+        //当前周期电池电量消耗
+        NSInteger index = 0;
+        NSString *batteryPower = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *loraPowerConsumption = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *loraSendCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *workTimes = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *advCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *axisSleepTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *axisWakeupTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *buzzerNormalTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *buzzerAlarmTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *motorVibrationTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *bleFixTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *wifiFixTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *gpsL76KTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *gpsLr1110Time = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *bleGatewayScanTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *powerIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *positioningIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *networkIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *alarmIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *motionStaticReportCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *motionMovingReportCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        
+        resultDic = @{
+            @"batteryPower":batteryPower,
+            @"loraPowerConsumption":loraPowerConsumption,
+            @"loraSendCount":loraSendCount,
+            @"workTimes":workTimes,
+            @"advCount":advCount,
+            @"axisSleepTime":axisSleepTime,
+            @"axisWakeupTime":axisWakeupTime,
+            @"buzzerNormalTime":buzzerNormalTime,
+            @"buzzerAlarmTime":buzzerAlarmTime,
+            @"motorVibrationTime":motorVibrationTime,
+            @"bleFixTime":bleFixTime,
+            @"wifiFixTime":wifiFixTime,
+            @"gpsL76KTime":gpsL76KTime,
+            @"gpsLr1110Time":gpsLr1110Time,
+            @"bleGatewayScanTime":bleGatewayScanTime,
+            @"powerIndicatorTime":powerIndicatorTime,
+            @"positioningIndicatorTime":positioningIndicatorTime,
+            @"networkIndicatorTime":networkIndicatorTime,
+            @"alarmIndicatorTime":alarmIndicatorTime,
+            @"motionStaticReportCount":motionStaticReportCount,
+            @"motionMovingReportCount":motionMovingReportCount
+        };
+        operationID = mk_sb_v2_taskReadBatteryInformationOperation;
+    }else if ([cmd isEqualToString:@"0102"]) {
+        //上一周期电池电量消耗
+        NSInteger index = 0;
+        NSString *batteryPower = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *loraPowerConsumption = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *loraSendCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *workTimes = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *advCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *axisSleepTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *axisWakeupTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *buzzerNormalTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *buzzerAlarmTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *motorVibrationTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *bleFixTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *wifiFixTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *gpsL76KTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *gpsLr1110Time = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *bleGatewayScanTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *powerIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *positioningIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *networkIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *alarmIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *motionStaticReportCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *motionMovingReportCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        
+        resultDic = @{
+            @"batteryPower":batteryPower,
+            @"loraPowerConsumption":loraPowerConsumption,
+            @"loraSendCount":loraSendCount,
+            @"workTimes":workTimes,
+            @"advCount":advCount,
+            @"axisSleepTime":axisSleepTime,
+            @"axisWakeupTime":axisWakeupTime,
+            @"buzzerNormalTime":buzzerNormalTime,
+            @"buzzerAlarmTime":buzzerAlarmTime,
+            @"motorVibrationTime":motorVibrationTime,
+            @"bleFixTime":bleFixTime,
+            @"wifiFixTime":wifiFixTime,
+            @"gpsL76KTime":gpsL76KTime,
+            @"gpsLr1110Time":gpsLr1110Time,
+            @"bleGatewayScanTime":bleGatewayScanTime,
+            @"powerIndicatorTime":powerIndicatorTime,
+            @"positioningIndicatorTime":positioningIndicatorTime,
+            @"networkIndicatorTime":networkIndicatorTime,
+            @"alarmIndicatorTime":alarmIndicatorTime,
+            @"motionStaticReportCount":motionStaticReportCount,
+            @"motionMovingReportCount":motionMovingReportCount
+        };
+        operationID = mk_sb_v2_taskReadLastCycleBatteryInformationOperation;
+    }else if ([cmd isEqualToString:@"0103"]) {
+        //所有周期电池电量消耗
+        NSInteger index = 0;
+        NSString *batteryPower = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *loraPowerConsumption = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *loraSendCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *workTimes = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *advCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *axisSleepTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *axisWakeupTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *buzzerNormalTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *buzzerAlarmTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *motorVibrationTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *bleFixTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *wifiFixTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *gpsL76KTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *gpsLr1110Time = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *bleGatewayScanTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *powerIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *positioningIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *networkIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *alarmIndicatorTime = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *motionStaticReportCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        index += 8;
+        
+        NSString *motionMovingReportCount = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(index, 8)];
+        
+        resultDic = @{
+            @"batteryPower":batteryPower,
+            @"loraPowerConsumption":loraPowerConsumption,
+            @"loraSendCount":loraSendCount,
+            @"workTimes":workTimes,
+            @"advCount":advCount,
+            @"axisSleepTime":axisSleepTime,
+            @"axisWakeupTime":axisWakeupTime,
+            @"buzzerNormalTime":buzzerNormalTime,
+            @"buzzerAlarmTime":buzzerAlarmTime,
+            @"motorVibrationTime":motorVibrationTime,
+            @"bleFixTime":bleFixTime,
+            @"wifiFixTime":wifiFixTime,
+            @"gpsL76KTime":gpsL76KTime,
+            @"gpsLr1110Time":gpsLr1110Time,
+            @"bleGatewayScanTime":bleGatewayScanTime,
+            @"powerIndicatorTime":powerIndicatorTime,
+            @"positioningIndicatorTime":positioningIndicatorTime,
+            @"networkIndicatorTime":networkIndicatorTime,
+            @"alarmIndicatorTime":alarmIndicatorTime,
+            @"motionStaticReportCount":motionStaticReportCount,
+            @"motionMovingReportCount":motionMovingReportCount
+        };
+        operationID = mk_sb_v2_taskReadAllCycleBatteryInformationOperation;
     }else if ([cmd isEqualToString:@"0104"]) {
         //低电百分比
         resultDic = @{@"prompt":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};

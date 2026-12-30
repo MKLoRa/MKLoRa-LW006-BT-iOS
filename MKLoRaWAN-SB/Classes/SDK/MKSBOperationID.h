@@ -393,6 +393,9 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     
 #pragma mark - V2协议 电池管理
     mk_sb_v2_taskBatteryResetOperation,                     //清除电池电量数据
+    mk_sb_v2_taskReadBatteryInformationOperation,           //读取当前周期电池电量消耗
+    mk_sb_v2_taskReadLastCycleBatteryInformationOperation,  //读取上一周期电池电量消耗
+    mk_sb_v2_taskReadAllCycleBatteryInformationOperation,   //读取所有周期电池电量消耗
     mk_sb_v2_taskReadLowPowerPromptOperation,               //读取低电百分比
     mk_sb_v2_taskConfigLowPowerPromptOperation,             //配置低电百分比
     mk_sb_v2_taskReadLowPowerPayloadStatusOperation,        //读取低电信息包开关

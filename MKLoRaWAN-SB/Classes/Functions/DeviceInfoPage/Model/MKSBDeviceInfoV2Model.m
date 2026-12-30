@@ -21,6 +21,11 @@
 
 @implementation MKSBDeviceInfoV2Model
 
+#pragma mark - MKLoRaDeviceInfoPageProtocol
+- (NSString *)deviceInfoPageVoltageDisplayText {
+    return [NSString stringWithFormat:@"%.3fV", [self.voltage floatValue] / 1000.f];
+}
+
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.readQueue, ^{
         if (![self readMacAddress]) {

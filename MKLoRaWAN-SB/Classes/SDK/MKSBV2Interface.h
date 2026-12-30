@@ -82,6 +82,15 @@ NS_ASSUME_NONNULL_BEGIN
 
 #pragma mark ****************************************电池管理************************************************
 
+/// 读取当前周期电池电量消耗
++ (void)sb_v2_readBatteryInformationWithSucBlock:(void (^)(id returnData))sucBlock
+                                     failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取上一周期电池电量消耗
++ (void)sb_v2_readLastCycleBatteryInformationWithSucBlock:(void (^)(id returnData))sucBlock
+                                              failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取所有周期电池电量消耗
++ (void)sb_v2_readAllCycleBatteryInformationWithSucBlock:(void (^)(id returnData))sucBlock
+                                             failedBlock:(void (^)(NSError *error))failedBlock;
 /// 读取低电百分比
 + (void)sb_v2_readLowPowerPromptWithSucBlock:(void (^)(id returnData))sucBlock
                                  failedBlock:(void (^)(NSError *error))failedBlock;
