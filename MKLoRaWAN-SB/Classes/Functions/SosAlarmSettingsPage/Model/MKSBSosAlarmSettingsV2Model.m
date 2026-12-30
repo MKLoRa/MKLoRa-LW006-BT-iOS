@@ -569,7 +569,7 @@
 }
 
 - (NSArray<NSString *> *)endMethodDataList {
-    return @[@"Continuous Alarm",@"End By Count",@"End By Duration"];
+    return @[@"Continuous alarm",@"Exit by report count",@"Exit By alarm duration"];
 }
 
 - (NSArray<NSString *> *)buzzerDataList {

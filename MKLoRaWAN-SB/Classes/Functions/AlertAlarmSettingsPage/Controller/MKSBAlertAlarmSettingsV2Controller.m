@@ -34,15 +34,29 @@ MKLoRaAlarmFunctionCellDelegate>
 
 @property (nonatomic, strong)MKBaseTableView *tableView;
 
+///Trigger Mode
 @property (nonatomic, strong)NSMutableArray *section0List;
 
+///Exit Alert Alarm
 @property (nonatomic, strong)NSMutableArray *section1List;
 
+///Positioning Strategy、Reporting Data Logic
 @property (nonatomic, strong)NSMutableArray *section2List;
 
+///Notify Event On Alert Start/End
 @property (nonatomic, strong)NSMutableArray *section3List;
 
+///Sound Types、Vibration Intensity
 @property (nonatomic, strong)NSMutableArray *section4List;
+
+///Continuous Alarm Settings
+@property (nonatomic, strong)NSMutableArray *section5List;
+
+///Exit By Report Count Settings
+@property (nonatomic, strong)NSMutableArray *section6List;
+
+///Exit By Alarm Duration Settings
+@property (nonatomic, strong)NSMutableArray *section7List;
 
 @property (nonatomic, strong)NSMutableArray *headerList;
 
@@ -79,8 +93,11 @@ MKLoRaAlarmFunctionCellDelegate>
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
-    if (section == 0 || section == 1) {
+    if (section == 0 || section == 4) {
         return 10.f;
+    }
+    if (section == 1 || section == 2 || section == 3) {
+        return 0.f;
     }
     return 30.f;
 }
@@ -112,44 +129,50 @@ MKLoRaAlarmFunctionCellDelegate>
     if (section == 4) {
         return self.section4List.count;
     }
-    return 0;
+    if (section == 5) {
+        return self.section5List.count;
+    }
+    if (section == 6) {
+        return self.section6List.count;
+    }
+    return self.section7List.count;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
-    if (indexPath.section == 0) {
-        if (indexPath.row == 1) {
-            //Exit Alert Alarm
-            MKLoRaAlarmFunctionCell *cell = [MKLoRaAlarmFunctionCell initCellWithTableView:tableView];
-            cell.dataModel = self.section0List[indexPath.row];
-            cell.delegate = self;
-            return cell;
-        }
-        if (indexPath.row == 4 || indexPath.row == 5) {
-            //Notify Event On Alert Start/End
-            MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
-            cell.dataModel = self.section0List[indexPath.row];
-            cell.delegate = self;
-            return cell;
-        }
+    if (indexPath.section == 0 || indexPath.section == 2 || indexPath.section == 4) {
+        //Trigger Mode、Positioning Strategy、Reporting Data Logic、Sound Types、Vibration Intensity
         MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
-        cell.dataModel = self.section0List[indexPath.row];
+        if (indexPath.section == 0) {
+            cell.dataModel = self.section0List[indexPath.row];
+        }else if (indexPath.section == 2) {
+            cell.dataModel = self.section2List[indexPath.row];
+        }else {
+            cell.dataModel = self.section4List[indexPath.row];
+        }
         cell.delegate = self;
         return cell;
     }
     if (indexPath.section == 1) {
-        //Sound Types、Vibration Intensity
-        MKTextButtonCell *cell = [MKTextButtonCell initCellWithTableView:tableView];
+        //Exit Alert Alarm
+        MKLoRaAlarmFunctionCell *cell = [MKLoRaAlarmFunctionCell initCellWithTableView:tableView];
         cell.dataModel = self.section1List[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    MKTextFieldCell *cell = [MKTextFieldCell initCellWithTableView:tableView];
-    if (indexPath.section == 2) {
-        cell.dataModel = self.section2List[indexPath.row];
-    }else if (indexPath.section == 3) {
+    if (indexPath.section == 3) {
+        //Notify Event On Alert Start/End
+        MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
         cell.dataModel = self.section3List[indexPath.row];
+        cell.delegate = self;
+        return cell;
+    }
+    MKTextFieldCell *cell = [MKTextFieldCell initCellWithTableView:tableView];
+    if (indexPath.section == 5) {
+        cell.dataModel = self.section5List[indexPath.row];
+    }else if (indexPath.section == 6) {
+        cell.dataModel = self.section6List[indexPath.row];
     }else {
-        cell.dataModel = self.section4List[indexPath.row];
+        cell.dataModel = self.section7List[indexPath.row];
     }
     cell.delegate = self;
     return cell;
@@ -158,7 +181,7 @@ MKLoRaAlarmFunctionCellDelegate>
 #pragma mark - MKLoRaAlarmFunctionCellDelegate
 - (void)mk_loraModule_exitAlarmTypeChanged:(NSString *)value {
     //Exit Alert Alarm
-    MKLoRaAlarmFunctionCellModel *cellModel = self.section0List[1];
+    MKLoRaAlarmFunctionCellModel *cellModel = self.section1List[0];
     cellModel.exitTime = value;
     self.dataModel.exitTime = value;
 }
@@ -170,35 +193,35 @@ MKLoRaAlarmFunctionCellDelegate>
 - (void)mk_deviceTextCellValueChanged:(NSInteger)index textValue:(NSString *)value {
     if (index == 0) {
         //Report Interval
-        MKTextFieldCellModel *cellModel = self.section2List[0];
+        MKTextFieldCellModel *cellModel = self.section5List[0];
         cellModel.textFieldValue = value;
         self.dataModel.interval = value;
         return;
     }
     if (index == 1) {
         //Max. Report Count
-        MKTextFieldCellModel *cellModel = self.section3List[0];
+        MKTextFieldCellModel *cellModel = self.section6List[0];
         cellModel.textFieldValue = value;
         self.dataModel.fixCount = value;
         return;
     }
     if (index == 2) {
         //Report Interval
-        MKTextFieldCellModel *cellModel = self.section3List[1];
+        MKTextFieldCellModel *cellModel = self.section6List[1];
         cellModel.textFieldValue = value;
         self.dataModel.fixIntervalByCount = value;
         return;
     }
     if (index == 3) {
         //Max. Alarm Duration
-        MKTextFieldCellModel *cellModel = self.section4List[0];
+        MKTextFieldCellModel *cellModel = self.section7List[0];
         cellModel.textFieldValue = value;
         self.dataModel.timeoutByDuration = value;
         return;
     }
     if (index == 4) {
         //Report Interval
-        MKTextFieldCellModel *cellModel = self.section4List[1];
+        MKTextFieldCellModel *cellModel = self.section7List[1];
         cellModel.textFieldValue = value;
         self.dataModel.fixIntervalByDuration = value;
         return;
@@ -212,14 +235,14 @@ MKLoRaAlarmFunctionCellDelegate>
 - (void)mk_textSwitchCellStatusChanged:(BOOL)isOn index:(NSInteger)index {
     if (index == 0) {
         //Notify Event On Alert Start
-        MKTextSwitchCellModel *cellModel = self.section0List[4];
+        MKTextSwitchCellModel *cellModel = self.section3List[0];
         cellModel.isOn = isOn;
         self.dataModel.start = isOn;
         return;
     }
     if (index == 1) {
         //Notify Event On Alert End
-        MKTextSwitchCellModel *cellModel = self.section0List[5];
+        MKTextSwitchCellModel *cellModel = self.section3List[1];
         cellModel.isOn = isOn;
         self.dataModel.end = isOn;
         return;
@@ -243,28 +266,28 @@ MKLoRaAlarmFunctionCellDelegate>
     }
     if (index == 1) {
         //Positioning Strategy Of Alert
-        MKTextButtonCellModel *cellModel = self.section0List[2];
+        MKTextButtonCellModel *cellModel = self.section2List[0];
         cellModel.dataListIndex = dataListIndex;
         self.dataModel.strategy = dataListIndex;
         return;
     }
     if (index == 2) {
         //Alert Reporting Data Logic
-        MKTextButtonCellModel *cellModel = self.section0List[3];
+        MKTextButtonCellModel *cellModel = self.section2List[1];
         cellModel.dataListIndex = dataListIndex;
         self.dataModel.endMethod = dataListIndex;
         return;
     }
     if (index == 3) {
         //Alert Alarm Sound Types
-        MKTextButtonCellModel *cellModel = self.section1List[0];
+        MKTextButtonCellModel *cellModel = self.section4List[0];
         cellModel.dataListIndex = dataListIndex;
         self.dataModel.buzzer = dataListIndex;
         return;
     }
     if (index == 4) {
         //Alert Alarm Vibration Intensity
-        MKTextButtonCellModel *cellModel = self.section1List[1];
+        MKTextButtonCellModel *cellModel = self.section4List[1];
         cellModel.dataListIndex = dataListIndex;
         self.dataModel.motorIntensity = [self vibrationValueWithIndex:dataListIndex];
         return;
@@ -307,8 +330,11 @@ MKLoRaAlarmFunctionCellDelegate>
     [self loadSection2Datas];
     [self loadSection3Datas];
     [self loadSection4Datas];
+    [self loadSection5Datas];
+    [self loadSection6Datas];
+    [self loadSection7Datas];
     
-    NSArray *titles = @[@"",@"",@"Continuous Alarm Settings",@"Exit By Report Count Settings",@"Exit By Alarm Duration Settings"];
+    NSArray *titles = @[@"",@"",@"",@"",@"",@"Continuous Alarm Settings",@"Exit By Report Count Settings",@"Exit By Alarm Duration Settings"];
     for (NSString *title in titles) {
         MKTableSectionLineHeaderModel *headerModel = [[MKTableSectionLineHeaderModel alloc] init];
         headerModel.text = title;
@@ -327,18 +353,23 @@ MKLoRaAlarmFunctionCellDelegate>
     cellModel.dataList = [self.dataModel triggerModeDataList];
     cellModel.dataListIndex = self.dataModel.mode;
     [self.section0List addObject:cellModel];
-    
+}
+
+- (void)loadSection1Datas {
     MKLoRaAlarmFunctionCellModel *exitModel = [[MKLoRaAlarmFunctionCellModel alloc] init];
+    exitModel.msg = @"Exit Alert Alarm";
     exitModel.exitTime = self.dataModel.exitTime;
-    [self.section0List addObject:exitModel];
-    
+    [self.section1List addObject:exitModel];
+}
+
+- (void)loadSection2Datas {
     MKTextButtonCellModel *strategyModel = [[MKTextButtonCellModel alloc] init];
     strategyModel.index = 1;
     strategyModel.msg = @"Positioning Strategy Of Alert";
     strategyModel.buttonLabelFont = MKFont(13.f);
     strategyModel.dataList = [self.dataModel strategyDataList];
     strategyModel.dataListIndex = self.dataModel.strategy;
-    [self.section0List addObject:strategyModel];
+    [self.section2List addObject:strategyModel];
     
     MKTextButtonCellModel *endMethodModel = [[MKTextButtonCellModel alloc] init];
     endMethodModel.index = 2;
@@ -346,29 +377,31 @@ MKLoRaAlarmFunctionCellDelegate>
     endMethodModel.buttonLabelFont = MKFont(13.f);
     endMethodModel.dataList = [self.dataModel endMethodDataList];
     endMethodModel.dataListIndex = self.dataModel.endMethod;
-    [self.section0List addObject:endMethodModel];
-    
+    [self.section2List addObject:endMethodModel];
+}
+
+- (void)loadSection3Datas {
     MKTextSwitchCellModel *startModel = [[MKTextSwitchCellModel alloc] init];
     startModel.index = 0;
     startModel.msg = @"Notify Event On Alert Start";
     startModel.isOn = self.dataModel.start;
-    [self.section0List addObject:startModel];
+    [self.section3List addObject:startModel];
     
     MKTextSwitchCellModel *endModel = [[MKTextSwitchCellModel alloc] init];
     endModel.index = 1;
     endModel.msg = @"Notify Event On Alert End";
     endModel.isOn = self.dataModel.end;
-    [self.section0List addObject:endModel];
+    [self.section3List addObject:endModel];
 }
 
-- (void)loadSection1Datas {
+- (void)loadSection4Datas {
     MKTextButtonCellModel *buzzerModel = [[MKTextButtonCellModel alloc] init];
     buzzerModel.index = 3;
     buzzerModel.msg = @"Alert Alarm Sound Types";
     buzzerModel.buttonLabelFont = MKFont(13.f);
     buzzerModel.dataList = [self.dataModel buzzerDataList];
     buzzerModel.dataListIndex = self.dataModel.buzzer;
-    [self.section1List addObject:buzzerModel];
+    [self.section4List addObject:buzzerModel];
     
     MKTextButtonCellModel *motorModel = [[MKTextButtonCellModel alloc] init];
     motorModel.index = 4;
@@ -376,10 +409,10 @@ MKLoRaAlarmFunctionCellDelegate>
     motorModel.buttonLabelFont = MKFont(13.f);
     motorModel.dataList = [self vibrationDataList];
     motorModel.dataListIndex = [self vibrationIndex];
-    [self.section1List addObject:motorModel];
+    [self.section4List addObject:motorModel];
 }
 
-- (void)loadSection2Datas {
+- (void)loadSection5Datas {
     MKTextFieldCellModel *cellModel = [[MKTextFieldCellModel alloc] init];
     cellModel.index = 0;
     cellModel.msg = @"Report Interval";
@@ -388,10 +421,10 @@ MKLoRaAlarmFunctionCellDelegate>
     cellModel.maxLength = 3;
     cellModel.unit = @"s";
     cellModel.textFieldValue = self.dataModel.interval;
-    [self.section2List addObject:cellModel];
+    [self.section5List addObject:cellModel];
 }
 
-- (void)loadSection3Datas {
+- (void)loadSection6Datas {
     MKTextFieldCellModel *cellModel = [[MKTextFieldCellModel alloc] init];
     cellModel.index = 1;
     cellModel.msg = @"Max. Report Count";
@@ -400,7 +433,7 @@ MKLoRaAlarmFunctionCellDelegate>
     cellModel.maxLength = 3;
     cellModel.unit = @"Times";
     cellModel.textFieldValue = self.dataModel.fixCount;
-    [self.section3List addObject:cellModel];
+    [self.section6List addObject:cellModel];
     
     MKTextFieldCellModel *intervalModel = [[MKTextFieldCellModel alloc] init];
     intervalModel.index = 2;
@@ -410,10 +443,10 @@ MKLoRaAlarmFunctionCellDelegate>
     intervalModel.maxLength = 3;
     intervalModel.unit = @"s";
     intervalModel.textFieldValue = self.dataModel.fixIntervalByCount;
-    [self.section3List addObject:intervalModel];
+    [self.section6List addObject:intervalModel];
 }
 
-- (void)loadSection4Datas {
+- (void)loadSection7Datas {
     MKTextFieldCellModel *cellModel = [[MKTextFieldCellModel alloc] init];
     cellModel.index = 3;
     cellModel.msg = @"Max. Alarm Duration";
@@ -422,7 +455,7 @@ MKLoRaAlarmFunctionCellDelegate>
     cellModel.maxLength = 5;
     cellModel.unit = @"s";
     cellModel.textFieldValue = self.dataModel.timeoutByDuration;
-    [self.section4List addObject:cellModel];
+    [self.section7List addObject:cellModel];
     
     MKTextFieldCellModel *intervalModel = [[MKTextFieldCellModel alloc] init];
     intervalModel.index = 4;
@@ -432,7 +465,7 @@ MKLoRaAlarmFunctionCellDelegate>
     intervalModel.maxLength = 3;
     intervalModel.unit = @"s";
     intervalModel.textFieldValue = self.dataModel.fixIntervalByDuration;
-    [self.section4List addObject:intervalModel];
+    [self.section7List addObject:intervalModel];
 }
 
 #pragma mark - vibration
@@ -520,6 +553,27 @@ MKLoRaAlarmFunctionCellDelegate>
         _section4List = [NSMutableArray array];
     }
     return _section4List;
+}
+
+- (NSMutableArray *)section5List {
+    if (!_section5List) {
+        _section5List = [NSMutableArray array];
+    }
+    return _section5List;
+}
+
+- (NSMutableArray *)section6List {
+    if (!_section6List) {
+        _section6List = [NSMutableArray array];
+    }
+    return _section6List;
+}
+
+- (NSMutableArray *)section7List {
+    if (!_section7List) {
+        _section7List = [NSMutableArray array];
+    }
+    return _section7List;
 }
 
 - (NSMutableArray *)headerList {
