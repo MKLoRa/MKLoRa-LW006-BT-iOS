@@ -95,7 +95,7 @@
 
 - (BOOL)readOtherBlockOptions {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readGatewayOtherBlockOptionsWithSucBlock:^(id  _Nonnull returnData) {
+    [MKSBV2Interface sb_v2_readOtherBlockOptionsWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
         NSArray *list = returnData[@"result"][@"optionList"];
         for (NSInteger i = 0; i < list.count; i ++) {
@@ -116,7 +116,7 @@
 
 - (BOOL)configOtherBlockOptions:(NSArray <MKSBOtherBlockOptionV2Model *>*)optionsList {
     __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configGatewayOtherBlockOptions:optionsList sucBlock:^{
+    [MKSBV2Interface sb_v2_configOtherBlockOptions:optionsList sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.semaphore);
     } failedBlock:^(NSError * _Nonnull error) {

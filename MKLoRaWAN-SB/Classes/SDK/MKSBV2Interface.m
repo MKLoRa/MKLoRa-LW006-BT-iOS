@@ -848,6 +848,14 @@
                  failedBlock:failedBlock];
 }
 
++ (void)sb_v2_readOtherBlockOptionsWithSucBlock:(void (^)(id returnData))sucBlock
+                                 failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadOtherBlockOptionsOperation
+                     cmdFlag:@"04ef"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
+
 + (void)sb_v2_readFilterByOtherStatusWithSucBlock:(void (^)(id returnData))sucBlock
                                    failedBlock:(void (^)(NSError *error))failedBlock {
     [self readDataWithTaskID:mk_sb_v2_taskReadFilterByOtherStatusOperation

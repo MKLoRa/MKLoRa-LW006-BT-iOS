@@ -1375,6 +1375,32 @@ static NSInteger const maxDataLen = 100;
                    failedBlock:failedBlock];
 }
 
++ (void)sb_v2_configOtherBlockOptions:(NSArray <mk_sb_otherTypeBlockDataProtocol>*)options
+                          sucBlock:(void (^)(void))sucBlock
+                       failedBlock:(void (^)(NSError *error))failedBlock {
+    if (!options || ![options isKindOfClass:NSArray.class] || options.count > 10) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    NSString *string = @"";
+    for (NSInteger i = 0; i < options.count; i ++) {
+        id <mk_sb_otherTypeBlockDataProtocol>protocol = options[i];
+        if (![MKSBSDKDataAdopter isConfirmOtherBlockProtocol:protocol]) {
+            [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+            return;
+        }
+        NSString *dataType = protocol.dataType;
+        NSString *minString = [MKBLEBaseSDKAdopter fetchHexValue:protocol.minIndex byteLen:1];
+        NSString *maxString = [MKBLEBaseSDKAdopter fetchHexValue:protocol.maxIndex byteLen:1];
+        string = [NSString stringWithFormat:@"%@%@%@%@",string,dataType,minString,maxString];
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigOtherBlockOptionsOperation
+                           cmd:@"04ef"
+                          data:string
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
+
 + (void)sb_v2_configFilterByOtherStatus:(BOOL)isOn
                             sucBlock:(void (^)(void))sucBlock
                          failedBlock:(void (^)(NSError *error))failedBlock {

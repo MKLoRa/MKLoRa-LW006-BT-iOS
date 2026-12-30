@@ -1213,6 +1213,14 @@
             @"triggerStatus":@(triggerStatus),
         };
         operationID = mk_sb_v2_taskReadNanoBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"04EF"]) {
+        //读取Other上报数据块
+        NSArray *list = [MKSBSDKDataAdopter parseOtherBlockOptionList:content];
+        
+        resultDic = @{
+            @"optionList":list,
+        };
+        operationID = mk_sb_v2_taskReadOtherBlockOptionsOperation;
     }else if ([cmd isEqualToString:@"04F8"]) {
         //读取Other过滤条件开关
         BOOL isOn = ([content isEqualToString:@"01"]);
@@ -2075,6 +2083,9 @@
     }else if ([cmd isEqualToString:@"04DD"]) {
         //配置NanoBeacon
         operationID = mk_sb_v2_taskConfigNanoBeaconContentOperation;
+    }else if ([cmd isEqualToString:@"04EF"]) {
+        //配置Other上报数据块
+        operationID = mk_sb_v2_taskConfigOtherBlockOptionsOperation;
     }else if ([cmd isEqualToString:@"04F8"]) {
         //配置Other过滤关系开关
         operationID = mk_sb_v2_taskConfigFilterByOtherStatusOperation;
