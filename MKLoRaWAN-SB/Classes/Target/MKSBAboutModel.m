@@ -15,8 +15,8 @@
 - (instancetype)init {
     if (self = [super init]) {
         self.appName = @"LW006";
-        self.appVersionLabel = @"APP Version:1.0.5";
-        self.firmwareLabel = @"FW Version:V1.0";
+        self.appVersionLabel = @"APP Version:2.0.0";
+        self.firmwareLabel = @"FW Version:V2.0";
     }
     return self;
 }
