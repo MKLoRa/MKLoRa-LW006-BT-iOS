@@ -404,7 +404,7 @@ mk_textSwitchCellDelegate>
 #pragma mark - UI
 - (void)loadSubViews {
     self.defaultTitle = @"Bluetooth Gateway Function";
-    [self setNavTitleFont:MKFont(15.f)];
+    [self setNavTitleFont:MKFont(14.f)];
     [self.rightButton setImage:LOADICON(@"MKLoRaWAN-SB", @"MKSBGatewayV2Controller", @"sb_slotSaveIcon@2x.png") forState:UIControlStateNormal];
     [self.view addSubview:self.tableView];
     [self.tableView mas_makeConstraints:^(MASConstraintMaker *make) {
