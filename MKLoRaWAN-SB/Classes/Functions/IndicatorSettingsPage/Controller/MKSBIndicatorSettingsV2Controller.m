@@ -31,6 +31,10 @@ mk_textSwitchCellDelegate>
 
 @property (nonatomic, strong)NSMutableArray *section2List;
 
+@property (nonatomic, strong)NSMutableArray *section3List;
+
+@property (nonatomic, strong)NSMutableArray *section4List;
+
 @property (nonatomic, strong)NSMutableArray *headerList;
 
 @property (nonatomic, strong)MKSBIndicatorSettingsV2Model *dataModel;
@@ -84,6 +88,12 @@ mk_textSwitchCellDelegate>
     if (section == 2) {
         return self.section2List.count;
     }
+    if (section == 3) {
+        return self.section3List.count;
+    }
+    if (section == 4) {
+        return self.section4List.count;
+    }
     return 0;
 }
 
@@ -95,6 +105,10 @@ mk_textSwitchCellDelegate>
         cellModel = self.section1List[indexPath.row];
     }else if (indexPath.section == 2) {
         cellModel = self.section2List[indexPath.row];
+    }else if (indexPath.section == 3) {
+        cellModel = self.section3List[indexPath.row];
+    }else if (indexPath.section == 4) {
+        cellModel = self.section4List[indexPath.row];
     }
     MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
     cell.dataModel = cellModel;
@@ -124,63 +138,63 @@ mk_textSwitchCellDelegate>
     if (index == 2) {
         //Charging
         self.dataModel.charging = isOn;
-        MKTextSwitchCellModel *cellModel = self.section0List[2];
+        MKTextSwitchCellModel *cellModel = self.section1List[0];
         cellModel.isOn = isOn;
         return;
     }
     if (index == 3) {
         //Full Charge
         self.dataModel.fullCharge = isOn;
-        MKTextSwitchCellModel *cellModel = self.section0List[3];
+        MKTextSwitchCellModel *cellModel = self.section1List[1];
         cellModel.isOn = isOn;
         return;
     }
     if (index == 4) {
-        //Bluetooth Connection
+        //Bluetooth Broadcast
         self.dataModel.bluetoothConnection = isOn;
-        MKTextSwitchCellModel *cellModel = self.section1List[0];
+        MKTextSwitchCellModel *cellModel = self.section2List[0];
         cellModel.isOn = isOn;
         return;
     }
     if (index == 5) {
         //Network Check
         self.dataModel.networkCheck = isOn;
-        MKTextSwitchCellModel *cellModel = self.section1List[1];
+        MKTextSwitchCellModel *cellModel = self.section2List[1];
         cellModel.isOn = isOn;
         return;
     }
     if (index == 6) {
         //In  Fix
         self.dataModel.inFix = isOn;
-        MKTextSwitchCellModel *cellModel = self.section2List[0];
+        MKTextSwitchCellModel *cellModel = self.section3List[0];
         cellModel.isOn = isOn;
         return;
     }
     if (index == 7) {
         //Fix Successful
         self.dataModel.fixSuccessful = isOn;
-        MKTextSwitchCellModel *cellModel = self.section2List[1];
+        MKTextSwitchCellModel *cellModel = self.section3List[1];
         cellModel.isOn = isOn;
         return;
     }
     if (index == 8) {
         //Fail To Fix
         self.dataModel.failToFix = isOn;
-        MKTextSwitchCellModel *cellModel = self.section2List[2];
+        MKTextSwitchCellModel *cellModel = self.section3List[2];
         cellModel.isOn = isOn;
         return;
     }
     if (index == 9) {
-        //Alert Alarm
+        //Alert Alarm Indicator
         self.dataModel.alertAlarm = isOn;
-        MKTextSwitchCellModel *cellModel = self.section2List[3];
+        MKTextSwitchCellModel *cellModel = self.section4List[0];
         cellModel.isOn = isOn;
         return;
     }
     if (index == 10) {
-        //SOS Alarm
+        //SOS Alarm Indicator
         self.dataModel.sosAlarm = isOn;
-        MKTextSwitchCellModel *cellModel = self.section2List[4];
+        MKTextSwitchCellModel *cellModel = self.section4List[1];
         cellModel.isOn = isOn;
         return;
     }
@@ -220,8 +234,10 @@ mk_textSwitchCellDelegate>
     [self loadSection0Datas];
     [self loadSection1Datas];
     [self loadSection2Datas];
+    [self loadSection3Datas];
+    [self loadSection4Datas];
     
-    for (NSInteger i = 0; i < 3; i ++) {
+    for (NSInteger i = 0; i < 5; i ++) {
         MKTableSectionLineHeaderModel *headerModel = [[MKTableSectionLineHeaderModel alloc] init];
         [self.headerList addObject:headerModel];
     }
@@ -241,64 +257,68 @@ mk_textSwitchCellDelegate>
     cellModel2.msg = @"Low-power";
     cellModel2.isOn = self.dataModel.lowPower;
     [self.section0List addObject:cellModel2];
-    
-    MKTextSwitchCellModel *cellModel3 = [[MKTextSwitchCellModel alloc] init];
-    cellModel3.index = 2;
-    cellModel3.msg = @"Charging";
-    cellModel3.isOn = self.dataModel.charging;
-    [self.section0List addObject:cellModel3];
-    
-    MKTextSwitchCellModel *cellModel4 = [[MKTextSwitchCellModel alloc] init];
-    cellModel4.index = 3;
-    cellModel4.msg = @"Full Charge";
-    cellModel4.isOn = self.dataModel.fullCharge;
-    [self.section0List addObject:cellModel4];
 }
 
 - (void)loadSection1Datas {
     MKTextSwitchCellModel *cellModel1 = [[MKTextSwitchCellModel alloc] init];
-    cellModel1.index = 4;
-    cellModel1.msg = @"Bluetooth Connection";
-    cellModel1.isOn = self.dataModel.bluetoothConnection;
+    cellModel1.index = 2;
+    cellModel1.msg = @"Charging";
+    cellModel1.isOn = self.dataModel.charging;
     [self.section1List addObject:cellModel1];
     
     MKTextSwitchCellModel *cellModel2 = [[MKTextSwitchCellModel alloc] init];
-    cellModel2.index = 5;
-    cellModel2.msg = @"Network Check";
-    cellModel2.isOn = self.dataModel.networkCheck;
+    cellModel2.index = 3;
+    cellModel2.msg = @"Full Charge";
+    cellModel2.isOn = self.dataModel.fullCharge;
     [self.section1List addObject:cellModel2];
 }
 
 - (void)loadSection2Datas {
     MKTextSwitchCellModel *cellModel1 = [[MKTextSwitchCellModel alloc] init];
+    cellModel1.index = 4;
+    cellModel1.msg = @"Bluetooth Broadcast";
+    cellModel1.isOn = self.dataModel.bluetoothConnection;
+    [self.section2List addObject:cellModel1];
+    
+    MKTextSwitchCellModel *cellModel2 = [[MKTextSwitchCellModel alloc] init];
+    cellModel2.index = 5;
+    cellModel2.msg = @"Network Check";
+    cellModel2.isOn = self.dataModel.networkCheck;
+    [self.section2List addObject:cellModel2];
+}
+
+- (void)loadSection3Datas {
+    MKTextSwitchCellModel *cellModel1 = [[MKTextSwitchCellModel alloc] init];
     cellModel1.index = 6;
     cellModel1.msg = @"In Fix";
     cellModel1.isOn = self.dataModel.inFix;
-    [self.section2List addObject:cellModel1];
+    [self.section3List addObject:cellModel1];
     
     MKTextSwitchCellModel *cellModel2 = [[MKTextSwitchCellModel alloc] init];
     cellModel2.index = 7;
     cellModel2.msg = @"Fix Successful";
     cellModel2.isOn = self.dataModel.fixSuccessful;
-    [self.section2List addObject:cellModel2];
+    [self.section3List addObject:cellModel2];
     
     MKTextSwitchCellModel *cellModel3 = [[MKTextSwitchCellModel alloc] init];
     cellModel3.index = 8;
     cellModel3.msg = @"Fail To Fix";
     cellModel3.isOn = self.dataModel.failToFix;
-    [self.section2List addObject:cellModel3];
+    [self.section3List addObject:cellModel3];
+}
+
+- (void)loadSection4Datas {
+    MKTextSwitchCellModel *cellModel1 = [[MKTextSwitchCellModel alloc] init];
+    cellModel1.index = 9;
+    cellModel1.msg = @"Alert Alarm Indicator";
+    cellModel1.isOn = self.dataModel.alertAlarm;
+    [self.section4List addObject:cellModel1];
     
-    MKTextSwitchCellModel *cellModel4 = [[MKTextSwitchCellModel alloc] init];
-    cellModel4.index = 9;
-    cellModel4.msg = @"Alert Alarm";
-    cellModel4.isOn = self.dataModel.alertAlarm;
-    [self.section2List addObject:cellModel4];
-    
-    MKTextSwitchCellModel *cellModel5 = [[MKTextSwitchCellModel alloc] init];
-    cellModel5.index = 10;
-    cellModel5.msg = @"SOS Alarm";
-    cellModel5.isOn = self.dataModel.sosAlarm;
-    [self.section2List addObject:cellModel5];
+    MKTextSwitchCellModel *cellModel2 = [[MKTextSwitchCellModel alloc] init];
+    cellModel2.index = 10;
+    cellModel2.msg = @"SOS Alarm Indicator";
+    cellModel2.isOn = self.dataModel.sosAlarm;
+    [self.section4List addObject:cellModel2];
 }
 
 #pragma mark - UI
@@ -344,6 +364,20 @@ mk_textSwitchCellDelegate>
         _section2List = [NSMutableArray array];
     }
     return _section2List;
+}
+
+- (NSMutableArray *)section3List {
+    if (!_section3List) {
+        _section3List = [NSMutableArray array];
+    }
+    return _section3List;
+}
+
+- (NSMutableArray *)section4List {
+    if (!_section4List) {
+        _section4List = [NSMutableArray array];
+    }
+    return _section4List;
 }
 
 - (NSMutableArray *)headerList {
