@@ -797,7 +797,6 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskConfigFilterByURLStatusOperation,                 //配置URL类型过滤的开关状态
     mk_sb_v2_taskConfigFilterMACAddressListOperation,      //配置MAC过滤规则
     mk_sb_v2_taskConfigNanoBeaconContentOperation,         //配置NanoBeacon
-    mk_sb_v2_taskConfigOtherBlockOptionsOperation,         //配置Other Block Data
     mk_sb_v2_taskConfigPreciseMatchTagIDStatusOperation,           //配置BXP-T&S TagID类型精准过滤Tag-ID开关
     mk_sb_v2_taskConfigReverseFilterTagIDStatusOperation,          //配置BXP-T&S TagID类型反向过滤Tag-ID开关
     mk_sb_v2_taskConfigTLMContentOperation,                //配置TLM上报内容
@@ -857,7 +856,6 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskReadFilterMACAddressListOperation,        //读取MAC过滤列表
     mk_sb_v2_taskReadFilterTypeStatusOperation,            //读取过滤设备类型开关
     mk_sb_v2_taskReadNanoBeaconContentOperation,            //读取NanoBeacon上报内容
-    mk_sb_v2_taskReadOtherBlockOptionsOperation,           //读取Ohter Type Block Options
     mk_sb_v2_taskReadPreciseMatchTagIDStatusOperation,        //读取BXP-T&S TagID类型精准过滤tagID开关
     mk_sb_v2_taskReadReverseFilterTagIDStatusOperation,    //读取读取BXP-T&S TagID类型反向过滤tagID开关
     mk_sb_v2_taskReadTLMContentOperation,                  //读取TLM上报内容

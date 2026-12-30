@@ -455,10 +455,6 @@ NS_ASSUME_NONNULL_BEGIN
                           sucBlock:(void (^)(void))sucBlock
                        failedBlock:(void (^)(NSError *error))failedBlock;
 
-+ (void)sb_v2_configOtherBlockOptions:(NSArray <mk_sb_otherTypeBlockDataProtocol>*)options
-                          sucBlock:(void (^)(void))sucBlock
-                       failedBlock:(void (^)(NSError *error))failedBlock;
-
 + (void)sb_v2_configFilterByOtherStatus:(BOOL)isOn
                             sucBlock:(void (^)(void))sucBlock
                          failedBlock:(void (^)(NSError *error))failedBlock;

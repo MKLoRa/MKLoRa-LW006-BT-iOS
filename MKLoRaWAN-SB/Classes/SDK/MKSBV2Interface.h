@@ -358,9 +358,6 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)sb_v2_readNanoBeaconContentWithSucBlock:(void (^)(id returnData))sucBlock
                                  failedBlock:(void (^)(NSError * error))failedBlock;
 
-+ (void)sb_v2_readOtherBlockOptionsWithSucBlock:(void (^)(id returnData))sucBlock
-                                 failedBlock:(void (^)(NSError *error))failedBlock;
-
 + (void)sb_v2_readFilterByOtherStatusWithSucBlock:(void (^)(id returnData))sucBlock
                                    failedBlock:(void (^)(NSError *error))failedBlock;
 
