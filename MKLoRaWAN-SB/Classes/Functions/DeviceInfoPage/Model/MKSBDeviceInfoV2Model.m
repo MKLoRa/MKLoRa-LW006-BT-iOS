@@ -26,6 +26,10 @@
     return [NSString stringWithFormat:@"%.3fV", [self.voltage floatValue] / 1000.f];
 }
 
+- (BOOL)supportDecoderExport {
+    return YES;
+}
+
 - (void)readDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
     dispatch_async(self.readQueue, ^{
         if (![self readMacAddress]) {
