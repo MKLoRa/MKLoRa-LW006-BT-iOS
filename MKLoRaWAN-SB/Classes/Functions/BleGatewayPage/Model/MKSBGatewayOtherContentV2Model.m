@@ -41,6 +41,8 @@
 
 @property (nonatomic, strong)dispatch_semaphore_t v2Semaphore;
 
+@property (nonatomic, strong)NSMutableArray <MKSBGatewayOtherBlockOptionV2Model *>*optionModelList;
+
 @end
 
 @implementation MKSBGatewayOtherContentV2Model
@@ -138,7 +140,7 @@
     __block BOOL success = NO;
     [MKSBV2Interface sb_v2_readGatewayOtherBlockOptionsWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
-        [self.blockList removeAllObjects];
+        [self.optionModelList removeAllObjects];
         NSArray *optionList = returnData[@"result"][@"optionList"];
         for (NSInteger i = 0; i < optionList.count; i ++) {
             NSDictionary *dic = optionList[i];
@@ -146,7 +148,7 @@
             model.dataType = SafeStr(dic[@"type"]);
             model.minIndex = [dic[@"start"] integerValue];
             model.maxIndex = [dic[@"end"] integerValue];
-            [self.blockList addObject:model];
+            [self.optionModelList addObject:model];
         }
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -180,10 +182,20 @@
 
 #pragma mark - getter
 - (NSMutableArray *)blockList {
-    if (!_blockList) {
-        _blockList = [NSMutableArray array];
+    NSMutableArray *list = [NSMutableArray array];
+    for (MKSBGatewayOtherBlockOptionV2Model *model in self.optionModelList) {
+        [list addObject:@{@"dataType":SafeStr(model.dataType),
+                          @"minIndex":@(model.minIndex),
+                          @"maxIndex":@(model.maxIndex)}];
     }
-    return _blockList;
+    return list;
+}
+
+- (NSMutableArray<MKSBGatewayOtherBlockOptionV2Model *> *)optionModelList {
+    if (!_optionModelList) {
+        _optionModelList = [NSMutableArray array];
+    }
+    return _optionModelList;
 }
 
 - (dispatch_semaphore_t)v2Semaphore {
