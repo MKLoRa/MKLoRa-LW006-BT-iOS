@@ -82,6 +82,10 @@
             [self operationFailedBlockWithMsg:@"Opps！Save failed. Please check the input characters and try again." block:failedBlock];
             return;
         }
+        if (![self configGPSPositioning]) {
+            [self operationFailedBlockWithMsg:@"Config GPS Positioning Error" block:failedBlock];
+            return;
+        }
         if (![self configVoltageThreshold1]) {
             [self operationFailedBlockWithMsg:@"Config Condition 1 Voltage Threshold Error" block:failedBlock];
             return;
@@ -289,6 +293,18 @@
 }
 
 #pragma mark - config interface
+- (BOOL)configGPSPositioning {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configGPSPositioning:self.gpsPositioning sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.semaphore);
+    }];
+    dispatch_semaphore_wait(self.semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
 - (BOOL)configVoltageThreshold1 {
     __block BOOL success = NO;
     [MKSBV2Interface sb_v2_configLowPowerCondition1VoltageThreshold:(self.voltageThreshold1 + 44) sucBlock:^{

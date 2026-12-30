@@ -237,8 +237,10 @@ MKSBSelftestVoltageThresholdCellDelegate>
                         dataListIndex:(NSInteger)dataListIndex
                                 value:(NSString *)value {
     if (index == 0) {
-        //GPS Positioning
-        [self configGPSPositioning:dataListIndex];
+        //GPS Positioning，修改后点击右上角保存统一下发
+        self.dataModel.gpsPositioning = dataListIndex;
+        MKTextButtonCellModel *cellModel = self.section2List[0];
+        cellModel.dataListIndex = dataListIndex;
         return;
     }
 }
@@ -345,24 +347,6 @@ MKSBSelftestVoltageThresholdCellDelegate>
         @strongify(self);
         [[MKHudManager share] hide];
         [self reloadMotoState];
-    } failedBlock:^(NSError * _Nonnull error) {
-        [[MKHudManager share] hide];
-        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
-    }];
-}
-
-- (void)configGPSPositioning:(NSInteger)index {
-    [[MKHudManager share] showHUDWithTitle:@"Setting..."
-                                     inView:self.view
-                              isPenetration:NO];
-    @weakify(self);
-    [MKSBV2Interface sb_v2_configGPSPositioning:index sucBlock:^{
-        @strongify(self);
-        [[MKHudManager share] hide];
-        MKTextButtonCellModel *cellModel = self.section2List[0];
-        cellModel.dataListIndex = index;
-        self.dataModel.gpsPositioning = index;
-        [self.view showCentralToast:@"Success"];
     } failedBlock:^(NSError * _Nonnull error) {
         [[MKHudManager share] hide];
         [self.view showCentralToast:error.userInfo[@"errorInfo"]];
