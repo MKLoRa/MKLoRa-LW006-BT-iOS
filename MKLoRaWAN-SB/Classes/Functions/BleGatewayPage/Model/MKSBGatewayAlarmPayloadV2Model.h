@@ -13,6 +13,15 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface MKSBGatewayAlarmPayloadV2Model : NSObject <MKLoRaAlarmPayloadSettingsPageProtocol>
 
+/// 告警功能开关(0x0708)
+@property (nonatomic, assign)BOOL isOn;
+
+/// Duplicate Alarm Data Filter(0x0706)，0:No 1:MAC 2:MAC+Data Type 3:MAC+Raw Data
+@property (nonatomic, assign)NSInteger filter;
+
+/// Alarm Data Filter Period(0x0707)，1~5
+@property (nonatomic, copy)NSString *period;
+
 @end
 
 NS_ASSUME_NONNULL_END
