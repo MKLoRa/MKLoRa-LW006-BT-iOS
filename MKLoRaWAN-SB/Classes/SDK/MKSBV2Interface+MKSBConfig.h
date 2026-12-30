@@ -807,18 +807,6 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)sb_v2_configGatewayNanoBeaconContent:(NSArray <NSNumber *> *)statusList
                                      sucBlock:(void (^)(void))sucBlock
                                      failedBlock:(void (^)(NSError *error))failedBlock;
-/// cmd 0x0706，filter:0:None 1:MAC 2:MAC+Data Type 3:MAC+Raw Data
-+ (void)sb_v2_configGatewayAlarmDuplicateFilter:(NSInteger)filter
-                                       sucBlock:(void (^)(void))sucBlock
-                                    failedBlock:(void (^)(NSError *error))failedBlock;
-/// cmd 0x0707，cycle范围1~5，单位s
-+ (void)sb_v2_configGatewayAlarmDuplicateCycle:(NSInteger)cycle
-                                      sucBlock:(void (^)(void))sucBlock
-                                   failedBlock:(void (^)(NSError *error))failedBlock;
-/// cmd 0x0708
-+ (void)sb_v2_configGatewayAlarmSwitch:(BOOL)isOn
-                              sucBlock:(void (^)(void))sucBlock
-                           failedBlock:(void (^)(NSError *error))failedBlock;
 /// cmd 0x0770，statusList:依次为MAC、RSSI、时间戳、广播包原始数据、回应包原始数据，按Bit0开始拼包，共1字节
 + (void)sb_v2_configGatewayOtherTypeContent:(NSArray <NSNumber *> *)statusList
                                    sucBlock:(void (^)(void))sucBlock

@@ -1689,18 +1689,6 @@
         //读取网关NanoBeacon上报内容，按位返回
         resultDic = @{@"bitList":[self bitListWithContent:content]};
         operationID = mk_sb_v2_taskReadGatewayNanoBeaconContentOperation;
-    }else if ([cmd isEqualToString:@"0706"]) {
-        //告警重复数据过滤规则
-        resultDic = @{@"filter":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
-        operationID = mk_sb_v2_taskReadGatewayAlarmDuplicateFilterOperation;
-    }else if ([cmd isEqualToString:@"0707"]) {
-        //告警重复数据过滤周期
-        resultDic = @{@"cycle":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
-        operationID = mk_sb_v2_taskReadGatewayAlarmDuplicateCycleOperation;
-    }else if ([cmd isEqualToString:@"0708"]) {
-        //告警功能开关
-        resultDic = @{@"isOn":@([content isEqualToString:@"01"])};
-        operationID = mk_sb_v2_taskReadGatewayAlarmSwitchOperation;
     }else if ([cmd isEqualToString:@"0770"]) {
         //读取网关Other Type上报内容，按位返回
         NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:[content substringWithRange:NSMakeRange(0, 2)]];
@@ -2208,12 +2196,6 @@
         operationID = mk_sb_v2_taskConfigGatewayMaxReportLengthOperation;
     }else if ([cmd isEqualToString:@"0705"]) {
         operationID = mk_sb_v2_taskConfigGatewayBXPSeparateReportOperation;
-    }else if ([cmd isEqualToString:@"0706"]) {
-        operationID = mk_sb_v2_taskConfigGatewayAlarmDuplicateFilterOperation;
-    }else if ([cmd isEqualToString:@"0707"]) {
-        operationID = mk_sb_v2_taskConfigGatewayAlarmDuplicateCycleOperation;
-    }else if ([cmd isEqualToString:@"0708"]) {
-        operationID = mk_sb_v2_taskConfigGatewayAlarmSwitchOperation;
     }else if ([cmd isEqualToString:@"0770"]) {
         operationID = mk_sb_v2_taskConfigGatewayOtherTypeContentOperation;
     }else if ([cmd isEqualToString:@"0771"]) {

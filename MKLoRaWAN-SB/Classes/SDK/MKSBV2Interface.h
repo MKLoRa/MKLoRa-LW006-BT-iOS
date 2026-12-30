@@ -622,15 +622,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// cmd 0x075D
 + (void)sb_v2_readGatewayNanoBeaconContentWithSucBlock:(void (^)(id returnData))sucBlock
                                              failedBlock:(void (^)(NSError *error))failedBlock;
-/// cmd 0x0706
-+ (void)sb_v2_readGatewayAlarmDuplicateFilterWithSucBlock:(void (^)(id returnData))sucBlock
-                                              failedBlock:(void (^)(NSError *error))failedBlock;
-/// cmd 0x0707
-+ (void)sb_v2_readGatewayAlarmDuplicateCycleWithSucBlock:(void (^)(id returnData))sucBlock
-                                             failedBlock:(void (^)(NSError *error))failedBlock;
-/// cmd 0x0708
-+ (void)sb_v2_readGatewayAlarmSwitchWithSucBlock:(void (^)(id returnData))sucBlock
-                                     failedBlock:(void (^)(NSError *error))failedBlock;
 /// cmd 0x0770
 + (void)sb_v2_readGatewayOtherTypeContentWithSucBlock:(void (^)(id returnData))sucBlock
                                           failedBlock:(void (^)(NSError *error))failedBlock;
