@@ -20,15 +20,13 @@
 
 @property (nonatomic, strong)dispatch_semaphore_t v2Semaphore;
 
-@property (nonatomic, strong)NSMutableArray <NSNumber *>*deviceTypeList;
-
 @end
 
 @implementation MKSBGatewayFilterV2Model
 
 - (instancetype)init {
     if (self = [super init]) {
-        self.rssi = @"-127";
+        self.rssi = -127;
         self.relationship = 4;
     }
     return self;
@@ -41,11 +39,7 @@
             return;
         }
         if (![self readFilterRelationship]) {
-            [self operationFailedBlockWithMsg:@"Read ADV Content Filter Logic Error" block:failedBlock];
-            return;
-        }
-        if (![self readDeviceTypeFilter]) {
-            [self operationFailedBlockWithMsg:@"Read Device Type Filter Error" block:failedBlock];
+            [self operationFailedBlockWithMsg:@"Read Filter Relationship Error" block:failedBlock];
             return;
         }
         moko_dispatch_main_safe(^{
@@ -67,11 +61,7 @@
             return;
         }
         if (![self configFilterRelationship]) {
-            [self operationFailedBlockWithMsg:@"Config ADV Content Filter Logic Error" block:failedBlock];
-            return;
-        }
-        if (![self configDeviceTypeFilter]) {
-            [self operationFailedBlockWithMsg:@"Config Device Type Filter Error" block:failedBlock];
+            [self operationFailedBlockWithMsg:@"Config Filter Relationship Error" block:failedBlock];
             return;
         }
         moko_dispatch_main_safe(^{
@@ -87,8 +77,7 @@
     __block BOOL success = NO;
     [MKSBV2Interface sb_v2_readGatewayRssiFilterWithSucBlock:^(id  _Nonnull returnData) {
         success = YES;
-        //设备返回的是有符号数字，页面按字符串显示
-        self.rssi = [NSString stringWithFormat:@"%ld",(long)[returnData[@"result"][@"rssi"] integerValue]];
+        self.rssi = [returnData[@"result"][@"rssi"] integerValue];
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
         dispatch_semaphore_signal(self.v2Semaphore);
@@ -100,7 +89,7 @@
 - (BOOL)configRssiFilter {
     __block BOOL success = NO;
     //RSSI为有符号数，按单字节补码下发
-    [MKSBV2Interface sb_v2_configGatewayRssiFilter:[self.rssi integerValue] sucBlock:^{
+    [MKSBV2Interface sb_v2_configGatewayRssiFilter:self.rssi sucBlock:^{
         success = YES;
         dispatch_semaphore_signal(self.v2Semaphore);
     } failedBlock:^(NSError * _Nonnull error) {
@@ -135,35 +124,6 @@
     return success;
 }
 
-- (BOOL)readDeviceTypeFilter {
-    __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_readGatewayDeviceTypeFilterWithSucBlock:^(id  _Nonnull returnData) {
-        success = YES;
-        NSArray *statusList = returnData[@"result"][@"statusList"];
-        if (statusList.count >= 14) {
-            [self.deviceTypeList removeAllObjects];
-            [self.deviceTypeList addObjectsFromArray:statusList];
-        }
-        dispatch_semaphore_signal(self.v2Semaphore);
-    } failedBlock:^(NSError * _Nonnull error) {
-        dispatch_semaphore_signal(self.v2Semaphore);
-    }];
-    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
-    return success;
-}
-
-- (BOOL)configDeviceTypeFilter {
-    __block BOOL success = NO;
-    [MKSBV2Interface sb_v2_configGatewayDeviceTypeFilter:self.deviceTypeList sucBlock:^{
-        success = YES;
-        dispatch_semaphore_signal(self.v2Semaphore);
-    } failedBlock:^(NSError * _Nonnull error) {
-        dispatch_semaphore_signal(self.v2Semaphore);
-    }];
-    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
-    return success;
-}
-
 #pragma mark - private method
 - (void)operationFailedBlockWithMsg:(NSString *)msg block:(void (^)(NSError *error))block {
     moko_dispatch_main_safe(^{
@@ -175,14 +135,7 @@
 }
 
 - (BOOL)validParams {
-    if (!ValidStr(self.rssi)) {
-        return NO;
-    }
-    if ([self.rssi isEqualToString:@"-"]) {
-        return NO;
-    }
-    NSInteger rssi = [self.rssi integerValue];
-    if (rssi < -127 || rssi > 0) {
+    if (self.rssi < -127 || self.rssi > 0) {
         return NO;
     }
     if (self.relationship < 0 || self.relationship > 6) {
@@ -204,17 +157,6 @@
         _v2ReadQueue = dispatch_queue_create("gatewayFilterV2Queue", DISPATCH_QUEUE_SERIAL);
     }
     return _v2ReadQueue;
-}
-
-- (NSMutableArray<NSNumber *> *)deviceTypeList {
-    if (!_deviceTypeList) {
-        _deviceTypeList = [NSMutableArray array];
-        //默认14个设备类型全部开启
-        for (NSInteger i = 0; i < 14; i ++) {
-            [_deviceTypeList addObject:@(YES)];
-        }
-    }
-    return _deviceTypeList;
 }
 
 @end

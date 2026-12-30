@@ -14,26 +14,36 @@
 #import "UIView+MKAdd.h"
 
 #import "MKHudManager.h"
-#import "MKTextSwitchCell.h"
+#import "MKNormalSliderCell.h"
+#import "MKSettingTextCell.h"
 #import "MKTableSectionLineHeader.h"
+#import "MKCustomUIAdopter.h"
 
-#import "MKLoRaFilterNormalTextFieldCell.h"
-#import "MKLoRaFilterRelationshipCell.h"
+#import "MKFilterRelationshipCell.h"
+
+#import "MKFilterByMacController.h"
+#import "MKFilterByAdvNameController.h"
+#import "MKFilterByRawDataController.h"
 
 #import "MKSBGatewayFilterV2Model.h"
+#import "MKSBFilterByMacV2Model.h"
+#import "MKSBFilterByAdvNameV2Model.h"
+#import "MKSBFilterByRawDataV2Model.h"
 
 @interface MKSBGatewayFilterV2Controller ()<UITableViewDelegate,
 UITableViewDataSource,
-mk_textSwitchCellDelegate,
-MKLoRaFilterNormalTextFieldCellDelegate,
-MKLoRaFilterRelationshipCellDelegate>
+MKNormalSliderCellDelegate,
+MKFilterRelationshipCellDelegate>
 
 @property (nonatomic, strong)MKBaseTableView *tableView;
 
+///RSSI Filter
 @property (nonatomic, strong)NSMutableArray *section0List;
 
+///Filter Relationship
 @property (nonatomic, strong)NSMutableArray *section1List;
 
+///Filter by MAC、Filter by ADV Name、Filter by Raw Data
 @property (nonatomic, strong)NSMutableArray *section2List;
 
 @property (nonatomic, strong)NSMutableArray *headerList;
@@ -62,14 +72,17 @@ MKLoRaFilterRelationshipCellDelegate>
 #pragma mark - UITableViewDelegate
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 0) {
-        //RSSI输入框所在cell，包含标题和输入框
-        return 60.f;
+        //RSSI Filter，包含标题、滑竿和底部说明
+        return 90.f;
     }
     return 44.f;
 }
 
 - (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
-    return 30.f;
+    if (section == 0) {
+        return 10.f;
+    }
+    return 0.f;
 }
 
 - (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
@@ -98,49 +111,68 @@ MKLoRaFilterRelationshipCellDelegate>
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 0) {
-        //RSSI Filter Rule
-        MKLoRaFilterNormalTextFieldCell *cell = [MKLoRaFilterNormalTextFieldCell initCellWithTableView:tableView];
+        //RSSI Filter
+        MKNormalSliderCell *cell = [MKNormalSliderCell initCellWithTableView:tableView];
         cell.dataModel = self.section0List[indexPath.row];
         cell.delegate = self;
         return cell;
     }
     if (indexPath.section == 1) {
-        //ADV Content Filter Logic
-        MKLoRaFilterRelationshipCell *cell = [MKLoRaFilterRelationshipCell initCellWithTableView:tableView];
+        //Filter Relationship
+        MKFilterRelationshipCell *cell = [MKFilterRelationshipCell initCellWithTableView:tableView];
         cell.dataModel = self.section1List[indexPath.row];
         cell.delegate = self;
         return cell;
     }
-    //Device Type Filter
-    MKTextSwitchCell *cell = [MKTextSwitchCell initCellWithTableView:tableView];
+    //Filter by MAC、Filter by ADV Name、Filter by Raw Data
+    MKSettingTextCell *cell = [MKSettingTextCell initCellWithTableView:tableView];
     cell.dataModel = self.section2List[indexPath.row];
-    cell.delegate = self;
     return cell;
 }
 
-#pragma mark - MKLoRaFilterNormalTextFieldCellDelegate
-- (void)mk_lora_filterNormalTextFieldValueChanged:(NSString *)text index:(NSInteger)index {
-    //RSSI Filter Rule
-    self.dataModel.rssi = SafeStr(text);
-}
-
-#pragma mark - MKLoRaFilterRelationshipCellDelegate
-- (void)mk_loraFilterRelationshipChanged:(NSInteger)index dataListIndex:(NSInteger)dataListIndex {
-    //ADV Content Filter Logic
-    self.dataModel.relationship = dataListIndex;
-    MKLoRaFilterRelationshipCellModel *cellModel = self.section1List[0];
-    cellModel.dataListIndex = dataListIndex;
-}
-
-#pragma mark - mk_textSwitchCellDelegate
-/// 开关状态发生改变了
-/// @param isOn 当前开关状态
-/// @param index 当前cell所在的index
-- (void)mk_textSwitchCellStatusChanged:(BOOL)isOn index:(NSInteger)index {
-    if (index < 0 || index >= self.dataModel.deviceTypeList.count) {
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (indexPath.section != 2) {
         return;
     }
-    self.dataModel.deviceTypeList[index] = @(isOn);
+    if (indexPath.row == 0) {
+        //Filter by MAC
+        MKFilterByMacController *vc = [[MKFilterByMacController alloc] init];
+        MKSBFilterByMacV2Model *model = [[MKSBFilterByMacV2Model alloc] init];
+        model.pageTitle = @"Filter by MAC";
+        vc.protocol = model;
+        [self.navigationController pushViewController:vc animated:YES];
+        return;
+    }
+    if (indexPath.row == 1) {
+        //Filter by ADV Name
+        MKFilterByAdvNameController *vc = [[MKFilterByAdvNameController alloc] init];
+        MKSBFilterByAdvNameV2Model *model = [[MKSBFilterByAdvNameV2Model alloc] init];
+        model.pageTitle = @"Filter by ADV Name";
+        vc.protocol = model;
+        [self.navigationController pushViewController:vc animated:YES];
+        return;
+    }
+    //Filter by Raw Data
+    MKSBFilterByRawDataV2Model *model = [[MKSBFilterByRawDataV2Model alloc] init];
+    model.pageTitle = @"Filter by Raw Data";
+    MKFilterByRawDataController *vc = [[MKFilterByRawDataController alloc] initWithProtocol:model];
+    [self.navigationController pushViewController:vc animated:YES];
+}
+
+#pragma mark - MKNormalSliderCellDelegate
+- (void)mk_normalSliderValueChanged:(NSInteger)value index:(NSInteger)index {
+    //RSSI Filter
+    self.dataModel.rssi = value;
+}
+
+#pragma mark - MKFilterRelationshipCellDelegate
+- (void)mk_filterRelationshipCell:(MKFilterRelationshipCell *)cell
+              relationshipChanged:(NSInteger)index
+                     dataListIndex:(NSInteger)dataListIndex {
+    //Filter Relationship
+    self.dataModel.relationship = dataListIndex;
+    MKFilterRelationshipCellModel *cellModel = self.section1List[0];
+    cellModel.dataListIndex = dataListIndex;
 }
 
 #pragma mark - interface
@@ -183,7 +215,7 @@ MKLoRaFilterRelationshipCellDelegate>
     [self loadSection1Datas];
     [self loadSection2Datas];
     
-    NSArray *titles = @[@"RSSI Filter Rule",@"ADV Content Filter Logic",@"Device Type Filter"];
+    NSArray *titles = @[@"",@"",@""];
     for (NSString *title in titles) {
         MKTableSectionLineHeaderModel *headerModel = [[MKTableSectionLineHeaderModel alloc] init];
         headerModel.text = title;
@@ -195,40 +227,43 @@ MKLoRaFilterRelationshipCellDelegate>
 }
 
 - (void)loadSection0Datas {
-    MKLoRaFilterNormalTextFieldCellModel *cellModel = [[MKLoRaFilterNormalTextFieldCellModel alloc] init];
+    MKNormalSliderCellModel *cellModel = [[MKNormalSliderCellModel alloc] init];
     cellModel.index = 0;
-    cellModel.msg = @"RSSI Filter Rule";
-    cellModel.textFieldValue = SafeStr(self.dataModel.rssi);
-    cellModel.textPlaceholder = @"-127 ~ 0";
-    //RSSI为有符号数，需要使用默认输入类型才能输入"-"
-    cellModel.textFieldType = mk_normal;
-    cellModel.maxLength = 4;
+    cellModel.msg = [MKCustomUIAdopter attributedString:@[@"RSSI Filter", @"   (-127dBm ~ 0dBm)"]
+                                                  fonts:@[MKFont(15.f), MKFont(13.f)]
+                                                 colors:@[DEFAULT_TEXT_COLOR, RGBCOLOR(223, 223, 223)]];
+    cellModel.sliderMinValue = -127;
+    cellModel.sliderMaxValue = 0;
+    cellModel.sliderValue = self.dataModel.rssi;
+    cellModel.changed = YES;
+    cellModel.noteMsgColor = RGBCOLOR(223, 223, 223);
+    cellModel.leftNoteMsg = @"*The device will uplink valid ADV data with RSSI no less than";
+    cellModel.rightNoteMsg = @".";
     [self.section0List addObject:cellModel];
 }
 
 - (void)loadSection1Datas {
-    MKLoRaFilterRelationshipCellModel *cellModel = [[MKLoRaFilterRelationshipCellModel alloc] init];
+    MKFilterRelationshipCellModel *cellModel = [[MKFilterRelationshipCellModel alloc] init];
     cellModel.index = 0;
-    cellModel.msg = @"ADV Content Filter Logic";
-    cellModel.dataList = @[@"None",@"MAC",@"ADV Name",@"RAW DATA",@"ADV name&Raw data",
-                           @"MAC&ADV name&Raw data",@"ADV name | Raw data"];
+    cellModel.msg = @"Filter Relationship";
+    cellModel.dataList = [self relationshipDataList];
     cellModel.dataListIndex = self.dataModel.relationship;
     [self.section1List addObject:cellModel];
 }
 
 - (void)loadSection2Datas {
-    NSArray *titleList = @[@"Other",@"iBeacon",@"EddyStone-UID",@"EddyStone-URL",@"EddyStone-TLM",
-                           @"BXP-ACC",@"BXP-T&H",@"BXP-T&S",@"BXP-DeviceInfo",@"BXP-Button",
-                           @"BXP-PIR",@"BXP-TOF",@"BXP-iBeacon",@"NanoBeacon"];
-    for (NSInteger i = 0; i < titleList.count; i ++) {
-        MKTextSwitchCellModel *cellModel = [[MKTextSwitchCellModel alloc] init];
-        cellModel.index = i;
-        cellModel.msg = titleList[i];
-        if (i < self.dataModel.deviceTypeList.count) {
-            cellModel.isOn = [self.dataModel.deviceTypeList[i] boolValue];
-        }
+    NSArray *titles = @[@"Filter by MAC", @"Filter by ADV Name", @"Filter by Raw Data"];
+    for (NSString *title in titles) {
+        MKSettingTextCellModel *cellModel = [[MKSettingTextCellModel alloc] init];
+        cellModel.leftMsg = title;
         [self.section2List addObject:cellModel];
     }
+}
+
+#pragma mark - Filter Relationship
+- (NSArray<NSString *> *)relationshipDataList {
+    return @[@"Null",@"Only MAC",@"Only ADV Name",@"Only Raw Data",
+             @"ADV Name & Raw Data",@"MAC & ADV Name & Raw Data",@"ADV Name | Raw Data"];
 }
 
 #pragma mark - UI
