@@ -40,6 +40,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 读取硬件GPS型号
 + (void)sb_v2_readGPSModelWithSucBlock:(void (^)(id returnData))sucBlock
                            failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取GPS定位方式
++ (void)sb_v2_readGPSPositioningWithSucBlock:(void (^)(id returnData))sucBlock
+                                 failedBlock:(void (^)(NSError *error))failedBlock;
 /// 读取马达异常状态
 + (void)sb_v2_readMotorStatusWithSucBlock:(void (^)(id returnData))sucBlock
                               failedBlock:(void (^)(NSError *error))failedBlock;
@@ -94,6 +97,24 @@ NS_ASSUME_NONNULL_BEGIN
 /// 读取低电百分比
 + (void)sb_v2_readLowPowerPromptWithSucBlock:(void (^)(id returnData))sucBlock
                                  failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取低电判断条件1:低电电压值
++ (void)sb_v2_readLowPowerCondition1VoltageThresholdWithSucBlock:(void (^)(id returnData))sucBlock
+                                                     failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取低电判断条件1:最小采样间隔
++ (void)sb_v2_readLowPowerCondition1MinSampleIntervalWithSucBlock:(void (^)(id returnData))sucBlock
+                                                      failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取低电判断条件1:连续采样次数
++ (void)sb_v2_readLowPowerCondition1SampleTimesWithSucBlock:(void (^)(id returnData))sucBlock
+                                                failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取低电判断条件2:低电电压值
++ (void)sb_v2_readLowPowerCondition2VoltageThresholdWithSucBlock:(void (^)(id returnData))sucBlock
+                                                     failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取低电判断条件2:最小采样间隔
++ (void)sb_v2_readLowPowerCondition2MinSampleIntervalWithSucBlock:(void (^)(id returnData))sucBlock
+                                                      failedBlock:(void (^)(NSError *error))failedBlock;
+/// 读取低电判断条件2:连续采样次数
++ (void)sb_v2_readLowPowerCondition2SampleTimesWithSucBlock:(void (^)(id returnData))sucBlock
+                                                failedBlock:(void (^)(NSError *error))failedBlock;
 /// 读取低电信息包开关
 + (void)sb_v2_readLowPowerPayloadStatusWithSucBlock:(void (^)(id returnData))sucBlock
                                         failedBlock:(void (^)(NSError *error))failedBlock;

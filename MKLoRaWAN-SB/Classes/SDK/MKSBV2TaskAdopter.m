@@ -192,6 +192,10 @@
         //硬件GPS型号
         resultDic = @{@"gpsModel":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
         operationID = mk_sb_v2_taskReadGPSModelOperation;
+    }else if ([cmd isEqualToString:@"0802"]) {
+        //GPS定位方式
+        resultDic = @{@"type":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadGPSPositioningOperation;
     }else if ([cmd isEqualToString:@"0020"]) {
         //系统时间
         resultDic = @{@"timestamp":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
@@ -519,6 +523,30 @@
             @"motionMovingReportCount":motionMovingReportCount
         };
         operationID = mk_sb_v2_taskReadAllCycleBatteryInformationOperation;
+    }else if ([cmd isEqualToString:@"010A"]) {
+        //低电判断条件1:低电电压值
+        resultDic = @{@"threshold":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadLowPowerCondition1VoltageOperation;
+    }else if ([cmd isEqualToString:@"010B"]) {
+        //低电判断条件1:最小采样间隔
+        resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadLowPowerCondition1IntervalOperation;
+    }else if ([cmd isEqualToString:@"010C"]) {
+        //低电判断条件1:连续采样次数
+        resultDic = @{@"times":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadLowPowerCondition1TimesOperation;
+    }else if ([cmd isEqualToString:@"010D"]) {
+        //低电判断条件2:低电电压值
+        resultDic = @{@"threshold":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadLowPowerCondition2VoltageOperation;
+    }else if ([cmd isEqualToString:@"010E"]) {
+        //低电判断条件2:最小采样间隔
+        resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadLowPowerCondition2IntervalOperation;
+    }else if ([cmd isEqualToString:@"010F"]) {
+        //低电判断条件2:连续采样次数
+        resultDic = @{@"times":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
+        operationID = mk_sb_v2_taskReadLowPowerCondition2TimesOperation;
     }else if ([cmd isEqualToString:@"0104"]) {
         //低电百分比
         resultDic = @{@"prompt":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
@@ -2015,6 +2043,20 @@
         operationID = mk_sb_v2_taskConfigThreeAxisMotionParametersOperation;
     }else if ([cmd isEqualToString:@"0100"]) {
         operationID = mk_sb_v2_taskBatteryResetOperation;
+    }else if ([cmd isEqualToString:@"010A"]) {
+        operationID = mk_sb_v2_taskConfigLowPowerCondition1VoltageOperation;
+    }else if ([cmd isEqualToString:@"010B"]) {
+        operationID = mk_sb_v2_taskConfigLowPowerCondition1IntervalOperation;
+    }else if ([cmd isEqualToString:@"010C"]) {
+        operationID = mk_sb_v2_taskConfigLowPowerCondition1TimesOperation;
+    }else if ([cmd isEqualToString:@"010D"]) {
+        operationID = mk_sb_v2_taskConfigLowPowerCondition2VoltageOperation;
+    }else if ([cmd isEqualToString:@"010E"]) {
+        operationID = mk_sb_v2_taskConfigLowPowerCondition2IntervalOperation;
+    }else if ([cmd isEqualToString:@"010F"]) {
+        operationID = mk_sb_v2_taskConfigLowPowerCondition2TimesOperation;
+    }else if ([cmd isEqualToString:@"0802"]) {
+        operationID = mk_sb_v2_taskConfigGPSPositioningOperation;
     }else if ([cmd isEqualToString:@"0104"]) {
         operationID = mk_sb_v2_taskConfigLowPowerPromptOperation;
     }else if ([cmd isEqualToString:@"0106"]) {

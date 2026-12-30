@@ -53,6 +53,10 @@ NS_ASSUME_NONNULL_BEGIN
                                      duration:(NSInteger)duration
                                      sucBlock:(void (^)(void))sucBlock
                                   failedBlock:(void (^)(NSError *error))failedBlock;
+/// 配置GPS定位方式
++ (void)sb_v2_configGPSPositioning:(mk_sb_gpsPositioningType)type
+                          sucBlock:(void (^)(void))sucBlock
+                       failedBlock:(void (^)(NSError *error))failedBlock;
 
 #pragma mark ****************************************设备控制************************************************
 
@@ -87,6 +91,30 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)sb_v2_configLowPowerReportInterval:(NSInteger)interval
                                   sucBlock:(void (^)(void))sucBlock
                                failedBlock:(void (^)(NSError *error))failedBlock;
+/// 配置低电判断条件1:低电电压值，单位0.05V，44~64对应2.2V~3.2V
++ (void)sb_v2_configLowPowerCondition1VoltageThreshold:(NSInteger)threshold
+                                              sucBlock:(void (^)(void))sucBlock
+                                           failedBlock:(void (^)(NSError *error))failedBlock;
+/// 配置低电判断条件1:最小采样间隔，单位mins，1~14400
++ (void)sb_v2_configLowPowerCondition1MinSampleInterval:(NSInteger)interval
+                                               sucBlock:(void (^)(void))sucBlock
+                                            failedBlock:(void (^)(NSError *error))failedBlock;
+/// 配置低电判断条件1:连续采样次数，1~100
++ (void)sb_v2_configLowPowerCondition1SampleTimes:(NSInteger)times
+                                         sucBlock:(void (^)(void))sucBlock
+                                      failedBlock:(void (^)(NSError *error))failedBlock;
+/// 配置低电判断条件2:低电电压值，单位0.05V，44~64对应2.2V~3.2V
++ (void)sb_v2_configLowPowerCondition2VoltageThreshold:(NSInteger)threshold
+                                              sucBlock:(void (^)(void))sucBlock
+                                           failedBlock:(void (^)(NSError *error))failedBlock;
+/// 配置低电判断条件2:最小采样间隔，单位mins，1~14400
++ (void)sb_v2_configLowPowerCondition2MinSampleInterval:(NSInteger)interval
+                                               sucBlock:(void (^)(void))sucBlock
+                                            failedBlock:(void (^)(NSError *error))failedBlock;
+/// 配置低电判断条件2:连续采样次数，1~100
++ (void)sb_v2_configLowPowerCondition2SampleTimes:(NSInteger)times
+                                         sucBlock:(void (^)(void))sucBlock
+                                      failedBlock:(void (^)(NSError *error))failedBlock;
 
 #pragma mark ****************************************本地存储参数************************************************
 

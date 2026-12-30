@@ -79,6 +79,13 @@
                     sucBlock:sucBlock
                  failedBlock:failedBlock];
 }
++ (void)sb_v2_readGPSPositioningWithSucBlock:(void (^)(id returnData))sucBlock
+                                 failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadGPSPositioningOperation
+                         cmdFlag:@"0802"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
 + (void)sb_v2_readMotorStatusWithSucBlock:(void (^)(id returnData))sucBlock
                               failedBlock:(void (^)(NSError *error))failedBlock {
     [self readDataWithTaskID:mk_sb_v2_taskReadMotorStatusOperation
@@ -194,6 +201,48 @@
                                  failedBlock:(void (^)(NSError *error))failedBlock {
     [self readDataWithTaskID:mk_sb_v2_taskReadLowPowerPromptOperation
                          cmdFlag:@"0104"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readLowPowerCondition1VoltageThresholdWithSucBlock:(void (^)(id returnData))sucBlock
+                                                     failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadLowPowerCondition1VoltageOperation
+                         cmdFlag:@"010A"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readLowPowerCondition1MinSampleIntervalWithSucBlock:(void (^)(id returnData))sucBlock
+                                                      failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadLowPowerCondition1IntervalOperation
+                         cmdFlag:@"010B"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readLowPowerCondition1SampleTimesWithSucBlock:(void (^)(id returnData))sucBlock
+                                                failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadLowPowerCondition1TimesOperation
+                         cmdFlag:@"010C"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readLowPowerCondition2VoltageThresholdWithSucBlock:(void (^)(id returnData))sucBlock
+                                                     failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadLowPowerCondition2VoltageOperation
+                         cmdFlag:@"010D"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readLowPowerCondition2MinSampleIntervalWithSucBlock:(void (^)(id returnData))sucBlock
+                                                      failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadLowPowerCondition2IntervalOperation
+                         cmdFlag:@"010E"
+                    sucBlock:sucBlock
+                 failedBlock:failedBlock];
+}
++ (void)sb_v2_readLowPowerCondition2SampleTimesWithSucBlock:(void (^)(id returnData))sucBlock
+                                                failedBlock:(void (^)(NSError *error))failedBlock {
+    [self readDataWithTaskID:mk_sb_v2_taskReadLowPowerCondition2TimesOperation
+                         cmdFlag:@"010F"
                     sucBlock:sucBlock
                  failedBlock:failedBlock];
 }

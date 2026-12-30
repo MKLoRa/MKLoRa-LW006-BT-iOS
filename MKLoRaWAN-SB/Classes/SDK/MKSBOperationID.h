@@ -362,6 +362,8 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskReadMacAddressOperation,                   //读取芯片MAC
     mk_sb_v2_taskReadLR1110VersionOperation,                //读取LR1110版本信息
     mk_sb_v2_taskReadGPSModelOperation,                     //读取硬件GPS型号
+    mk_sb_v2_taskReadGPSPositioningOperation,               //读取GPS定位方式
+    mk_sb_v2_taskConfigGPSPositioningOperation,             //配置GPS定位方式
     mk_sb_v2_taskReadMotorStatusOperation,                  //读取马达异常状态
     mk_sb_v2_taskClearMotorStatusOperation,                 //清除马达异常状态
     mk_sb_v2_taskReadBatteryVoltageOperation,               //读取电池电压
@@ -396,6 +398,18 @@ typedef NS_ENUM(NSInteger, mk_sb_taskOperationID) {
     mk_sb_v2_taskReadBatteryInformationOperation,           //读取当前周期电池电量消耗
     mk_sb_v2_taskReadLastCycleBatteryInformationOperation,  //读取上一周期电池电量消耗
     mk_sb_v2_taskReadAllCycleBatteryInformationOperation,   //读取所有周期电池电量消耗
+    mk_sb_v2_taskReadLowPowerCondition1VoltageOperation,    //读取低电判断条件1:低电电压值
+    mk_sb_v2_taskReadLowPowerCondition1IntervalOperation,   //读取低电判断条件1:最小采样间隔
+    mk_sb_v2_taskReadLowPowerCondition1TimesOperation,      //读取低电判断条件1:连续采样次数
+    mk_sb_v2_taskReadLowPowerCondition2VoltageOperation,    //读取低电判断条件2:低电电压值
+    mk_sb_v2_taskReadLowPowerCondition2IntervalOperation,   //读取低电判断条件2:最小采样间隔
+    mk_sb_v2_taskReadLowPowerCondition2TimesOperation,      //读取低电判断条件2:连续采样次数
+    mk_sb_v2_taskConfigLowPowerCondition1VoltageOperation,  //配置低电判断条件1:低电电压值
+    mk_sb_v2_taskConfigLowPowerCondition1IntervalOperation, //配置低电判断条件1:最小采样间隔
+    mk_sb_v2_taskConfigLowPowerCondition1TimesOperation,    //配置低电判断条件1:连续采样次数
+    mk_sb_v2_taskConfigLowPowerCondition2VoltageOperation,  //配置低电判断条件2:低电电压值
+    mk_sb_v2_taskConfigLowPowerCondition2IntervalOperation, //配置低电判断条件2:最小采样间隔
+    mk_sb_v2_taskConfigLowPowerCondition2TimesOperation,    //配置低电判断条件2:连续采样次数
     mk_sb_v2_taskReadLowPowerPromptOperation,               //读取低电百分比
     mk_sb_v2_taskConfigLowPowerPromptOperation,             //配置低电百分比
     mk_sb_v2_taskReadLowPowerPayloadStatusOperation,        //读取低电信息包开关

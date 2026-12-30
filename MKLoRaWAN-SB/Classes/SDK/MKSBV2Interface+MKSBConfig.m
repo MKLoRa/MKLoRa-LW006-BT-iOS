@@ -140,6 +140,15 @@ static NSInteger const maxDataLen = 100;
                       sucBlock:sucBlock
                    failedBlock:failedBlock];
 }
++ (void)sb_v2_configGPSPositioning:(mk_sb_gpsPositioningType)type
+                          sucBlock:(void (^)(void))sucBlock
+                       failedBlock:(void (^)(NSError *error))failedBlock {
+    [self configDataWithTaskID:mk_sb_v2_taskConfigGPSPositioningOperation
+                           cmd:@"0802"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:type byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
 
 #pragma mark ****************************************设备控制************************************************
 
@@ -175,6 +184,84 @@ static NSInteger const maxDataLen = 100;
     [self configDataWithTaskID:mk_sb_v2_taskBatteryResetOperation
                            cmd:@"0100"
                           data:@""
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configLowPowerCondition1VoltageThreshold:(NSInteger)threshold
+                                              sucBlock:(void (^)(void))sucBlock
+                                           failedBlock:(void (^)(NSError *error))failedBlock {
+    if (threshold < 44 || threshold > 64) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigLowPowerCondition1VoltageOperation
+                           cmd:@"010A"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:threshold byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configLowPowerCondition1MinSampleInterval:(NSInteger)interval
+                                               sucBlock:(void (^)(void))sucBlock
+                                            failedBlock:(void (^)(NSError *error))failedBlock {
+    if (interval < 1 || interval > 14400) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigLowPowerCondition1IntervalOperation
+                           cmd:@"010B"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:interval byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configLowPowerCondition1SampleTimes:(NSInteger)times
+                                         sucBlock:(void (^)(void))sucBlock
+                                      failedBlock:(void (^)(NSError *error))failedBlock {
+    if (times < 1 || times > 100) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigLowPowerCondition1TimesOperation
+                           cmd:@"010C"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:times byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configLowPowerCondition2VoltageThreshold:(NSInteger)threshold
+                                              sucBlock:(void (^)(void))sucBlock
+                                           failedBlock:(void (^)(NSError *error))failedBlock {
+    if (threshold < 44 || threshold > 64) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigLowPowerCondition2VoltageOperation
+                           cmd:@"010D"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:threshold byteLen:1]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configLowPowerCondition2MinSampleInterval:(NSInteger)interval
+                                               sucBlock:(void (^)(void))sucBlock
+                                            failedBlock:(void (^)(NSError *error))failedBlock {
+    if (interval < 1 || interval > 14400) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigLowPowerCondition2IntervalOperation
+                           cmd:@"010E"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:interval byteLen:2]
+                      sucBlock:sucBlock
+                   failedBlock:failedBlock];
+}
++ (void)sb_v2_configLowPowerCondition2SampleTimes:(NSInteger)times
+                                         sucBlock:(void (^)(void))sucBlock
+                                      failedBlock:(void (^)(NSError *error))failedBlock {
+    if (times < 1 || times > 100) {
+        [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
+        return;
+    }
+    [self configDataWithTaskID:mk_sb_v2_taskConfigLowPowerCondition2TimesOperation
+                           cmd:@"010F"
+                          data:[MKBLEBaseSDKAdopter fetchHexValue:times byteLen:1]
                       sucBlock:sucBlock
                    failedBlock:failedBlock];
 }

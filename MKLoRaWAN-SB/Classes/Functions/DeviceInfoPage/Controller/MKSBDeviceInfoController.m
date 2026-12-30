@@ -17,6 +17,7 @@
 #import "MKLoRaUpdateController.h"
 #import "MKSBUpdateModel.h"
 #import "MKSBSelftestController.h"
+#import "MKSBSelftestV2Controller.h"
 #import "MKLoRaDebuggerController.h"
 #import "MKSBDebuggerModel.h"
 #import "MKSBBatteryConsumptionController.h"
@@ -74,6 +75,12 @@
 
 #pragma mark - event method
 - (void)handleTripleTap {
+    if ([MKSBConnectModel shared].protocolVersion == mk_sb_protocolVersion_v2) {
+        //V2协议设备
+        MKSBSelftestV2Controller *vc = [[MKSBSelftestV2Controller alloc] init];
+        [self.navigationController pushViewController:vc animated:YES];
+        return;
+    }
     MKSBSelftestController *vc = [[MKSBSelftestController alloc] init];
     [self.navigationController pushViewController:vc animated:YES];
 }
