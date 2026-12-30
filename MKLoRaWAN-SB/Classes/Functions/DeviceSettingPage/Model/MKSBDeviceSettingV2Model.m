@@ -13,6 +13,7 @@
 #import "MKMacroDefines.h"
 
 #import "MKSBV2Interface.h"
+#import "MKSBV2Interface+MKSBConfig.h"
 
 @interface MKSBDeviceSettingV2Model ()
 
@@ -43,6 +44,32 @@
             return;
         }
         
+        moko_dispatch_main_safe(^{
+            if (sucBlock) {
+                sucBlock();
+            }
+        });
+    });
+}
+
+- (void)configDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock {
+    dispatch_async(self.v2ReadQueue, ^{
+        if (![self validParams]) {
+            [self operationFailedBlockWithMsg:@"Opps！Save failed. Please check the input characters and try again." block:failedBlock];
+            return;
+        }
+        if (![self configTimeZone]) {
+            [self operationFailedBlockWithMsg:@"Config Time Zone Error" block:failedBlock];
+            return;
+        }
+        if (![self configLowPowerPayload]) {
+            [self operationFailedBlockWithMsg:@"Config Low Power Payload Error" block:failedBlock];
+            return;
+        }
+        if (![self configLowPowerReportInterval]) {
+            [self operationFailedBlockWithMsg:@"Config Low-power Report Interval Error" block:failedBlock];
+            return;
+        }
         moko_dispatch_main_safe(^{
             if (sucBlock) {
                 sucBlock();
@@ -104,7 +131,51 @@
     return success;
 }
 
+- (BOOL)configTimeZone {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configTimeZone:(self.timeZone - 24) sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configLowPowerPayload {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configLowPowerPayloadStatus:self.lowPowerPayload sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
+- (BOOL)configLowPowerReportInterval {
+    __block BOOL success = NO;
+    [MKSBV2Interface sb_v2_configLowPowerReportInterval:[self.lowPowerReportInterval integerValue] sucBlock:^{
+        success = YES;
+        dispatch_semaphore_signal(self.v2Semaphore);
+    } failedBlock:^(NSError * _Nonnull error) {
+        dispatch_semaphore_signal(self.v2Semaphore);
+    }];
+    dispatch_semaphore_wait(self.v2Semaphore, DISPATCH_TIME_FOREVER);
+    return success;
+}
+
 #pragma mark - private method
+- (BOOL)validParams {
+    if (!ValidStr(self.lowPowerReportInterval)
+        || [self.lowPowerReportInterval integerValue] < 1
+        || [self.lowPowerReportInterval integerValue] > 255) {
+        return NO;
+    }
+    return YES;
+}
 - (void)operationFailedBlockWithMsg:(NSString *)msg block:(void (^)(NSError *error))block {
     moko_dispatch_main_safe(^{
         NSError *error = [[NSError alloc] initWithDomain:@"DeviceSettingParams"

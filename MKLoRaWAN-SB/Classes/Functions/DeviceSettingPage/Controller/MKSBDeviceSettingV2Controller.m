@@ -100,6 +100,10 @@ mk_textSwitchCellDelegate>
     [[NSNotificationCenter defaultCenter] postNotificationName:@"mk_sb_popToRootViewControllerNotification" object:nil];
 }
 
+- (void)rightButtonMethod {
+    [self saveDataToDevice];
+}
+
 #pragma mark - UITableViewDelegate
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath {
     if (indexPath.section == 2) {
@@ -239,7 +243,9 @@ mk_textSwitchCellDelegate>
                                 value:(NSString *)value {
     if (index == 0) {
         //Current Time Zone
-        [self configCurrentTimeZone:dataListIndex];
+        MKTextButtonCellModel *cellModel = self.section1List[0];
+        cellModel.dataListIndex = dataListIndex;
+        self.dataModel.timeZone = dataListIndex;
         return;
     }
 }
@@ -251,7 +257,9 @@ mk_textSwitchCellDelegate>
 - (void)mk_deviceTextCellValueChanged:(NSInteger)index textValue:(NSString *)value {
     if (index == 0) {
         //Low-power Report Interval
-        [self configLowPowerReportInterval:value];
+        self.dataModel.lowPowerReportInterval = value;
+        MKTextFieldCellModel *cellModel = self.section3List[0];
+        cellModel.textFieldValue = value;
         return;
     }
 }
@@ -263,7 +271,9 @@ mk_textSwitchCellDelegate>
 - (void)mk_textSwitchCellStatusChanged:(BOOL)isOn index:(NSInteger)index {
     if (index == 0) {
         //Low-power Payload
-        [self configLowPowerPayload:isOn];
+        MKTextSwitchCellModel *cellModel = self.section2List[0];
+        cellModel.isOn = isOn;
+        self.dataModel.lowPowerPayload = isOn;
         return;
     }
 }
@@ -283,53 +293,18 @@ mk_textSwitchCellDelegate>
     }];
 }
 
-- (void)configCurrentTimeZone:(NSInteger)index {
-    [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
-    [MKSBV2Interface sb_v2_configTimeZone:(index - 24) sucBlock:^{
-        [[MKHudManager share] hide];
-        MKTextButtonCellModel *cellModel = self.section1List[0];
-        cellModel.dataListIndex = index;
-        self.dataModel.timeZone = index;
-    } failedBlock:^(NSError * _Nonnull error) {
-        [[MKHudManager share] hide];
-        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
-        [self.tableView mk_reloadSection:1 withRowAnimation:UITableViewRowAnimationNone];
-    }];
-}
-
-- (void)configLowPowerPayload:(BOOL)isOn {
-    [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
-    [MKSBV2Interface sb_v2_configLowPowerPayloadStatus:isOn sucBlock:^{
-        [[MKHudManager share] hide];
-        MKTextSwitchCellModel *cellModel = self.section2List[0];
-        cellModel.isOn = isOn;
-        self.dataModel.lowPowerPayload = isOn;
-    } failedBlock:^(NSError * _Nonnull error) {
-        [[MKHudManager share] hide];
-        [self.view showCentralToast:error.userInfo[@"errorInfo"]];
-        [self.tableView mk_reloadRow:0 inSection:2 withRowAnimation:UITableViewRowAnimationNone];
-    }];
-}
-
-- (void)configLowPowerReportInterval:(NSString *)interval {
-    if (!ValidStr(interval) || [interval integerValue] < 1 || [interval integerValue] > 255) {
-        [self.view showCentralToast:@"Opps！Save failed. Please check the input characters and try again."];
-        [self.tableView mk_reloadRow:0 inSection:3 withRowAnimation:UITableViewRowAnimationNone];
-        return;
-    }
+- (void)saveDataToDevice {
     [[MKHudManager share] showHUDWithTitle:@"Config..." inView:self.view isPenetration:NO];
     @weakify(self);
-    [MKSBV2Interface sb_v2_configLowPowerReportInterval:[interval integerValue] sucBlock:^{
+    [self.dataModel configDataWithSucBlock:^{
         @strongify(self);
         [[MKHudManager share] hide];
-        MKTextFieldCellModel *cellModel = self.section3List[0];
-        cellModel.textFieldValue = interval;
-        self.dataModel.lowPowerReportInterval = interval;
+        [self.view showCentralToast:@"Success"];
     } failedBlock:^(NSError * _Nonnull error) {
         @strongify(self);
         [[MKHudManager share] hide];
         [self.view showCentralToast:error.userInfo[@"errorInfo"]];
-        [self.tableView mk_reloadRow:0 inSection:3 withRowAnimation:UITableViewRowAnimationNone];
+        [self updateCellStates];
     }];
 }
 
@@ -475,6 +450,7 @@ mk_textSwitchCellDelegate>
 #pragma mark - UI
 - (void)loadSubViews {
     self.defaultTitle = @"Device Settings";
+    [self.rightButton setImage:LOADICON(@"MKLoRaWAN-SB", @"MKSBDeviceSettingV2Controller", @"sb_slotSaveIcon@2x.png") forState:UIControlStateNormal];
     [self.view addSubview:self.tableView];
     [self.tableView mas_makeConstraints:^(MASConstraintMaker *make) {
         make.left.mas_equalTo(0);

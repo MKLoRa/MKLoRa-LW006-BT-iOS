@@ -14,6 +14,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// 低电状态下低电信息包上报间隔，单位30mins
 @property (nonatomic, copy)NSString *lowPowerReportInterval;
 
+- (void)configDataWithSucBlock:(void (^)(void))sucBlock failedBlock:(void (^)(NSError *error))failedBlock;
+
 @end
 
 NS_ASSUME_NONNULL_END
