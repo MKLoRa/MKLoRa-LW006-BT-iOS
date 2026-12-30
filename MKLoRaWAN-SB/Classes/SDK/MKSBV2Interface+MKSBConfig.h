@@ -31,7 +31,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)sb_v2_configHeartbeatInterval:(NSInteger)interval
                              sucBlock:(void (^)(void))sucBlock
                           failedBlock:(void (^)(NSError *error))failedBlock;
-/// 配置指示灯开关状态
+/// 配置指示灯开关状态，cmd 0x0023，2字节按位下发，Bit0~Bit10依次对应11个指示灯开关
 + (void)sb_v2_configIndicatorSettings:(NSArray <NSNumber *>*)statusList
                              sucBlock:(void (^)(void))sucBlock
                           failedBlock:(void (^)(NSError *error))failedBlock;

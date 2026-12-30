@@ -64,7 +64,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// 读取设备心跳间隔
 + (void)sb_v2_readHeartbeatIntervalWithSucBlock:(void (^)(id returnData))sucBlock
                                     failedBlock:(void (^)(NSError *error))failedBlock;
-/// 读取指示灯开关状态，返回11个开关
+/// 读取指示灯开关状态，cmd 0x0023，2字节按位返回，Bit0~Bit10依次对应11个指示灯开关
 + (void)sb_v2_readIndicatorSettingsWithSucBlock:(void (^)(id returnData))sucBlock
                                     failedBlock:(void (^)(NSError *error))failedBlock;
 /// 读取按键关机开关

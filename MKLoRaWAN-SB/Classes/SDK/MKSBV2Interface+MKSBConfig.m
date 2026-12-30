@@ -80,10 +80,8 @@ static NSInteger const maxDataLen = 100;
         [MKBLEBaseSDKAdopter operationParamsErrorBlock:failedBlock];
         return;
     }
-    NSMutableString *value = [NSMutableString string];
-    for (NSNumber *status in statusList) {
-        [value appendString:([status boolValue] ? @"01" : @"00")];
-    }
+    //2字节按位下发，Bit0~Bit10依次对应设备状态、低电量、充电中、充满电、蓝牙广播、网络检测、定位中、定位成功、定位失败、Alert报警、SOS报警
+    NSString *value = [self bitListHexStringWithStatusList:statusList byteLen:2];
     [self configDataWithTaskID:mk_sb_v2_taskConfigIndicatorSettingsOperation
                            cmd:@"0023"
                           data:value

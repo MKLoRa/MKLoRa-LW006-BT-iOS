@@ -205,11 +205,16 @@
         resultDic = @{@"interval":[MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(0, content.length)]};
         operationID = mk_sb_v2_taskReadHeartbeatIntervalOperation;
     }else if ([cmd isEqualToString:@"0023"]) {
-        //指示灯开关
+        //指示灯开关，2字节按位返回，Bit0~Bit10依次对应设备状态、低电量、充电中、充满电、蓝牙广播、网络检测、定位中、定位成功、定位失败、Alert报警、SOS报警
         NSMutableArray *statusList = [NSMutableArray array];
-        for (NSInteger i = 0; i + 1 < content.length; i += 2) {
-            NSString *value = [content substringWithRange:NSMakeRange(i, 2)];
-            [statusList addObject:@([value isEqualToString:@"01"])];
+        NSString *binary = [MKBLEBaseSDKAdopter binaryByhex:content];
+        for (NSInteger i = 0; i < 11; i ++) {
+            NSInteger index = binary.length - 1 - i;
+            NSString *bitString = @"0";
+            if (index >= 0) {
+                bitString = [binary substringWithRange:NSMakeRange(index, 1)];
+            }
+            [statusList addObject:@([bitString isEqualToString:@"1"])];
         }
         resultDic = @{@"statusList":statusList};
         operationID = mk_sb_v2_taskReadIndicatorSettingsOperation;
