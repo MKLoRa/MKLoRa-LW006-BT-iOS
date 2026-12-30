@@ -67,7 +67,7 @@
 - (void)configBlockOptionList:(NSArray *)list
                      sucBlock:(void (^)(void))sucBlock
                   failedBlock:(void (^)(NSError *error))failedBlock {
-    NSMutableArray *optionList = [NSMutableArray array];
+    NSMutableArray <mk_sb_otherTypeBlockDataProtocol>*optionList = [NSMutableArray array];
     for (id item in list) {
         if (![item isKindOfClass:[NSDictionary class]]) {
             continue;
@@ -114,7 +114,7 @@
     return success;
 }
 
-- (BOOL)configOtherBlockOptions:(NSArray <MKSBOtherBlockOptionV2Model *>*)optionsList {
+- (BOOL)configOtherBlockOptions:(NSArray <mk_sb_otherTypeBlockDataProtocol>*)optionsList {
     __block BOOL success = NO;
     [MKSBV2Interface sb_v2_configOtherBlockOptions:optionsList sucBlock:^{
         success = YES;
