@@ -151,7 +151,7 @@
 
 - (BOOL)configConditions:(NSArray <MKFilterRawAdvDataModel *>*)list {
     __block BOOL success = NO;
-    NSMutableArray <mk_sb_BLEFilterRawDataProtocol>*tempList = [NSMutableArray array];
+    NSMutableArray <mk_sb_BLEFilterRawDataProtocol>*tempList = (NSMutableArray <mk_sb_BLEFilterRawDataProtocol>*)[NSMutableArray array];
     for (MKFilterRawAdvDataModel *model in list) {
         MKSBFilterRawAdvDataV2Model *tempModel = [[MKSBFilterRawAdvDataV2Model alloc] init];
         [tempModel updateWithModel:model];
