@@ -64,18 +64,18 @@
 }
 
 - (NSDictionary *)parseSynDataSummary:(NSString *)content {
-    if (content.length < 14) {
+    if (content.length < 16) {
         //长度不足的异常包，直接丢弃解析
         return @{
             @"dataNumber": @(1),
             @"totalSum": @"",
         };
     }
-    NSInteger number = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(8, 2)];
-    //结束帧固定为7字节：ED 02 01 LEN + 0X00 + 总条数(2字节)
+    NSInteger number = [MKBLEBaseSDKAdopter getDecimalWithHex:content range:NSMakeRange(10, 2)];
+    //结束帧固定为8字节：ED 02 00 01 LEN + 0X00 + 总条数(2字节)
     //只有结构完整且条数为0的帧才按结束帧处理，避免空包/异常包把Count重置为0
     BOOL isSummaryFrame = (number == 0
-                           && content.length == 14
+                           && content.length == 16
                            && [[content substringToIndex:4].lowercaseString isEqualToString:@"ed02"]);
     if (!isSummaryFrame) {
         return @{
@@ -83,7 +83,7 @@
             @"totalSum": @"",
         };
     }
-    NSString *totalSum = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(10, 4)];
+    NSString *totalSum = [MKBLEBaseSDKAdopter getDecimalStringWithHex:content range:NSMakeRange(12, 4)];
     return @{
         @"dataNumber": @(0),
         @"totalSum": SafeStr(totalSum),
@@ -91,10 +91,10 @@
 }
 
 - (NSArray<NSDictionary *> *)parseSynDataContent:(NSString *)content {
-    if (content.length <= 10) {
+    if (content.length <= 12) {
         return @[];
     }
-    content = [content substringFromIndex:10];
+    content = [content substringFromIndex:12];
     
     NSInteger index = 0;
     NSMutableArray *dataList = [NSMutableArray array];
