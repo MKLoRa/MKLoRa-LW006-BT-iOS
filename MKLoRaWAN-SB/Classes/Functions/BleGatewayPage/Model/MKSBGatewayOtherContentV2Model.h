@@ -8,10 +8,11 @@
 #import <Foundation/Foundation.h>
 
 #import "MKLoRaOtherTypeContentPageProtocol.h"
+#import "MKSBSDKNormalDefines.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface MKSBGatewayOtherBlockOptionV2Model : NSObject <MKLoRaOtherBlockOptionModelProtocol>
+@interface MKSBGatewayOtherBlockOptionV2Model : NSObject <MKLoRaOtherBlockOptionModelProtocol, mk_sb_otherTypeBlockDataProtocol>
 
 @property (nonatomic, copy)NSString *dataType;
 
